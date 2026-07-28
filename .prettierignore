@@ -1,0 +1,10 @@
+.next
+coverage
+node_modules
+out
+playwright-report
+test-results
+docs/reference
+Mawaedi_Design_Prompt.md
+Mawaedi_Schema_Complete.md
+Mawaedi_Vision.md

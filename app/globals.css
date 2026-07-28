@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --maw3ady-primary: #204a43;
+  --maw3ady-secondary: #76957e;
+  --maw3ady-accent: #ba3531;
+  --maw3ady-warm: #e0ab93;
+  color-scheme: light;
+}
+
+* {
+  border-color: theme("colors.border");
+}
+
+html {
+  background: theme("colors.warm.50");
+}
+
+body {
+  min-height: 100vh;
+  background: theme("colors.background");
+  color: theme("colors.foreground");
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+::selection {
+  background: theme("colors.warm.200");
+  color: theme("colors.primary.900");
+}

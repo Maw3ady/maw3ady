@@ -1,0 +1,319 @@
+# IMPLEMENTATION_CHECKLIST.md — Maw3ady Delivery Plan
+
+This checklist is ordered by dependency. Check an item only when implementation and required evidence exist. Documentation-only completion belongs in `DONE.md`, not as proof that a feature works.
+
+## Global completion rule for every feature
+
+- [ ] Scope and acceptance criteria are explicit.
+- [ ] Source conflicts were checked against the readiness addendum.
+- [ ] Server-side validation exists for untrusted input.
+- [ ] Authentication and authorization are enforced at the server/database boundary.
+- [ ] RLS positive and negative behavior is tested when data access changes.
+- [ ] Tenant/cross-shop isolation is tested when shop data is involved.
+- [ ] Timezone, overlap, and concurrency risks are tested when scheduling changes.
+- [ ] Audit behavior exists for sensitive mutations.
+- [ ] Secrets and personal data are not logged or committed.
+- [ ] Applicable tests, typecheck, lint, build, and database reset pass.
+- [ ] `IMPLEMENTED.md`, `DONE.md`, `REMAINING.md`, `ISSUES.md`, and `STRUCTURE.md` match reality.
+
+## Phase A — Governance baseline
+
+- [x] Create `AGENTS.md`.
+- [x] Create `README.md`.
+- [x] Create `DECISIONS.md`.
+- [x] Create `SOURCE_MAP.md`.
+- [x] Create `STRUCTURE.md`.
+- [x] Create `DONE.md`.
+- [x] Create `IMPLEMENTED.md`.
+- [x] Create `REMAINING.md`.
+- [x] Create `ISSUES.md`.
+- [x] Create `TASK_TEMPLATE.md`.
+- [x] Create `FIRST_CODEX_PROMPT.md`.
+- [x] Preserve original source files and create a source manifest.
+
+## Sprint 0 — Technical foundation
+
+### Repository and tooling
+
+- [x] Initialize Git and configure the `origin` GitHub remote.
+- [x] Verify the worktree root, `main` branch, remote, status, and diff check.
+- [x] Add a secure `.gitignore` for Next.js, Supabase, environment files, dumps, private uploads, and test artifacts.
+- [x] Add Node 20 version declaration.
+- [x] Scaffold Next.js 15 App Router with TypeScript strict mode and npm lockfile.
+- [x] Configure ESLint and formatting.
+- [x] Configure Tailwind with the canonical Maw3ady color tokens.
+- [ ] Configure shadcn/ui.
+- [ ] Add React Hook Form, Zod, date-fns, date-fns-tz, and other approved baseline dependencies.
+- [x] Add `dev`, `format:check`, `lint`, `typecheck`, `test`, and `build` scripts.
+- [ ] Add `test:integration` and `test:e2e` scripts when those suites exist.
+- [x] Add Vitest configuration and a meaningful health contract test.
+- [ ] Add Testing Library, MSW, and Playwright configuration when their first scoped tests are introduced.
+- [ ] Add CI workflow for install, lint, typecheck, unit/integration tests, and build.
+- [ ] Add dependency and secret scanning suitable for GitHub.
+
+### Application skeleton
+
+- [x] Create the root layout and minimal marketing home route.
+- [ ] Create the remaining canonical route groups with their first scoped features.
+- [x] Add error, loading, and not-found boundaries.
+- [x] Add `/api/health` with no secret/config leakage.
+- [x] Add English strings module and logical-direction styling baseline.
+- [x] Add design tokens using the canonical palette.
+- [ ] Add accessible base UI components.
+- [ ] Add security headers baseline.
+
+### Environment and Supabase local
+
+- [x] Create `.env.example` with public/server separation and placeholders only.
+- [ ] Add startup environment validation.
+- [ ] Initialize Supabase CLI configuration.
+- [ ] Start local Supabase successfully.
+- [ ] Document local URLs and development credentials without committing secrets.
+- [ ] Confirm `supabase db reset` works with the initial baseline.
+- [ ] Generate initial database types.
+
+### Sprint 0 gate
+
+- [x] Clean install succeeds under Node 20 and npm 10.
+- [x] Sprint 0.1 Git validation commands succeed.
+- [ ] Local Supabase starts.
+- [ ] Database reset succeeds.
+- [x] Formatting, lint, typecheck, unit tests, and build pass.
+- [ ] CI passes on GitHub.
+- [ ] Working tree is clean after an explicitly requested baseline commit.
+
+## Sprint 1 — Shop signup and admin approval
+
+### Core schema
+
+- [ ] Add extensions and application schemas.
+- [ ] Add canonical enums.
+- [ ] Add `user_profiles`.
+- [ ] Add `admin_users` and admin role/permission model.
+- [ ] Add `shops` with `city`, `city_slug`, `region`, `slug`, and unique `(city_slug, slug)`.
+- [ ] Add `shop_members` supporting multi-shop membership.
+- [ ] Add shop categories and onboarding/status fields.
+- [ ] Add subscriptions and 30-day trial state needed for onboarding.
+- [ ] Add audit log foundation.
+- [ ] Add indexes, constraints, timestamps, and history requirements.
+- [ ] Add helper functions/triggers for profile, owner membership, trial, slug, and audit behavior.
+
+### RLS and auth
+
+- [ ] Enable RLS on every Sprint 1 table.
+- [ ] Add anonymous, customer, shop-member, owner/manager, and admin policies as required.
+- [ ] Add cross-shop denial tests.
+- [ ] Configure email/password auth.
+- [ ] Configure Google OAuth and callback handling.
+- [ ] Enforce verified email for full shop dashboard.
+- [ ] Implement secure server/browser/middleware Supabase clients.
+- [ ] Add administrator TOTP MFA enforcement.
+- [ ] Add auth rate limits and enumeration-safe errors.
+
+### Shop onboarding and approval
+
+- [ ] Shop-owner signup flow.
+- [ ] Shop draft creation.
+- [ ] Atomic owner membership creation.
+- [ ] Atomic 30-day trial creation.
+- [ ] Onboarding submission and pending status.
+- [ ] Basic dashboard shell scoped to selected membership.
+- [ ] Admin approval queue.
+- [ ] Approve/reject action with validation, authorization, reason, and audit event.
+- [ ] Notification/email event for approval outcome.
+
+### Sprint 1 tests/gate
+
+- [ ] Signup/auth redirect tests.
+- [ ] Verified-email enforcement tests.
+- [ ] Owner membership/trial transaction tests.
+- [ ] Admin MFA/access tests.
+- [ ] RLS positive and negative tests.
+- [ ] Shop approval E2E flow.
+- [ ] Database reset, generated types, lint, typecheck, tests, and build pass.
+
+## Sprint 2 — Shop setup and public profile
+
+### Schema and management
+
+- [ ] Shop profile/contact/location details.
+- [ ] Shop categories.
+- [ ] Shop weekly hours and closure periods.
+- [ ] Services, durations, prices, buffers, online-bookable state, and price history.
+- [ ] Staff profiles, bookability, display order, hours, time off, and history.
+- [ ] Staff-service qualifications.
+- [ ] Add-ons and add-on history.
+- [ ] Resources, requirements, and unavailability.
+- [ ] Public and private Storage buckets with path conventions.
+- [ ] Image/document type and size validation.
+
+### UI and public data
+
+- [ ] Shop profile editor.
+- [ ] Service management.
+- [ ] Staff management.
+- [ ] Hours/closures management.
+- [ ] Photo upload and cleanup.
+- [ ] Active-shop public profile at `/[citySlug]/[shopSlug]`.
+- [ ] Public data projection exposes only intended fields.
+- [ ] Inactive/pending/suspended shops are not publicly discoverable.
+
+### Sprint 2 tests/gate
+
+- [ ] Shop management authorization tests by membership role.
+- [ ] Cross-shop RLS denial tests.
+- [ ] Public/private Storage policy tests.
+- [ ] File validation tests.
+- [ ] Public profile component/E2E tests.
+- [ ] Accessibility and responsive review.
+- [ ] Database reset, lint, typecheck, tests, and build pass.
+
+## Sprint 3 — Availability and transactional booking
+
+### Executable scheduling specification
+
+- [ ] Define slot request/response contracts.
+- [ ] Define blocking appointment statuses.
+- [ ] Define total duration from service, add-ons, and buffers.
+- [ ] Define shop-local date/time conversion and UTC output.
+- [ ] Define spring-forward invalid-time behavior.
+- [ ] Define fall-back duplicated-time disambiguation.
+- [ ] Define “Any available” deterministic assignment.
+- [ ] Define resource quantity allocation.
+
+### Availability implementation
+
+- [ ] Load only active/bookable shop/service/staff records.
+- [ ] Intersect shop and staff hours.
+- [ ] Exclude closures with true overlap logic.
+- [ ] Exclude staff time off with true overlap logic.
+- [ ] Exclude blocking appointments with true overlap logic.
+- [ ] Enforce required resource capacity for the full interval.
+- [ ] Generate 15-minute slots in shop-local time.
+- [ ] Return UTC slot boundaries and minimal public data.
+- [ ] Keep raw schedules inaccessible to anonymous users.
+- [ ] Add safe caching rules that do not imply reservation.
+
+### Transactional booking
+
+- [ ] Add customers, shop customers, appointments, appointment add-ons, and appointment resources.
+- [ ] Add server-side booking validation.
+- [ ] Require authenticated, verified customer.
+- [ ] Check customer/shop/platform blocks.
+- [ ] Recheck all availability inside a database transaction/RPC.
+- [ ] Lock or otherwise serialize relevant staff/resource allocation.
+- [ ] Assign actual staff/resource records transactionally.
+- [ ] Insert only after all checks pass.
+- [ ] Return stable conflict/error codes without leaking private schedules.
+- [ ] Queue booking confirmation notification idempotently.
+- [ ] Show the appointment in customer and authorized shop views.
+- [ ] Add cancellation rules and audit behavior required for the vertical slice.
+
+### Sprint 3 tests/gate
+
+- [ ] Unit tests for hours, duration, buffers, overlap, closures, time off, staff, and resources.
+- [ ] Asia/Beirut timezone round-trip tests.
+- [ ] DST spring-forward and fall-back tests.
+- [ ] Integration tests for public slot output and private raw tables.
+- [ ] Concurrent booking conflict test.
+- [ ] Cross-shop appointment isolation tests.
+- [ ] Critical E2E: customer books and shop sees appointment.
+- [ ] First vertical-slice milestone is demonstrated in staging.
+
+## Sprint 4 — Deposits, subscriptions, and notifications
+
+### Deposits
+
+- [ ] Add shop/service deposit configuration.
+- [ ] Add deposit, receipt, and deposit-audit tables/policies.
+- [ ] Calculate amount and deadline server-side.
+- [ ] Start deposit bookings as `pending_deposit` while holding the slot.
+- [ ] Upload one allowed private receipt with validated content/size.
+- [ ] Allow customer replacement before confirmation only.
+- [ ] Generate short-lived signed URLs for authorized actors.
+- [ ] Shop owner/manager confirms or rejects with audit event.
+- [ ] Idempotent deadline job cancels expired pending bookings and releases slots.
+
+### Subscription billing
+
+- [ ] Finalize Whish contract and credentials.
+- [ ] Add invoices, payment attempts, notifications, history, and fraud signals.
+- [ ] Generate monthly/annual invoice and payment link.
+- [ ] Verify webhook signature before processing.
+- [ ] Enforce webhook idempotency.
+- [ ] Update paid period and history transactionally.
+- [ ] Implement trial reminders, grace period, past-due, and suspension behavior.
+- [ ] Preserve $35 monthly / $357 annual pricing through configurable platform settings.
+
+### Notifications
+
+- [ ] Select email provider and record decision.
+- [ ] Verify sending domain.
+- [ ] Implement email templates and queue.
+- [ ] Implement idempotent dispatcher with retry/error state.
+- [ ] Implement booking, reminder, cancellation, deposit, approval, and billing emails.
+- [ ] Monitor queue lag and failure rate.
+
+### Sprint 4 tests/gate
+
+- [ ] Receipt bucket access tests.
+- [ ] Deposit deadline idempotency tests.
+- [ ] Billing lifecycle tests.
+- [ ] Whish signature, duplicate, replay, and malformed-payload tests.
+- [ ] Notification retry/idempotency tests.
+- [ ] Deposit and billing critical E2E flows.
+
+## Sprint 5 — Marketplace completeness and hardening
+
+### Customer/shop/admin capabilities
+
+- [ ] Search and filters.
+- [ ] Customer favorites and booking history.
+- [ ] Manual/walk-in appointments.
+- [ ] Shop customer notes, VIP, blocks, and guarded merges.
+- [ ] Reviews, responses, reports, and moderation.
+- [ ] Basic shop/admin analytics from trustworthy operational data.
+- [ ] Subscription and fraud administration.
+- [ ] Searchable audit interface with strict access.
+
+### Security and reliability
+
+- [ ] CSRF protection.
+- [ ] CSP and final security headers.
+- [ ] Rate limits by risk surface.
+- [ ] Turnstile on high-risk forms.
+- [ ] Secret rotation and access-review procedure.
+- [ ] Sentry with source maps and PII scrubbing.
+- [ ] PostHog consent and privacy controls.
+- [ ] External uptime monitoring.
+- [ ] Job/database/storage capacity alerts.
+- [ ] Performance and load tests.
+- [ ] Accessibility automated and manual review.
+- [ ] Dependency/license/security scan review.
+
+### Backup, legal, deployment
+
+- [ ] Supabase Pro backup configuration reviewed.
+- [ ] Encrypted off-site database backup.
+- [ ] Private Storage backup.
+- [ ] Restore runbook.
+- [ ] Successful isolated restore drill.
+- [ ] Legal documents approved by qualified counsel.
+- [ ] Cookie/data-rights implementation completed.
+- [ ] Staging migration and release rehearsal.
+- [ ] Production environment and DNS review.
+- [ ] Rollback and incident-response rehearsal.
+- [ ] Production launch approval.
+
+## Production release gate
+
+- [ ] Every Phase 1 P0/P1 blocker is closed or formally accepted with owner and expiry.
+- [ ] All migrations pass clean reset and staging application.
+- [ ] Critical RLS, booking, deposit, billing, and auth tests pass.
+- [ ] Critical Playwright flows pass against staging.
+- [ ] Monitoring, alerting, backup, and restore evidence exists.
+- [ ] Secrets are correctly scoped and rotated where required.
+- [ ] Legal pages and consent behavior are live.
+- [ ] Performance and accessibility targets are acceptable.
+- [ ] Rollback procedure is documented and executable.
+- [ ] `IMPLEMENTED.md`, `DONE.md`, `REMAINING.md`, and `ISSUES.md` are current.

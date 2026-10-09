@@ -67,8 +67,9 @@ This checklist is ordered by dependency. Check an item only when implementation 
 Sprint 0.2's scoped local foundation is verified on 2026-10-09: engine access,
 ownership/inventory, SQL-free configuration, actual loopback bindings,
 PostgreSQL/API/Studio probes, and a volume-preserving stop/start all pass.
-ISS-015 is resolved. Database reset and generated types remain outside this
-sprint; broader Sprint 0 and full security gates remain incomplete.
+ISS-015 is resolved. That sprint excluded database reset/generated types; the
+later authorized identity slice verifies them only on a separate disposable
+target. Broader Sprint 0 and full security gates remain incomplete.
 
 Unchanged package/application inputs reuse the dependency-remediation evidence:
 clean install, format, lint, typecheck, health test, build, and loopback app
@@ -84,28 +85,39 @@ ISS-016 and ISS-017 remain open. ISS-018 separately tracks Docker maintenance.
 - [x] Verify actual loopback bindings and PostgreSQL/API/Studio reachability.
 - [x] Verify scoped stop/start preserves the database volume and cluster identity.
 - [x] Compare unrelated Docker resources against the new timestamped baseline.
-- [ ] Confirm `supabase db reset` works with the initial baseline.
-- [ ] Generate initial database types.
+- [x] Confirm `supabase db reset` works for the identity baseline on the authorized disposable target only.
+- [x] Generate initial identity database types from the verified disposable target.
 
 ### Sprint 0 gate
 
 - [x] Clean install succeeds under Node 20 and npm 10.
 - [x] Sprint 0.1 Git validation commands succeed.
 - [x] Local Supabase starts.
-- [ ] Database reset succeeds.
+- [x] Database reset succeeds on the isolated identity target; persistent project untouched.
 - [x] Formatting, lint, typecheck, unit tests, and build pass.
 - [ ] CI passes on GitHub.
 - [x] Sprint 0.1 baseline commit exists locally and on remote `main` (`65db96c`).
-- [ ] Working tree is clean after a future explicitly requested Sprint 0.2 commit.
+- [x] Separately authorized Sprint 0.2 checkpoint `342e3fb` exists locally;
+      clean tree/empty index verified at the start of the 2026-10-09 design review.
 
 ## Sprint 1 — Shop signup and admin approval
 
 ### Core schema
 
+Design review: [SCHEMA_SECURITY_REVIEW.md](docs/development/SCHEMA_SECURITY_REVIEW.md).
+Its original completion is documentation evidence only. The later identity
+subset below is verified; broader business gates remain open.
+
+- [ ] Resolve each applicable review finding/decision before its implementation gate (ISS-019).
+- [x] Implement the first bounded identity/permission slice and isolated migration acceptance harness.
+- [x] Verify two canonical identity enums, own-profile column grants/RLS, closed admin table and restricted initializer.
+- [x] Verify genuine platform reconstruction, no pending migrations, catalog/permission/rollback tests and generated types.
+- [ ] Enforce denied access from creation, tenant-consistent relationships and actor-specific field contracts.
 - [ ] Add extensions and application schemas.
-- [ ] Add canonical enums.
-- [ ] Add `user_profiles`.
-- [ ] Add `admin_users` and admin role/permission model.
+- [ ] Add remaining canonical enums (`user_language` / `admin_role` complete).
+- [x] Add `user_profiles` with the limited self-profile contract.
+- [x] Add closed `admin_users` table, constraints and database-controlled creation timestamp.
+- [ ] Implement the admin role/permission model, provisioning, verified email and MFA boundaries.
 - [ ] Add `shops` with `city`, `city_slug`, `region`, `slug`, and unique `(city_slug, slug)`.
 - [ ] Add `shop_members` supporting multi-shop membership.
 - [ ] Add shop categories and onboarding/status fields.

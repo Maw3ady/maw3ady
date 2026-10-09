@@ -258,3 +258,76 @@ operation, unrelated resource mutation, commit, push, or next-sprint work.
 Evidence: docs/development/SPRINT_0_2_RECOVERY.md, final checkpoint review.
 main / 65db96c and empty index preserved. Nothing staged, committed, pushed,
 reset, or moved to another branch; no next-sprint work started.
+
+## 2026-10-09 — Pre-implementation schema and security review
+
+- [x] Verified the separately authorized local checkpoint
+  `342e3fbf8c69d093bfc806b3279269027a53eb23` on `main`, with clean starting tree
+  and empty index. The preceding pre-commit entries remain historical.
+- [x] Consolidated three independent read-only streams covering schema/migrations,
+  authorization/auth/privacy, and transaction invariants/future tests.
+- [x] Recorded source-specific conflicts, actor/action/field matrix, proposals,
+  decisions D1–D6, migration dependency order and the smallest proposed identity
+  implementation slice in
+  [SCHEMA_SECURITY_REVIEW.md](docs/development/SCHEMA_SECURITY_REVIEW.md).
+- [x] Opened ISS-019 for implementation acceptance; retained ISS-004/005/006/007
+  and ISS-016/017/018. No reference weakness is claimed as a demonstrated
+  vulnerability in the committed application.
+- [x] New report formatting, seven-file whitespace/secret checks, 27 local
+  links, two anchors, 130 source ranges and ten secret-exclusion probes pass.
+  Package/lock/config hashes and all non-documentation inputs remain unchanged.
+- [ ] Business schema, policies, authentication, storage, booking and their
+  acceptance tests remain unimplemented. No canonical decision was changed.
+
+Only review documentation and current trackers changed. Application/runtime
+evidence is reused for unchanged inputs. No SQL, migration, seed, reset,
+Docker/WSL operation, remote work, staging, commit or push was performed.
+Documentation validation results are recorded in the review report.
+
+## 2026-10-09 — First identity database slice and isolated acceptance
+
+- [x] Preserved the six inherited tracker modifications and untracked schema
+  review, with ignored recovery copies/diff. Starting/ending `main / 342e3fb`
+  and empty index retained; dependency pins and persistent config unchanged.
+- [x] Added one atomic applied-once migration for two canonical enums, profiles,
+  closed admin table, RLS/column grants and restricted initialization/timestamps.
+- [x] Used genuine Supabase Auth/platform schemas on a new owned disposable
+  target. Verified failure rollback, fresh seed-free reconstruction, one tracked
+  migration, normal apply with nothing pending and 14 grouped permission checks.
+- [x] Generated initial database types; fresh format/lint/typecheck, one existing
+  health test and credential-free build pass. No real JWT/signup/MFA/API claim.
+- [x] Removed only recorded disposable resources; before/after inventory preserves
+  33 original containers, 59 volumes and 9 networks, including persistent Maw3ady
+  and ERP/MSP. Only the already-restarting image worker changes autonomously.
+- [x] Documented failed attempts, scoped PostgreSQL role-syntax workaround and
+  remaining ISS-020 platform risk. ISS-016/017/018 and broader ISS-019 stay open.
+
+Evidence and reproducible commands:
+[IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md). No application
+auth/UI, shops, booking, billing, Storage, remote operations or deployment added.
+Nothing staged, committed or pushed; persistent Supabase was not migrated/reset.
+
+## 2026-10-09 — Bounded identity pre-commit review
+
+- [x] Reviewed all 12 pending files, including inherited documentation, through
+  independent SQL/evidence, test-reliability and harness-isolation streams.
+- [x] Corrected inherited environment overrides, local target/input guards,
+  bounded error handling, source-bound evidence and completed-failure cleanup.
+- [x] Strengthened unchanged-state/claim-reset checks, mixed-write denial and
+  effective column REFERENCES coverage without broadening SQL permissions.
+- [x] Recovered exact ISS-020 diagnostics; qualified batch versus substatement
+  uncertainty. No deliberate crash reproduction or platform upgrade.
+- [x] Preserved the failed review rerun; corrected disposable reset ownership
+  recording and transient-running worker comparison. Both targets cleaned up.
+- [x] Final source-bound disposable run exits 0: rollback, reconstruction,
+  no-pending apply, 14 groups, unchanged generated types and cleanup pass.
+  All 33 original containers, 59 volumes and nine networks preserved except
+  recorded autonomous image-worker restart activity.
+- [x] Affected formatting/lint and final documentation checks pass; unaffected
+  typecheck, health test and build evidence reused. No real Auth/API acceptance.
+- [x] Prepared the exact 12-file checkpoint proposal in
+  [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md).
+  ISS-016/017/018/020 and broader ISS-019 remain open.
+
+Ready for an explicitly authorized local checkpoint commit. `main / 342e3fb`
+and empty index retained. Nothing staged, committed, pushed or deployed.

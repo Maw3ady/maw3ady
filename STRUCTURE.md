@@ -2,12 +2,14 @@
 
 **Current state:** Sprint 0.1 provides one minimal Next.js 15 application and
 local tooling foundation. Sprint 0.2 adds verified local Supabase configuration
-and a scoped lifecycle runbook. Authentication, business schema, product route
-groups, component-library primitives, CI, and deployment remain unimplemented.
+and a scoped lifecycle runbook. A later bounded identity migration and isolated
+permission harness are verified. Application authentication, remaining business
+schema, product route groups, component primitives, CI and deployment remain absent.
 
 Sprint 0.2 recovery retains the unfinished dependency additions, including the
 project-local Supabase CLI. `supabase/config.toml` enables only the local database,
-API, and Studio foundation; migrations/seeds are disabled and absent. Verified
+API, and Studio foundation; its migrations/seeds remain disabled. The identity
+migration is tested only through a separate disposable configuration. Verified
 runtime and dependency limitations are documented under `docs/development/`.
 
 Generated or ignored directories such as `node_modules/`, `.next/`, coverage,
@@ -32,14 +34,25 @@ Maw3ady/
 ├── docs/
 │   ├── development/
 │   │   ├── CODEX_WORKFLOW.md
+│   │   ├── IDENTITY_DATABASE.md       # Identity contract, isolated harness/evidence
 │   │   ├── LOCAL_SUPABASE.md          # Project-scoped loopback lifecycle runbook
+│   │   ├── SCHEMA_SECURITY_REVIEW.md  # Design findings, access matrix, future gates
 │   │   └── SPRINT_0_2_RECOVERY.md      # Historical recovery and current verification
 │   └── reference/                    # Preserved implementation sources
 ├── lib/
 │   └── i18n/
 │       └── en.ts                     # Externalized Phase 1 English copy
+├── scripts/
+│   └── test-identity-db.mjs           # Owned disposable Supabase lifecycle/verification
 ├── supabase/
-│   └── config.toml                   # SQL-free local foundation; pinned CLI 2.110.0
+│   ├── config.toml                   # Persistent SQL-free config; CLI 2.110.0
+│   └── migrations/
+│       └── 20261009000001_identity_foundation.sql
+├── tests/
+│   └── database/
+│       └── identity-permissions.mjs   # Privileged fixtures, ordinary-role assertions
+├── types/
+│   └── database.types.ts             # Generated from verified disposable public schema
 ├── .env.example                      # Public/server placeholders only
 ├── .gitignore                        # Secrets, output, dumps, private files
 ├── .node-version                     # Node 20 declaration

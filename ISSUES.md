@@ -22,6 +22,9 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
 - **2026-10-09 correction:** Local project `maw3ady-local-65db96c` passed startup,
   loopback, PostgreSQL/API/Studio, and volume-preserving stop/start checks in
   Sprint 0.2. Earlier wording that local configuration was unverified is superseded.
+- **Later identity evidence:** Fresh reset/reconstruction passes on the separately
+  authorized disposable target for the two identity tables only. The persistent
+  project remains unchanged; remaining schema and all remote gates stay open.
 - **Required action:** In separately authorized work, validate the application
   database baseline and provision `maw3ady-staging` / `maw3ady-production` in
   Frankfurt when appropriate; keep credentials outside Git. Neither resets nor
@@ -229,6 +232,64 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   bundle collection, or unrelated workload repair was performed in Sprint 0.2.
 - **Resolution criteria:** Record the maintained Desktop/Engine versions, relevant
   advisory coverage, and post-maintenance workload verification.
+
+### ISS-019 — Pre-implementation schema and authorization gates remain unresolved
+
+- **Type:** Design/security gate; reference findings, not demonstrated application vulnerabilities
+- **Priority:** P0 before the affected business implementation; P1/P2 sub-gates are identified in the review
+- **Status:** Open; documentation review complete, identity-only database subset
+  implemented/tested on an isolated target. Broader implementation/tests pending.
+- **Evidence:** [SCHEMA_SECURITY_REVIEW.md](docs/development/SCHEMA_SECURITY_REVIEW.md)
+  consolidates three independent read-only streams with exact source locations,
+  classifications, actor/action/field matrix, decisions D1–D6 and future tests.
+- **Required action:** Resolve field-level writes/reads, cross-shop constraints,
+  privileged function contracts, verified-email/MFA enforcement, and transaction
+  invariants before exposing the corresponding data or commands. Settle each
+  product decision before its named gate; do not silently change canonical decisions.
+  The bounded identity/permission slice now passes; see
+  [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md). F01/F03/F09/F16
+  have identity-only evidence; remaining actor/tenant/business and real Auth/API
+  gates are not closed.
+- **Related open gates:** ISS-004 source conflicts, ISS-005 empty-slot concurrency,
+  ISS-006 timezone specifications and ISS-007 scheduling privacy retain their
+  own resolution criteria. ISS-016/017/018 are unaffected and remain open.
+- **Resolution criteria:** Each applicable review finding has a verified
+  implementation and test evidence, with required design decisions explicitly
+  approved before its gate. Documentation proposals alone do not close this issue;
+  require migration/catalog, actor/field/isolation and relevant concurrency evidence.
+
+### ISS-020 — Pinned Supabase PostgreSQL role syntax can crash the backend
+
+- **Type:** Platform reliability risk; observed only on the disposable test target
+- **Priority:** P1 before broader platform/migration rollout
+- **Status:** Open; this migration has a verified syntax workaround, not a platform fix.
+- **Observed:** Supabase PostgreSQL image `17.6.1.143` (PostgreSQL 17.6) terminated
+  backend PID 526 with signal 11 at 2026-10-09 17:07:28.028 UTC. The failed
+  operation was the whole atomicity-probe migration batch, containing separate
+  `CURRENT_USER` grants with INHERIT FALSE / SET TRUE and a later revoke.
+  Logs do not isolate the crashing substatement. The client exited 1 with
+  `Connection terminated unexpectedly`; that database automatically recovered
+  at 17:07:29.055 UTC. The persistent project/shared engine were not restarted.
+- **Evidence:** [Identity report](docs/development/IDENTITY_DATABASE.md).
+  [Supabase issue 2348](https://github.com/supabase/postgres/issues/2348) describes
+  matching `CURRENT_USER` role-specification symptoms on a different image.
+  Root-cause attribution and advisory coverage are not established here.
+- **Mitigation:** Final migration resolves the current role to a safely quoted
+  explicit identifier. Fault rollback, fresh reconstruction and permission tests
+  pass without image/CLI changes or widened privileges.
+- **Checkpoint boundary:** This is a migration-path correction, not a platform
+  fix. Clearance requires the supported final path and source-bound acceptance
+  evidence to pass; unrelated syntax/image reliability remains unresolved. The
+  original crash must not be deliberately reproduced for checkpoint review.
+- **Final local checkpoint evidence:** The corrected supported path passes fresh
+  source-bound rollback/reconstruction/tracking, 14 strengthened permission groups,
+  generated types and scoped cleanup on `maw3ady-identity-20261009182406-cba523`.
+  No remaining final-path failure blocks this narrow local checkpoint. The exact
+  crashing substatement/root cause and platform remediation remain unproven;
+  this issue remains open and is not waived for broader rollout.
+- **Resolution criteria:** Separately authorize a supported platform/version
+  review and isolated reproduction/regression evidence before closing. Do not
+  upgrade the shared engine or persistent project as part of this identity task.
 
 ## Closed issues
 

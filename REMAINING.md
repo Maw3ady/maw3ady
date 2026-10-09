@@ -7,7 +7,8 @@ This file lists unfinished work in dependency order. Remove or move items only w
 The scoped Sprint 0.2 local foundation is verified; the wider Sprint 0 gate
 remains incomplete. `ISS-018` requires separately authorized operator maintenance
 of the shared Docker installation. Do not upgrade/restart it or modify unrelated
-workloads in this sprint. Database resets remain deferred.
+workloads in this sprint. Persistent-project database resets remain prohibited;
+the separately authorized disposable identity reconstruction is verified.
 
 `ISS-017` remains open after compatible repairs:
 the production audit has zero findings, but the full audit has 7 high and
@@ -29,20 +30,34 @@ flagged extraneous after the Sharp update. Classification is not a safety claim.
    are introduced. Dependency installation is already complete.
 5. Add CI for clean install, formatting, lint, typecheck, tests, and build.
 6. Add dependency and secret scanning suitable for GitHub.
-7. Complete user review of the proposed Sprint 0.2 checkpoint; stage or commit
-   only under a separate explicit request. Preserve the open findings and
-   revalidate affected inputs if they change after this checkpoint review.
-   Sprint 0.1 is already committed as `65db96c` locally and on remote `main`.
 
 ## P0 — Database and authorization foundation
 
-1. Convert the complete schema design into ordered Supabase migrations.
-2. Apply canonical corrections: Maw3ady naming, `city_slug`, `(city_slug, slug)`, final auth scope, and scheduling privacy.
-3. Add extensions, schemas, enums, core tables, indexes, constraints, functions, triggers, and deterministic seed data.
-4. Add RLS to every exposed table before application access.
-5. Build positive and negative RLS integration tests for customer, shop member, owner/manager, admin, anonymous, and cross-shop actors.
-6. Generate database TypeScript types.
-7. Prove a complete `supabase db reset` from zero.
+The documentation review and bounded identity/database slice are complete;
+the broader implementation gates remain open.
+See [SCHEMA_SECURITY_REVIEW.md](docs/development/SCHEMA_SECURITY_REVIEW.md)
+and ISS-019. The separately authorized Sprint 0.2 local checkpoint is `342e3fb`;
+its former pending-checkpoint item has been removed from unfinished work.
+
+1. Review the identity slice's remaining real Auth/JWT/PostgREST gates and
+   separately scope the next task. The isolated migration/permission harness
+   now passes; see [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md).
+   Address the observed pinned-image role-syntax crash through separately scoped
+   platform maintenance (ISS-020); its verified migration workaround is not a
+   platform fix.
+2. Resolve review D1 before shop schema, and D2–D6 before their named feature
+   gates. Proposals are not amendments to `DECISIONS.md`.
+3. Implement ordered, applied-once migrations by slice with RLS and explicit
+   privileges at table creation; hardened helper ownership/execution grants;
+   tenant-consistent relationships and field-level mutation/read contracts.
+4. Apply canonical `city_slug` / `(city_slug, slug)`, final auth scope, private
+   schedules, verified email and admin MFA; do not copy superseded examples.
+5. Add positive/negative actor, field and cross-shop tests, then actual independent-
+   connection concurrency tests for booking. Resolve ISS-005/006/007 with evidence.
+6. Extend generated types and isolated migration/permission acceptance for each
+   later slice. Identity-only reconstruction/types are verified; do not reset or
+   migrate the persistent project without new scope. Keep optional fixtures
+   separate from production schema migrations.
 
 ## P0 — First vertical slice
 

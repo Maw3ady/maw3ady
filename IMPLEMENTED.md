@@ -14,6 +14,12 @@
 - Prioritized implementation checklist
 - Done, remaining, issue, and capability trackers
 - Preserved reference documentation and brand board
+- Pre-implementation schema/security review with three independent read-only
+  streams, a proposed actor/action/field matrix, source conflicts, decision gates,
+  and future acceptance criteria:
+  [SCHEMA_SECURITY_REVIEW.md](docs/development/SCHEMA_SECURITY_REVIEW.md).
+  This is documentation only; no business schema, authorization or concurrency
+  capability is implemented or verified by the review. ISS-019 remains open.
 
 ### Safe local application foundation
 
@@ -53,6 +59,11 @@
 - Sprint 0.2 recovery started with only `package.json` and `package-lock.json`
   modified, and nothing staged or untracked. No commit or push is performed
   by the recovery task.
+- A separately authorized local Sprint 0.2 checkpoint now exists as
+  `342e3fbf8c69d093bfc806b3279269027a53eb23`. The schema/security review began
+  on that commit with a clean working tree and empty index. Earlier recovery
+  pre-commit status entries remain historical; no remote verification was
+  repeated for this review.
 
 ### Sprint 0.2 recovery status
 
@@ -125,14 +136,42 @@
 - Commands, timestamps, comparison details, and limitations are in the recovery
   report and `docs/development/LOCAL_SUPABASE.md`. Nothing committed or pushed.
 
+## Identity database foundation
+
+The separately authorized identity slice below supersedes only the identity
+portion of earlier SQL-free snapshots; the persistent Sprint 0.2 project remains
+SQL-free with Auth/migrations/seeds disabled.
+
+### Verified identity database slice (disposable target only)
+
+- One atomic ordered migration adds canonical `user_language` / `admin_role`,
+  `user_profiles` / `admin_users`, RLS, explicit grants and private triggers.
+- Ordinary users can read their own profile and update only name/language;
+  anonymous access, protected fields, direct INSERT/DELETE and all ordinary
+  admin-table access are denied. Email verification is not required for this
+  limited profile capability; no protected business access is granted.
+- A restricted non-login initializer derives identity from Auth `NEW.id`, bounds
+  untrusted display metadata, controls timestamps and propagates failures.
+- Genuine disposable Supabase platform: fresh seed-free reconstruction, migration
+  tracking/no-pending apply, 14 grouped catalog/permission/rollback checks and
+  generated `types/database.types.ts` pass. Fresh format/lint/typecheck, the
+  existing health unit test and credential-free build pass.
+- Scoped cleanup preserves all 33 original containers, 59 volumes and 9 networks;
+  only the pre-existing image worker's autonomous restart activity changes.
+  Persistent `maw3ady-local-65db96c` configuration/data remain unchanged.
+- [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md) records the
+  contract, commands, failures, scoped workaround for a platform crash (ISS-020),
+  isolation evidence and limitations. Real Auth/JWT/MFA/PostgREST acceptance is
+  not established. ISS-016/017/018/019 remain open.
+
 ## Not implemented yet
 
 | Area | Current state | Evidence required before changing status |
 |---|---|---|
 | GitHub repository controls | Local Git worktree, `main` branch, and `origin` remote are verified; delivery controls are not evidenced | Branch protection/PR workflow documented or enabled and remote CI passes |
 | Design system | Canonical Tailwind color-token baseline only; component library not implemented | Accessible in-tree components exist and are tested/reviewed |
-| Database schema | Not implemented | Ordered migrations exist, reset passes, types generated |
-| RLS and helper functions | Not implemented | Policies/functions exist with positive and negative integration tests |
+| Database schema | Identity tables/enums only, verified on disposable Supabase | Remaining slices need ordered migrations, isolated reconstruction and generated types |
+| RLS and helper functions | Own-profile field contract and closed admin table verified with SQL role/claim fixtures | Real API/auth and all other actor/tenant/business boundaries remain unverified |
 | Storage buckets/policies | Not implemented | Local/remote bucket config and access tests pass |
 | Customer authentication | Not implemented | Email/password and Google flows work with verified-email rules |
 | Shop authentication/onboarding | Not implemented | Verified owner can create and submit shop; owner membership/trial are created safely |

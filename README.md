@@ -6,7 +6,16 @@
 
 ## Current status
 
-This repository is at the **development-governance baseline**. The product and technical source documents have been consolidated into Codex operating instructions, decisions, structure, issue, and implementation trackers.
+**Sprint 0.1 is implemented and committed** as `65db96c`: a minimal Next.js 15
+application, health route, and development tooling. Sprint 0.2 dependency
+recovery and verified local Supabase runtime are recorded in
+[the recovery report](docs/development/SPRINT_0_2_RECOVERY.md). The local foundation
+passes startup, loopback, endpoint, and volume-preserving stop/start checks;
+`ISS-015` is resolved. This does not complete the broader Sprint 0 release gate.
+Targeted dependency remediation patches Next.js to `15.5.27`. Fresh application
+checks and the production dependency audit pass; the full audit still reports
+7 high and 2 moderate entries from 2 advisories (`ISS-017` remains open).
+Successful application checks do not establish dependency safety.
 
 No application feature, database migration, authentication flow, Supabase environment, or Vercel deployment should be considered implemented until it appears in `IMPLEMENTED.md` with test evidence.
 
@@ -59,7 +68,8 @@ Start with:
 7. `IMPLEMENTATION_CHECKLIST.md` — granular delivery checklist
 8. `STRUCTURE.md` — intended and current repository structure
 9. `SOURCE_MAP.md` — guide to the original source documents
-10. `FIRST_CODEX_PROMPT.md` — bounded first terminal task for Codex
+10. `docs/development/SPRINT_0_2_RECOVERY.md` — recovery and runtime verification evidence
+11. `docs/development/LOCAL_SUPABASE.md` — isolated local start/status/stop runbook
 
 ## Planned environments
 
@@ -72,39 +82,53 @@ Start with:
 
 Preview environments must never use production secrets or production data.
 
-## Expected local workflow after Sprint 0
+## Verified application workflow
 
 Prerequisites:
 
 - Git
 - Node.js 20.x
-- npm
-- Docker Desktop or another Docker-compatible runtime
-- Supabase CLI
+- npm 10 (the recorded toolchain uses Node `20.20.2` and npm `10.9.2`)
 
-Expected commands after the application is scaffolded:
+Run in Windows PowerShell from the repository root with that toolchain:
 
-```bash
-npm install
-supabase start
-cp .env.example .env.local
-supabase db reset
-npm run dev
+```powershell
+npm.cmd ci --no-audit --no-fund
+npm.cmd run dev
 ```
 
-Expected validation:
+Existing validation scripts:
 
-```bash
-npm run format:check
-npm run lint
-npm run typecheck
-npm run test
-npm run test:integration
-npm run build
-npm run test:e2e
+```powershell
+npm.cmd run format:check
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd run test
+npm.cmd run build
 ```
 
-The exact scripts must be created and verified during Sprint 0. Until then, this section documents the intended interface rather than claiming the commands already exist.
+The application and production build do not require Supabase or privileged
+credentials. No local environment file is needed for the current scaffold;
+preserve any existing local environment files. `.env.example` contains only
+placeholders. Integration and E2E scripts are not implemented.
+
+## Local Supabase status
+
+The project-local Supabase CLI is pinned to `2.110.0`. Use
+`.\node_modules\.bin\supabase.cmd --version` to check it. The older reference
+guide's global npm installation example is superseded by the current official
+project-local installation guidance linked in the recovery report.
+
+Project `maw3ady-local-65db96c` is verified on the dedicated loopback network:
+API `http://127.0.0.1:55321`, PostgreSQL `127.0.0.1:55322`, and Studio
+`http://127.0.0.1:55323`. Use the exact scoped commands and ownership checks in
+[the local runbook](docs/development/LOCAL_SUPABASE.md), including `--network-id`
+on every start. Normal scoped stop preserves the named database volume.
+
+Application migrations/seeds and optional services are disabled. Unrelated
+ERP/MSP and image-delivery resources remain untouched. `ISS-016` and `ISS-017`
+remain open; `ISS-018` separately records shared Docker Desktop maintenance.
+Database reset, remote Supabase operations, and deployment remain out of scope.
 
 ## Contribution workflow
 

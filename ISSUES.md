@@ -13,12 +13,19 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
 - **Required action:** Submit merchant application early; obtain sandbox documentation/credentials; record exact signature and idempotency contract.
 - **Resolution criteria:** Sandbox payment-link creation and signed webhook simulation pass; production onboarding path is documented.
 
-### ISS-002 — Supabase projects and credentials are not provisioned
+### ISS-002 — Remote Supabase provisioning and database baseline remain pending
 
 - **Type:** Environment blocker
 - **Priority:** P0
-- **Problem:** Local, staging, and production project references/configuration have not yet been verified in this repository.
-- **Required action:** Start local Supabase; create `maw3ady-staging` and `maw3ady-production` in Frankfurt when appropriate; store secrets outside Git.
+- **Problem:** Staging/production provisioning and the application database baseline
+  remain unverified. The local infrastructure foundation is verified separately.
+- **2026-10-09 correction:** Local project `maw3ady-local-65db96c` passed startup,
+  loopback, PostgreSQL/API/Studio, and volume-preserving stop/start checks in
+  Sprint 0.2. Earlier wording that local configuration was unverified is superseded.
+- **Required action:** In separately authorized work, validate the application
+  database baseline and provision `maw3ady-staging` / `maw3ady-production` in
+  Frankfurt when appropriate; keep credentials outside Git. Neither resets nor
+  remote provisioning are part of Sprint 0.2 or this checkpoint review.
 - **Resolution criteria:** Local reset passes; staging is linked and deployable; production setup is documented without exposing secrets.
 
 ### ISS-003 — Vercel/GitHub delivery controls are not configured
@@ -109,7 +116,162 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
 - **Required action:** Implement only metrics supported by reliable operational data after the core loop; avoid delaying launch-critical work.
 - **Resolution criteria:** A bounded Phase 1 analytics list is approved and scheduled after core booking/deposit/billing work.
 
+### ISS-016 — Optional WASM dependency inventory reports extraneous entries
+
+- **Type:** Dependency inventory debt
+- **Priority:** P2
+- **Status:** Open; not a failed application gate.
+- **Observed:** After a successful Node `20.20.2` / npm `10.9.2` clean install,
+  `npm ls --depth=0` exits zero but labels five locked packages extraneous:
+  `@emnapi/core@2.0.0-alpha.3`, `@emnapi/runtime@2.0.0-alpha.3`,
+  `@emnapi/wasi-threads@2.0.1`, `@napi-rs/wasm-runtime@1.2.0`, and
+  `@tybys/wasm-util@0.10.3`.
+- **Investigation:** Installed versions match the lockfile; `npm explain` and
+  lockfile parent inspection identify the optional WASM runtime dependency
+  family. All five entries already exist at baseline `65db96c` with the same
+  versions. No missing/invalid direct dependency or engine error was reported.
+  All existing application checks pass. No pruning, package upgrades, forced
+  resolution, or audit fixes were applied.
+- **Resolution criteria:** Explain or correct npm's optional-package inventory
+  classification during a scoped dependency task while preserving cross-platform
+  lockfile completeness and passing the existing gates.
+- **Resume investigation:** `npm explain` and `npm ls --depth=0` both exit zero
+  and reproduce all five `extraneous` labels. Lockfile origins are
+  `vite@8.1.5 -> rolldown@1.1.5 -> @rolldown/binding-wasm32-wasi@1.1.5` and
+  `eslint-config-next@15.5.22 -> eslint-import-resolver-typescript@3.10.1 ->
+  unrs-resolver@1.12.2 -> @unrs/resolver-binding-wasm32-wasi@1.12.2`.
+  Those bindings require `@napi-rs/wasm-runtime` with ranges `^1.1.6` and
+  `^1.1.4`, respectively; the lock resolves `1.2.0`. Its peers require
+  `@emnapi/core` and `@emnapi/runtime` at `^2.0.0-alpha.3`; core depends on
+  `@emnapi/wasi-threads@2.0.1`; the WASM runtime depends on
+  `@tybys/wasm-util@^0.10.3` (locked `0.10.3`). The binding packages declare
+  CPU `wasm32` and are absent on this Windows x64 install; the five descendants
+  remain installed. Their separate older 1.x nested dependencies must not be
+  confused with the root 2.x packages.
+- **Risk boundary:** Optional/extraneous labels do not establish harmlessness.
+  No runtime-reachability or package-code security review was performed. None
+  of the five is directly listed in the current audit, which is not a safety
+  guarantee. The audit reports other vulnerabilities tracked in `ISS-017`.
+- **After ISS-017 remediation (2026-10-09):** Fresh `npm ci` and `npm ls`
+  retain all five original names/versions above. `npm ls --depth=0` now flags
+  six entries; `npm ls --all --json` flags seven, both exiting zero with no
+  missing/invalid dependencies. The added entries are
+  `@img/sharp-wasm32@0.35.5` and its nested `@emnapi/runtime@1.11.3`.
+  Their locked origin is `next@15.5.27 -> sharp@0.35.5 ->` optional
+  `@img/sharp-freebsd-wasm32@0.35.5` / `@img/sharp-webcontainers-wasm32@0.35.5`
+  `-> @img/sharp-wasm32@0.35.5 -> @emnapi/runtime@^1.11.3`.
+  The platform wrappers are excluded on Windows x64, but descendants remain
+  installed. The earlier resolver path now uses `eslint-config-next@15.5.27`;
+  its other versions are unchanged. No prune was performed. Classification
+  debt remains open; passing audits or native Sharp checks do not prove these
+  optional entries harmless.
+
+### ISS-017 — Dependency security remediation remains incomplete
+
+- **Type:** Security risk
+- **Priority:** P0 before application exposure or release
+- **Status:** Open; compatible targeted repairs verified, development findings remain.
+- **Historical evidence:** At `2026-10-09T14:32:01+02:00`, Node `20.20.2` / npm `10.9.2`
+  ran `npm audit --json --fetch-retries=0 --fetch-timeout=30000`. The registry
+  returned a complete result with exit code 1, no audit error, and empty stderr:
+  19 affected package entries (1 critical, 14 high, 4 moderate). This is an
+  audit failure, not an unavailable audit and not a failed application test.
+- **Original material findings:** `next@15.5.22` was critical; the publisher confirms
+  [Windows-hosted RCE](https://github.com/vercel/next.js/security/advisories/GHSA-p293-qw3h-jr36)
+  and [AVIF image-optimization RCE](https://github.com/vercel/next.js/security/advisories/GHSA-2xp9-vwfh-vxw4)
+  advisories. Other affected entries include runtime dependencies as well as
+  development tooling; see the complete package/version table in the report.
+- **Authorized repair, 2026-10-09:** Next.js and its ESLint config are now
+  `15.5.27`; Vitest is `4.1.11`. Targeted lock updates patch brace-expansion,
+  js-yaml, nanoid, source-map-js, undici, and sharp. A scoped
+  `next@15.5.27 -> postcss: $postcss` override replaces Next's exact `8.4.31`
+  dependency with the existing `8.5.24` pin for four PostCSS advisories. It is
+  limited to that parent/version, supported by the inspected PostCSS 8 API,
+  fresh build and served CSS evidence; reevaluate/remove it when upstream
+  ships a patched dependency. No framework major or unrelated direct pin changed.
+- **Fresh evidence:** Node `20.20.2` / npm `10.9.2`; clean install reproduced
+  the lock without rewriting it; format, lint, typecheck, health test, build,
+  native Sharp probe, and loopback home/health/CSS smoke checks passed.
+  Full audit: exit 1, **9 affected entries (0 critical, 7 high, 2 moderate),
+  2 unique advisories**. Production audit (`--omit=dev`): exit 0, zero findings.
+  Both were complete results with empty stderr. This is partial remediation,
+  not a clean full audit or production-readiness claim.
+- **Remaining findings and decision:**
+  [braces GHSA-vfj7-8cjw-p6xm](https://github.com/micromatch/braces/issues/70)
+  has no published fix (`3.0.3` remains latest), affecting the Tailwind 3 and
+  matching Next ESLint config's chokidar/micromatch/fast-glob paths.
+  [selector-parser GHSA-rj75-hqrm-r3gf](https://github.com/postcss/postcss-selector-parser/security/advisories/GHSA-rj75-hqrm-r3gf)
+  needs `7.1.6`, outside Tailwind `3.4.19` and postcss-nested `6.2.0`'s 6.x
+  ranges. Decide on a separately scoped Tailwind/tooling major migration or
+  upstream patched releases. npm's Tailwind `4.3.3` suggestion and ESLint-config
+  downgrade to `14.2.35` are not applied; neither is an approved drop-in repair.
+  Development classification alone does not establish harmlessness.
+- **Resolution criteria:** A reviewed remediation or explicit risk disposition
+  addresses the advisories with fresh audit and applicable test evidence.
+  Passing build/tests alone does not satisfy this criterion.
+
+### ISS-018 — Shared Docker Desktop requires security maintenance
+
+- **Type:** Host security maintenance
+- **Priority:** P1
+- **Observed:** Docker Desktop `4.40.0 (187762)` / Engine `28.0.4`, confirmed
+  through the intended local Linux engine on 2026-10-09.
+- **Finding:** The installed Desktop predates the `4.44.3` fix for
+  CVE-2025-9074 (container access to the Docker Engine API) and the `4.43.0`
+  fix for CVE-2025-6587 (sensitive environment values in diagnostic logs).
+  See [Docker security announcements](https://docs.docker.com/security/security-announcements/).
+  Loopback publishing does not resolve these host-level issues. This is not a
+  comprehensive audit of all later Desktop advisories or individual service images.
+- **Required action:** The operator should plan a separately authorized shared-host
+  maintenance window, evaluate current supported releases and workload compatibility,
+  preserve all project data, and reverify unrelated services afterward.
+- **Scope boundary:** No upgrade, restart, backend/configuration change, diagnostic
+  bundle collection, or unrelated workload repair was performed in Sprint 0.2.
+- **Resolution criteria:** Record the maintained Desktop/Engine versions, relevant
+  advisory coverage, and post-maintenance workload verification.
+
 ## Closed issues
+
+### ISS-015 — Docker engine availability restored
+
+- **Status:** Resolved 2026-10-09; the observations below preserve the earlier blocker history.
+- **Type:** Environment blocker
+- **Priority:** P0 for local Supabase
+- **Observed:** 2026-10-09. Both configured Docker endpoints are unavailable:
+  `desktop-linux` reports a missing `dockerDesktopLinuxEngine` named pipe;
+  the `default` context reports a missing `docker_engine` named pipe.
+  No Docker Desktop/backend process was found, and `com.docker.service` was
+  stopped. This differs from the task handoff stating Docker Desktop is running.
+- **Impact:** Container, volume, and network inventories cannot be captured;
+  existing Maw3ady ownership and ERP/MSP isolation cannot be established.
+  Supabase startup, bindings, endpoint/database checks, and the data-preserving
+  stop/start cycle are not verified. No Supabase configuration was initialized.
+- **Required action:** The operator must make the existing Docker Linux engine
+  available. Resume with read-only inventory and ownership/port checks before
+  any project-scoped operation. Do not restart Docker/WSL, change global settings,
+  prune, delete volumes, or modify ERP/MSP resources as part of this sprint.
+- **Resolution criteria:** Read-only before/after inventories prove unrelated
+  resources are unchanged; a uniquely configured Maw3ady project passes startup,
+  loopback binding, PostgreSQL/API/Studio, and volume-preserving stop/start checks.
+  Database reset remains excluded from this task.
+- **Evidence:** See `docs/development/SPRINT_0_2_RECOVERY.md`.
+- **Resume check, 2026-10-09 14:29–14:30 +02:00:** Still open. Active context
+  remains `desktop-linux`; `DOCKER_HOST`, `DOCKER_CONTEXT`, `DOCKER_TLS_VERIFY`,
+  `DOCKER_CERT_PATH`, and `DOCKER_API_VERSION` are unset. Explicit probes of
+  both configured named pipes fail with file-not-found. Pipe enumeration works
+  and finds no Docker pipe; process checks find no Docker Desktop/backend.
+  This supports an unavailable engine in the current execution environment,
+  rather than an endpoint override or an observed access-denied failure.
+  Server version and OS remain unknown; no new Docker baseline was captured.
+
+- **Resolved, 2026-10-09:** Explicit `desktop-linux` version/info/container checks
+  now succeed from the agent execution environment. Docker Desktop `4.40.0`,
+  Engine `28.0.4`, Linux/amd64, and ERP IDs `ab09daed09a5` / `3f50358252fa`
+  match the operator evidence. No global context/backend change or engine restart
+  was performed. The new baseline is timestamped `2026-10-09T14:59:36.700Z`.
+  Per the current task, this issue closes for demonstrated engine access;
+  Supabase runtime acceptance is recorded separately in the recovery report.
+  The earlier failed checks remain historical and are not retrospectively verified.
 
 ### ISS-014 — Git repository metadata is unavailable
 
@@ -121,8 +283,10 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   `git rev-parse --show-toplevel`, `git branch --show-current`,
   `git remote -v`, `git status --short`, and `git diff --check` all execute
   successfully.
-- **Remaining state:** Project files are untracked. Staging and the initial
-  commit require a separate explicit user request.
+- **2026-10-09 correction:** The baseline is now committed as `65db96c` on
+  `main`, and read-only remote verification confirms the same SHA on remote
+  `main`. The earlier untracked-state observation is historical. Sprint 0.2
+  package changes remain unstaged; this recovery does not commit or push.
 
 ## Issue template
 

@@ -64,11 +64,26 @@ This checklist is ordered by dependency. Check an item only when implementation 
 
 ### Environment and Supabase local
 
+Sprint 0.2's scoped local foundation is verified on 2026-10-09: engine access,
+ownership/inventory, SQL-free configuration, actual loopback bindings,
+PostgreSQL/API/Studio probes, and a volume-preserving stop/start all pass.
+ISS-015 is resolved. Database reset and generated types remain outside this
+sprint; broader Sprint 0 and full security gates remain incomplete.
+
+Unchanged package/application inputs reuse the dependency-remediation evidence:
+clean install, format, lint, typecheck, health test, build, and loopback app
+smoke checks under Node `20.20.2` / npm `10.9.2`. The production audit has zero
+findings; the full audit retains 7 high and 2 moderate entries from 2 advisories.
+ISS-016 and ISS-017 remain open. ISS-018 separately tracks Docker maintenance.
+
 - [x] Create `.env.example` with public/server separation and placeholders only.
 - [ ] Add startup environment validation.
-- [ ] Initialize Supabase CLI configuration.
-- [ ] Start local Supabase successfully.
-- [ ] Document local URLs and development credentials without committing secrets.
+- [x] Initialize Supabase CLI configuration.
+- [x] Start local Supabase successfully.
+- [x] Document local URLs and development credentials without committing secrets.
+- [x] Verify actual loopback bindings and PostgreSQL/API/Studio reachability.
+- [x] Verify scoped stop/start preserves the database volume and cluster identity.
+- [x] Compare unrelated Docker resources against the new timestamped baseline.
 - [ ] Confirm `supabase db reset` works with the initial baseline.
 - [ ] Generate initial database types.
 
@@ -76,11 +91,12 @@ This checklist is ordered by dependency. Check an item only when implementation 
 
 - [x] Clean install succeeds under Node 20 and npm 10.
 - [x] Sprint 0.1 Git validation commands succeed.
-- [ ] Local Supabase starts.
+- [x] Local Supabase starts.
 - [ ] Database reset succeeds.
 - [x] Formatting, lint, typecheck, unit tests, and build pass.
 - [ ] CI passes on GitHub.
-- [ ] Working tree is clean after an explicitly requested baseline commit.
+- [x] Sprint 0.1 baseline commit exists locally and on remote `main` (`65db96c`).
+- [ ] Working tree is clean after a future explicitly requested Sprint 0.2 commit.
 
 ## Sprint 1 — Shop signup and admin approval
 

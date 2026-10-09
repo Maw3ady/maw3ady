@@ -1,6 +1,6 @@
 # IMPLEMENTED.md — Current Capability Snapshot
 
-**Snapshot date:** 2026-07-28
+**Snapshot date:** 2026-10-09
 **Truth rule:** A capability is implemented only when working code/configuration exists and its required validation has passed.
 
 ## Implemented now
@@ -19,7 +19,7 @@
 
 - Node.js `20.x` and npm `10.x` are declared in `.nvmrc`, `.node-version`,
   `package.json`, and the npm lockfile.
-- Next.js `15.5.22` App Router runs with React `19.1.9` and strict TypeScript.
+- Next.js `15.5.27` App Router runs with React `19.1.9` and strict TypeScript.
 - Tailwind CSS has the canonical Maw3ady primary, secondary, accent, and warm
   color tokens.
 - The root layout, minimal home page, error boundary, loading state, not-found
@@ -46,8 +46,84 @@
 - `git status --short` and `git diff --check` both execute successfully.
 - The application-gate evidence above remains accurate; no application files
   were changed during Git validation.
-- The scaffold is currently untracked. Nothing has been staged, committed, or
-  pushed.
+- The Sprint 0.1 scaffold is committed as
+  `65db96c783b041f263eb93fc18aae372bbe95151` on `main`.
+- Read-only `git ls-remote origin refs/heads/main` on 2026-10-09 confirms the
+  same remote baseline. The earlier untracked-state notes are historical.
+- Sprint 0.2 recovery started with only `package.json` and `package-lock.json`
+  modified, and nothing staged or untracked. No commit or push is performed
+  by the recovery task.
+
+### Sprint 0.2 recovery status
+
+- The original package diff and both package files are preserved outside the
+  repository, with SHA-256 checksums recorded in
+  `docs/development/SPRINT_0_2_RECOVERY.md`.
+- The initial recovery retained existing pins; the later authorized ISS-017
+  remediation updates three direct pins and targeted transitive dependencies.
+  Supabase CLI `2.110.0` remains pinned and executes
+  under cached Node `20.20.2` and npm `10.9.2`; host defaults are Node `24.7.0`
+  and npm `11.17.0` and do not satisfy the repository's declared toolchain.
+- Added UI, Supabase client, validation, and test dependencies are preparation
+  only. They do not establish components, authentication, integration tests,
+  E2E tests, or a database environment.
+- Initial recovery verification on 2026-10-09: `npm ci --no-audit --no-fund` installs 546
+  packages; formatting, lint, strict typecheck, one health test, and the Next.js
+  production build pass under Node `20.20.2` / npm `10.9.2`. Package hashes are
+  unchanged. No local environment file, privileged credential, or running
+  database was required. The dependency inventory finding is recorded in the
+  recovery report and `ISS-016`.
+- **Historical initial runtime block:** Docker's Linux engine was unavailable (`ISS-015`). No
+  Supabase configuration, project ID, ports, migrations, seeds, or services
+  have been created or verified. ERP/MSP resources were not modified, but
+  a before/after Docker comparison cannot be claimed without an inventory.
+- **Earlier resume on 2026-10-09:** The nine modified tracked files and untracked
+  recovery report were preserved. Package hashes and application inputs remain
+  unchanged, so earlier application-check evidence is reused, not rerun.
+  Explicit local Docker pipe checks still fail without endpoint overrides;
+  `ISS-015` remains open and no new runtime baseline exists.
+- **Historical dependency audit:** The requested read-only npm audit completed with exit
+  code 1: 19 affected entries (1 critical, 14 high, 4 moderate), tracked in
+  `ISS-017`. `ISS-016` now records exact optional WASM dependency origins.
+  That result precedes the authorized remediation below.
+- **ISS-017 remediation on 2026-10-09:** Next.js / eslint-config-next `15.5.27`,
+  Vitest `4.1.11`, and targeted transitive fixes are installed. A Next-version-
+  scoped override resolves PostCSS `8.5.24` instead of `8.4.31`. Fresh `npm ci`
+  installs 547 packages with unchanged manifest/lock hashes; formatting, lint,
+  typecheck, one health test, build, native Sharp, and loopback home/health/CSS
+  probes pass. The owned server bound only `127.0.0.1:3037` and was stopped.
+  No database credentials or local environment file was required.
+- **Current audit:** Production view: exit 0, zero findings. Full view: exit 1,
+  9 affected entries (0 critical, 7 high, 2 moderate), 2 unique advisories.
+  ISS-017 remains open for braces/selector-parser tooling paths. ISS-016 now
+  records six top-level / seven total extraneous optional entries. No full
+  dependency security clearance is claimed. Docker was not probed or mutated
+  during remediation; ISS-015 and the runtime block were unchanged at that checkpoint.
+
+### Verified Sprint 0.2 local Supabase foundation
+
+- The later 2026-10-09 runtime resume reaches the expected `desktop-linux`
+  engine (Desktop `4.40.0`, Engine `28.0.4`, Linux/amd64); ISS-015 is resolved.
+- `supabase/config.toml` uses project `maw3ady-local-65db96c`. The dedicated
+  `maw3ady-local-65db96c-loopback` bridge publishes only `127.0.0.1`:
+  API `55321`, database `55322`, Studio `55323`. Docker inspection and Windows
+  listeners verify the addresses before and after a scoped stop/start cycle.
+- Five services run: PostgreSQL `17.6`, Kong, PostgREST, pg_meta, and Studio.
+  Four Docker health checks pass; PostgREST has no Docker health check and
+  passes HTTP discovery. API and Studio return 200. The read-only SQL probe
+  passes; public relations/functions/enums/policies and API definitions are zero.
+- The named database volume and cluster identifier remain identical across
+  stop/start. Application migrations/seeds are disabled and absent; Auth,
+  Realtime, Storage, SMTP, Edge Runtime, Analytics, and the pooler are disabled.
+- The new timestamped baseline comparison preserves all 28 original container
+  IDs, 58 original volumes, and 8 original networks. ERP metadata is unchanged;
+  only the pre-existing image worker's restart count/times change autonomously.
+- The scoped local foundation is complete and verified. Package files and
+  application inputs are unchanged from dependency remediation, so its fresh
+  install/application checks are reused. No business or production gate is
+  completed. ISS-016/017 stay open; ISS-018 tracks separate host maintenance.
+- Commands, timestamps, comparison details, and limitations are in the recovery
+  report and `docs/development/LOCAL_SUPABASE.md`. Nothing committed or pushed.
 
 ## Not implemented yet
 
@@ -55,7 +131,6 @@
 |---|---|---|
 | GitHub repository controls | Local Git worktree, `main` branch, and `origin` remote are verified; delivery controls are not evidenced | Branch protection/PR workflow documented or enabled and remote CI passes |
 | Design system | Canonical Tailwind color-token baseline only; component library not implemented | Accessible in-tree components exist and are tested/reviewed |
-| Local Supabase | Not implemented | `supabase start` and `supabase db reset` pass |
 | Database schema | Not implemented | Ordered migrations exist, reset passes, types generated |
 | RLS and helper functions | Not implemented | Policies/functions exist with positive and negative integration tests |
 | Storage buckets/policies | Not implemented | Local/remote bucket config and access tests pass |

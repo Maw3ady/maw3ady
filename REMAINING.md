@@ -4,17 +4,35 @@ This file lists unfinished work in dependency order. Remove or move items only w
 
 ## P0 — Repository and local foundation
 
+The scoped Sprint 0.2 local foundation is verified; the wider Sprint 0 gate
+remains incomplete. `ISS-018` requires separately authorized operator maintenance
+of the shared Docker installation. Do not upgrade/restart it or modify unrelated
+workloads in this sprint. Database resets remain deferred.
+
+`ISS-017` remains open after compatible repairs:
+the production audit has zero findings, but the full audit has 7 high and
+2 moderate entries from braces and postcss-selector-parser. Decide on upstream
+fixes or a separately scoped Tailwind/tooling major migration; do not apply npm's
+ESLint-config downgrade or override incompatible parser majors. Reevaluate the
+Next `15.5.27`-scoped PostCSS override when upstream patches its dependency.
+`ISS-016` also remains open: six top-level / seven total optional entries are
+flagged extraneous after the Sharp update. Classification is not a safety claim.
+
 1. Add startup environment validation when the first runtime configuration is
    consumed.
 2. Configure shadcn/ui and add accessible base components only when the first
    product UI needs them.
-3. Initialize local Supabase and commit `supabase/config.toml`.
-4. Add Testing Library, MSW, Playwright, integration/E2E scripts, and their
-   first scoped tests as the related application boundaries are introduced.
+3. Address the remaining dependency findings and shared-host maintenance through
+   their separately scoped decisions (`ISS-016`, `ISS-017`, `ISS-018`).
+4. Configure the installed Testing Library, MSW, and Playwright packages; add
+   integration/E2E scripts and their first scoped tests when those boundaries
+   are introduced. Dependency installation is already complete.
 5. Add CI for clean install, formatting, lint, typecheck, tests, and build.
 6. Add dependency and secret scanning suitable for GitHub.
-7. Review and stage the untracked baseline, then make the first clean commit
-   only after the user explicitly requests it and all required checks pass.
+7. Complete user review of the proposed Sprint 0.2 checkpoint; stage or commit
+   only under a separate explicit request. Preserve the open findings and
+   revalidate affected inputs if they change after this checkpoint review.
+   Sprint 0.1 is already committed as `65db96c` locally and on remote `main`.
 
 ## P0 — Database and authorization foundation
 

@@ -1,9 +1,14 @@
 # STRUCTURE.md — Current Repository Structure
 
 **Current state:** Sprint 0.1 provides one minimal Next.js 15 application and
-local tooling foundation. Supabase, authentication, product route groups,
-component-library primitives, CI, and deployment configuration do not exist
-yet.
+local tooling foundation. Sprint 0.2 adds verified local Supabase configuration
+and a scoped lifecycle runbook. Authentication, business schema, product route
+groups, component-library primitives, CI, and deployment remain unimplemented.
+
+Sprint 0.2 recovery retains the unfinished dependency additions, including the
+project-local Supabase CLI. `supabase/config.toml` enables only the local database,
+API, and Studio foundation; migrations/seeds are disabled and absent. Verified
+runtime and dependency limitations are documented under `docs/development/`.
 
 Generated or ignored directories such as `node_modules/`, `.next/`, coverage,
 test output, local Supabase state, and private uploads are intentionally omitted.
@@ -26,11 +31,15 @@ Maw3ady/
 │   └── not-found.tsx                 # Root not-found page
 ├── docs/
 │   ├── development/
-│   │   └── CODEX_WORKFLOW.md
+│   │   ├── CODEX_WORKFLOW.md
+│   │   ├── LOCAL_SUPABASE.md          # Project-scoped loopback lifecycle runbook
+│   │   └── SPRINT_0_2_RECOVERY.md      # Historical recovery and current verification
 │   └── reference/                    # Preserved implementation sources
 ├── lib/
 │   └── i18n/
 │       └── en.ts                     # Externalized Phase 1 English copy
+├── supabase/
+│   └── config.toml                   # SQL-free local foundation; pinned CLI 2.110.0
 ├── .env.example                      # Public/server placeholders only
 ├── .gitignore                        # Secrets, output, dumps, private files
 ├── .node-version                     # Node 20 declaration

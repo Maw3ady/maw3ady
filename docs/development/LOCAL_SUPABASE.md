@@ -4,6 +4,10 @@ This is the Sprint 0.2 infrastructure foundation. It does not implement applicat
 authentication, business schema, RLS policies, storage buckets, or production
 authorization. Do not run database resets or remote Supabase commands for this sprint.
 
+Later account development uses a **separate disposable** Auth-capable target;
+follow [ACCOUNT_AUTH.md](ACCOUNT_AUTH.md). Its preview/test commands do not change
+this fixed project's configuration, disabled services, migration settings or data.
+
 ## Prerequisites and isolation
 
 - Run Windows PowerShell from `C:\Users\USER\Desktop\Maw3ady`.

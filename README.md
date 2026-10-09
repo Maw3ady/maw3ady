@@ -17,6 +17,12 @@ checks and the production dependency audit pass; the full audit still reports
 7 high and 2 moderate entries from 2 advisories (`ISS-017` remains open).
 Successful application checks do not establish dependency safety.
 
+The identity foundation and local Auth/API checkpoint are committed. The local
+email/password account milestone now adds genuine browser signup/confirmation,
+login/logout, password recovery/reset and permitted profile editing. See
+[account evidence and preview commands](docs/development/ACCOUNT_AUTH.md).
+This creates no business membership and is not production authorization.
+
 No application feature, database migration, authentication flow, Supabase environment, or Vercel deployment should be considered implemented until it appears in `IMPLEMENTED.md` with test evidence.
 
 ## Phase 1 goal
@@ -107,10 +113,23 @@ npm.cmd run test
 npm.cmd run build
 ```
 
-The application and production build do not require Supabase or privileged
-credentials. No local environment file is needed for the current scaffold;
-preserve any existing local environment files. `.env.example` contains only
-placeholders. Integration and E2E scripts are not implemented.
+The public home/health routes and production build need no credentials or running
+database. Account routes require validated server-only runtime configuration;
+the isolated preview supplies it without dotenv files. Preserve existing local
+environment files. `.env.example` contains placeholders only.
+
+For signup, email confirmation, login, password recovery and account editing,
+follow [the account runbook](docs/development/ACCOUNT_AUTH.md). After building:
+
+```powershell
+node scripts/test-identity-db.mjs app-preview
+```
+
+Use the printed application and local mailbox URLs. After readiness, Ctrl+C
+cleans up this owned preview. `app-stop <printed-project-id>` is the guarded
+second-terminal alternative. Automated browser and SQL/API checks use `app-all`
+and `all` respectively; both create separate disposable targets and clean up.
+Do not point these flows at the persistent SQL-free Supabase project.
 
 ## Local Supabase status
 

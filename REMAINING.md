@@ -19,15 +19,15 @@ Next `15.5.27`-scoped PostCSS override when upstream patches its dependency.
 `ISS-016` also remains open: six top-level / seven total optional entries are
 flagged extraneous after the Sharp update. Classification is not a safety claim.
 
-1. Add startup environment validation when the first runtime configuration is
-   consumed.
-2. Configure shadcn/ui and add accessible base components only when the first
-   product UI needs them.
+1. Extend validated server-only account configuration for explicitly authorized
+   staging/production use; local account configuration is implemented.
+2. Configure shadcn/ui and extend shared components when later product screens
+   need them; the current accessible account forms/shell are verified.
 3. Address the remaining dependency findings and shared-host maintenance through
    their separately scoped decisions (`ISS-016`, `ISS-017`, `ISS-018`).
-4. Configure the installed Testing Library, MSW, and Playwright packages; add
-   integration/E2E scripts and their first scoped tests when those boundaries
-   are introduced. Dependency installation is already complete.
+4. Configure Testing Library/MSW where later boundaries need them and consider
+   npm aliases for the existing standalone SQL/API/browser harness commands.
+   The first genuine local Playwright account suite is implemented and verified.
 5. Add CI for clean install, formatting, lint, typecheck, tests, and build.
 6. Add dependency and secret scanning suitable for GitHub.
 
@@ -39,11 +39,11 @@ See [SCHEMA_SECURITY_REVIEW.md](docs/development/SCHEMA_SECURITY_REVIEW.md)
 and ISS-019. The separately authorized Sprint 0.2 local checkpoint is `342e3fb`;
 its former pending-checkpoint item has been removed from unfinished work.
 
-1. Separately scope browser session/cookie handling, token expiry/refresh/
-   revocation/rotation, OAuth and genuine MFA acceptance. Local public signup,
-   confirmation, password login and identity PostgREST permissions now pass;
-   business verified-email and tenant authorization remain pending. See
-   [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md).
+1. Scope the remaining token lifecycle/race/reuse cases, distributed session/rate/
+   recovery state, Google OAuth and genuine MFA acceptance. Local browser signup,
+   confirmation, password login/reset, profile editing, refresh and current-session
+   logout now pass; business verified-email and tenant authorization remain
+   pending. See [ACCOUNT_AUTH.md](docs/development/ACCOUNT_AUTH.md).
    Address the observed pinned-image role-syntax crash through separately scoped
    platform maintenance (ISS-020); its verified migration workaround is not a
    platform fix.
@@ -63,8 +63,10 @@ its former pending-checkpoint item has been removed from unfinished work.
 
 ## P0 — First vertical slice
 
-1. Customer and shop-owner email/password signup and Google OAuth.
-2. Verified-email enforcement.
+1. Google OAuth and customer/shop-owner context creation; generic email/password
+   accounts are complete locally and create no business membership.
+2. Verified-email enforcement at booking/shop business boundaries; protected
+   account reads/actions already require provider-validated confirmed identity.
 3. Shop creation with owner membership and 30-day trial.
 4. Shop onboarding submission.
 5. TOTP-protected admin access.

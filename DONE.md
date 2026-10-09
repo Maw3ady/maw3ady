@@ -374,3 +374,30 @@ No staging, commit, push, persistent-project mutation or shared-host maintenance
 
 Ready for an explicitly authorized local checkpoint. ISS-016–020 remain open.
 No staging, commit, push, Docker/database operation or next-feature work.
+
+## 2026-10-09 — Local email/password accounts and independent review
+
+- [x] Began clean on `main / 8e0ee12cb302335876304a84bd87e70079ddc449`, empty index.
+- [x] Implemented signup, pending confirmation/resend, login/current-session logout,
+  forgotten-password/recovery/reset, protected account and the two permitted
+  profile fields using genuine server-side Supabase and HttpOnly cookies.
+- [x] Enforced provider-validated confirmed identity, CSRF/Origin, field/return
+  allowlists, private cache, bounded local rates and one-use recovery authority.
+- [x] Independently reviewed session/security changes; corrected transport-error
+  classification, recovery logout authority, sensitive input reflection and
+  early subprocess failure handling. Strict browser assertions exposed and
+  verified the native profile-select reset correction.
+- [x] Final `ed78b5` target passes 14 SQL / 12 real Edge browser groups; `4c73ef`
+  independently passes 14 SQL / 10 genuine API groups (74 requests). Tests cover
+  refresh, same-user session isolation, reset POST replay and persisted state.
+- [x] Fresh formatting/lint/typecheck, seven unit tests and credential-free build
+  pass. Migration/types/dependency pins/persistent configuration remain unchanged.
+- [x] Preserved failed attempts and the externally interrupted run as historical
+  evidence. Guarded abort cleanup records no retrospective acceptance. Automated
+  apps/targets clean up with all original 33 containers, 59 volumes and nine
+  networks preserved except the documented autonomous worker activity.
+
+[ACCOUNT_AUTH.md](docs/development/ACCOUNT_AUTH.md) records exact targets,
+versions, source hashes, preview/test commands, review findings and limitations.
+ISS-016–020 remain open. No business membership/schema, OAuth/MFA, deployment,
+shared-engine maintenance, staging, commit or push.

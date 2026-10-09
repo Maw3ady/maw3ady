@@ -187,19 +187,45 @@ SQL-free with Auth/migrations/seeds disabled.
 - [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md#local-auth-and-postgrest-acceptance--2026-10-09)
   preserves two failed assertion-development attempts and their corrections.
   Fresh application checks pass; affected lint/format checks were repeated.
-  No app auth UI/cookies, token lifecycle, OAuth, MFA, business verification or
-  tenant authorization is implemented. No production or hosted-gateway claim.
+  At that checkpoint, app auth UI/cookies, token lifecycle, OAuth, MFA, business
+  verification and tenant authorization were not implemented. No production or
+  hosted-gateway claim was made. The later local application evidence follows.
 
-## Not implemented yet
+## Verified local email/password account milestone
+
+- Email/password signup, verification-pending/resend, local code confirmation,
+  login/current-session logout, forgotten-password/recovery/reset, protected
+  account and name/language editing work through genuine Auth and PostgREST.
+- One server-managed boundary uses request-scoped clients, provider-validated
+  confirmed identity, HttpOnly cookies, real refresh propagation, exact Origin /
+  CSRF checks, strict fields/returns and private caching. Recovery requires a
+  signed user/session-bound one-use grant. No browser token storage or service
+  role is used; the identity migration/types/permissions remain unchanged.
+- Final target `maw3ady-identity-20261009205421-ed78b5` passes 14 SQL groups and
+  12 real Edge browser groups, including same-user independent-session survival,
+  direct reset replay denials and visible/persisted language agreement. The
+  separate final API target passes 14 SQL / 10 API groups (74 requests).
+- Formatting, lint, typecheck, seven unit tests and credential-free build pass.
+  Independent review findings were corrected and tested; failed/interrupted runs
+  remain historical. Automated owned apps/targets are cleaned up, preserving all
+  original 33 containers, 59 volumes and nine networks except the recorded
+  autonomous image-worker activity.
+- [ACCOUNT_AUTH.md](docs/development/ACCOUNT_AUTH.md) records commands, versions,
+  hashes, assertions, security decisions and limitations. English-only responsive
+  forms do not imply translated UI. No customer/shop/admin membership is created.
+  Single-process rate/grant state, broader token lifecycle, OAuth/MFA, tenant /
+  business authorization and production remain later gates; ISS-016–020 stay open.
+
+## Remaining capability gates
 
 | Area | Current state | Evidence required before changing status |
 |---|---|---|
 | GitHub repository controls | Local Git worktree, `main` branch, and `origin` remote are verified; delivery controls are not evidenced | Branch protection/PR workflow documented or enabled and remote CI passes |
-| Design system | Canonical Tailwind color-token baseline only; component library not implemented | Accessible in-tree components exist and are tested/reviewed |
+| Design system | Canonical palette and accessible responsive account forms/shell are implemented | Broader component library and product-screen acceptance |
 | Database schema | Identity tables/enums only, verified on disposable Supabase | Remaining slices need ordered migrations, isolated reconstruction and generated types |
 | RLS and helper functions | Identity contract verified with SQL fixtures and genuine local Auth/PostgREST actors | Other actor/tenant/business boundaries and production enforcement remain unverified |
 | Storage buckets/policies | Not implemented | Local/remote bucket config and access tests pass |
-| Customer authentication | Local API signup/confirmation/password-login acceptance only; application flow absent | Browser sessions, token lifecycle, Google flows and business verified-email rules |
+| Customer authentication | Local email/password application, recovery/account flows and scoped browser session acceptance pass | Google OAuth, broader token lifecycle, business verified-email rules and production acceptance |
 | Shop authentication/onboarding | Not implemented | Verified owner can create and submit shop; owner membership/trial are created safely |
 | Admin authentication/approval | Not implemented | TOTP-protected admin can approve/reject shops with audit logs |
 | Shop setup | Not implemented | Categories, services, staff, hours, photos, and public profile work |

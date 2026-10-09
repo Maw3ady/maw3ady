@@ -12,6 +12,7 @@ export default defineConfig([
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   globalIgnores([
     ".next/**",
+    ".supabase/**",
     "coverage/**",
     "next-env.d.ts",
     "out/**",

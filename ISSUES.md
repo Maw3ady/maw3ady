@@ -257,6 +257,14 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   only the local identity API evidence gap above. Browser sessions, token
   lifecycle, OAuth, real MFA, business verification, tenant authorization and
   hosted/production enforcement remain open; see the identity report.
+- **Later local application subcriteria:** Server-managed email/password account
+  flows, real browser confirmation/recovery, profile-only actions, refresh,
+  current-session logout and CSRF/redirect/replay checks pass on the final owned
+  target `maw3ady-identity-20261009205421-ed78b5`. Independent review corrections
+  and failed/interrupted attempts are recorded in
+  [ACCOUNT_AUTH.md](docs/development/ACCOUNT_AUTH.md). This narrows only the local
+  account gap. Distributed rate/recovery state, complete token lifecycle, OAuth,
+  MFA, business verification, tenant authorization and production remain open.
 - **Related open gates:** ISS-004 source conflicts, ISS-005 empty-slot concurrency,
   ISS-006 timezone specifications and ISS-007 scheduling privacy retain their
   own resolution criteria. ISS-016/017/018 are unaffected and remain open.

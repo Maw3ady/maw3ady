@@ -583,3 +583,17 @@ other actor/tenant/business findings, browser session/token lifecycle, OAuth,
 real MFA, business verified-email or production gates. ISS-016–020 remain open;
 ISS-020's root cause/platform remediation is still unproven. The persistent
 project and unrelated resources were preserved. Nothing staged, committed or pushed.
+
+## Subsequent local account application — 2026-10-09
+
+[ACCOUNT_AUTH.md](ACCOUNT_AUTH.md) records the authorized application milestone
+from checkpoint `8e0ee12`: genuine browser signup/confirmation/login, password
+recovery/reset, protected profile editing, HttpOnly session refresh and local
+logout. Final SQL/API/browser evidence and independent review corrections narrow
+F01/F03/F16's local identity/session subcriteria; F09's migration/types remain
+immutable and verified. No customer/shop/admin membership is created.
+
+This does not amend D1–D6, close ISS-019 or establish tenant/business authorization.
+Distributed rate/recovery state, broader token lifecycle, OAuth/MFA, business
+verification and production remain pending. ISS-016–020 remain open. Earlier
+findings, failed attempts and evidence limitations above remain historical.

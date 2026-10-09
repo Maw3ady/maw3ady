@@ -10,6 +10,11 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
 import pg from "pg";
+import {
+  startAccountRuntime,
+  accountRuntimeSelftest,
+  requestAccountStop,
+} from "./account-runtime.mjs";
 
 const exec = promisify(execFile);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -35,7 +40,10 @@ function childEnvironment(input) {
   // inherited configuration redirect a disposable operation to another project.
   const clean = Object.fromEntries(
     Object.entries(input).filter(
-      ([key]) => !/^(SUPABASE_|PG[A-Z_]|DOCKER_)/i.test(key),
+      ([key]) =>
+        !/^(SUPABASE_|PG[A-Z_]|DOCKER_|MAW3ADY_|NEXT_|__NEXT_|NODE_OPTIONS$|NODE_PATH$)/i.test(
+          key,
+        ),
     ),
   );
   return { ...clean, DOCKER_CONTEXT: context };
@@ -148,7 +156,7 @@ async function verifyEngine(state) {
   );
 }
 
-async function sourceHashes() {
+async function sourceHashes(application = false) {
   const files = [
     "scripts/test-identity-db.mjs",
     "tests/database/identity-permissions.mjs",
@@ -156,6 +164,36 @@ async function sourceHashes() {
     "supabase/migrations/20261009000001_identity_foundation.sql",
     "types/database.types.ts",
   ];
+  if (application) {
+    files.push(
+      "scripts/account-runtime.mjs",
+      "scripts/account-runtime-server.mjs",
+      "tests/e2e/account.mjs",
+      "middleware.ts",
+      "next.config.ts",
+      "tsconfig.json",
+      "eslint.config.mjs",
+      "postcss.config.mjs",
+      "tailwind.config.ts",
+      "vitest.config.ts",
+      "package.json",
+      "package-lock.json",
+    );
+    async function collect(folder) {
+      for (const entry of await fs.readdir(path.join(root, folder), {
+        withFileTypes: true,
+      })) {
+        assert(
+          !entry.isSymbolicLink(),
+          "Application sources must not contain symlinks",
+        );
+        const file = `${folder}/${entry.name}`;
+        if (entry.isDirectory()) await collect(file);
+        else files.push(file);
+      }
+    }
+    for (const folder of ["app", "lib", "components"]) await collect(folder);
+  }
   return Object.fromEntries(
     await Promise.all(
       files.map(async (file) => [
@@ -340,10 +378,30 @@ async function verifyWorkdir(state) {
   );
   assert(
     applicationInputs.every((name) =>
-      ["config.toml", "migrations", ".temp", ".branches"].includes(name),
+      [
+        "config.toml",
+        "migrations",
+        ".temp",
+        ".branches",
+        ...(state.application ? ["templates"] : []),
+      ].includes(name),
     ),
     "Unexpected disposable application initialization input",
   );
+  if (state.application) {
+    const templateDir = path.join(state.workdir, "supabase", "templates");
+    assert.deepEqual((await fs.readdir(templateDir)).sort(), [
+      "confirmation.html",
+      "recovery.html",
+    ]);
+    assert.equal(await fs.realpath(templateDir), templateDir);
+    for (const [name, content] of Object.entries(state.templates))
+      assert.equal(
+        await fs.readFile(path.join(templateDir, name), "utf8"),
+        content,
+        "Disposable mail template changed",
+      );
+  }
   const migrationDir = path.join(state.workdir, "supabase", "migrations");
   try {
     const migrations = await fs.readdir(migrationDir);
@@ -462,7 +520,11 @@ function assertServiceBindings(container, state) {
       );
 }
 
-async function owned(state, snapshot, { recordNew = false } = {}) {
+async function owned(
+  state,
+  snapshot,
+  { recordNew = false, persist = true } = {},
+) {
   assert(
     !state.uncertainCompletion,
     "A CLI process timed out or was terminated; completion is unknown. Inspect the journal before any further lifecycle operation.",
@@ -612,9 +674,208 @@ async function owned(state, snapshot, { recordNew = false } = {}) {
     state.volumeMetadata = Object.fromEntries(
       found.volumes.map((v) => [v.name, v]),
     );
-    await saveState(state);
+    if (persist) await saveState(state);
   }
   return found;
+}
+
+function assertQuiescentProcesses(records, ownPid) {
+  assert(Array.isArray(records), "Process inspection did not return a list");
+  assert(
+    records.some((item) => item.pid === ownPid),
+    "The recovery process is absent from its own inspection",
+  );
+  for (const item of records) {
+    assert(
+      Number.isInteger(item.pid) && typeof item.commandReadable === "boolean",
+    );
+    assert(item.commandReadable, "A relevant process command is unreadable");
+    assert(
+      item.pid === ownPid ||
+        item.ancestor === true ||
+        (!item.cli &&
+          (!item.docker || item.dockerReadOnly === true) &&
+          !item.harness &&
+          !item.target),
+      "Another CLI, Docker client or acceptance process is still active; abort reconciliation is blocked",
+    );
+  }
+}
+
+async function quiescentProcesses(state) {
+  // Inspect command lines only in memory, emitting booleans rather than raw argv.
+  assert(projectPattern.test(state.project));
+  const workdir = state.workdir.replaceAll("'", "''");
+  const script = `
+    $all = @(Get-CimInstance Win32_Process -ErrorAction Stop)
+    $ancestors = @()
+    $cursor = ${process.pid}
+    while ($cursor -gt 0 -and $ancestors -notcontains $cursor) {
+      $ancestors += $cursor
+      $entry = $all | Where-Object { $_.ProcessId -eq $cursor }
+      if ($null -eq $entry) { throw 'Process ancestry could not be verified' }
+      $cursor = [int]$entry.ParentProcessId
+      if (-not ($all | Where-Object { $_.ProcessId -eq $cursor })) { break }
+    }
+    ConvertTo-Json -Compress -InputObject @($all | Where-Object {
+      $_.ProcessId -ne $PID -and (
+        $_.Name -in @('node.exe','supabase.exe','docker.exe') -or
+        ($_.CommandLine -and ($_.CommandLine.Contains('${state.project}') -or $_.CommandLine.Contains('${workdir}')))
+      )
+    } | ForEach-Object { [pscustomobject]@{
+      pid=[int]$_.ProcessId; parent=[int]$_.ParentProcessId; name=$_.Name; ancestor=($ancestors -contains $_.ProcessId)
+      commandReadable=($null -ne $_.CommandLine)
+      cli=($_.Name -eq 'supabase.exe'); docker=($_.Name -eq 'docker.exe')
+      dockerReadOnly=($_.Name -eq 'docker.exe' -and $_.CommandLine -match '^\\s*(?:"[^"]*docker\\.exe"|[^\\s"]*docker\\.exe|docker)\\s+stats(?:\\s|$)')
+      harness=($_.CommandLine -match 'test-identity-db\\.mjs|account-runtime-server\\.mjs')
+      target=($_.CommandLine -and ($_.CommandLine.Contains('${state.project}') -or $_.CommandLine.Contains('${workdir}')))
+    } })`;
+  const result = await command(
+    "powershell.exe",
+    ["-NoProfile", "-Command", script],
+    {
+      suppressStdout: true,
+      timeout: 15_000,
+    },
+  );
+  const records = inspectionJson(result.stdout);
+  try {
+    assertQuiescentProcesses(records, process.pid);
+  } catch (error) {
+    await json(
+      path.join(directory(state.project), "interrupted-process-blocked.json"),
+      {
+        at: new Date().toISOString(),
+        ownPid: process.pid,
+        records,
+      },
+    );
+    throw error;
+  }
+  return {
+    at: new Date().toISOString(),
+    relevantProcesses: records.length,
+    otherLifecycleProcesses: 0,
+    records,
+  };
+}
+
+async function abortInterrupted(state) {
+  assert(
+    process.platform === "win32",
+    "Interrupted recovery is verified only on Windows",
+  );
+  assert(
+    !state.appProcess && !state.applicationAttempt && !state.apiAttempt,
+    "Only a pre-acceptance interruption may be reconciled",
+  );
+  assert(
+    !state.uncertainCompletion,
+    "A timed-out CLI needs separate process investigation; this path cannot clear uncertainty",
+  );
+  assert(
+    state.lifecycle?.operation === "reset",
+    "An unfinished reset journal is required",
+  );
+  const hashes = await sourceHashes(state.application);
+  const priorRunner = state.sourceHashes["scripts/test-identity-db.mjs"];
+  assert(
+    priorRunner === hashes["scripts/test-identity-db.mjs"] ||
+      priorRunner ===
+        "f3008daf252f6ca1c131859993ca2036a7a922ef0c23d674d6ef2505316eb346",
+    "Runner is not the current or specifically reviewed interrupted version",
+  );
+  assert.deepEqual(
+    { ...hashes, "scripts/test-identity-db.mjs": priorRunner },
+    state.sourceHashes,
+    "Acceptance inputs changed since the interrupted operation",
+  );
+  const probes = [await quiescentProcesses(state)];
+  const first = await inventory();
+  const firstOwned = await owned(structuredClone(state), first, {
+    recordNew: true,
+    persist: false,
+  });
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+  probes.push(await quiescentProcesses(state));
+  const second = await inventory();
+  const reconciled = structuredClone(state);
+  const secondOwned = await owned(reconciled, second, {
+    recordNew: true,
+    persist: false,
+  });
+  await json(
+    path.join(directory(state.project), "interrupted-resource-probes.json"),
+    {
+      firstAt: first.at,
+      secondAt: second.at,
+      first: firstOwned,
+      second: secondOwned,
+    },
+  );
+  assert(
+    same(firstOwned, secondOwned),
+    "Owned resources are still changing; reconciliation blocked",
+  );
+  const resetBefore = JSON.parse(
+    await fs.readFile(
+      path.join(directory(state.project), "reset-before.json"),
+      "utf8",
+    ),
+  );
+  assert.deepEqual(
+    secondOwned.containers.map((c) => c.name).sort(),
+    Object.keys(serviceBindings(state)).sort(),
+  );
+  assert.deepEqual(
+    secondOwned.volumes.map((v) => v.name),
+    [`supabase_db_${state.project}`],
+  );
+  assert.equal(secondOwned.networks.length, 1);
+  for (const current of secondOwned.containers) {
+    const previous = resetBefore.containers.find(
+      (c) => c.name === current.name,
+    );
+    assert(
+      previous && state.recordedContainers.includes(previous.id),
+      "Reset predecessor is not journaled",
+    );
+    assert.equal(current.image, previous.image);
+    assert.equal(current.imageId, previous.imageId);
+    if (current.name === `/supabase_db_${state.project}`) {
+      assert.notEqual(
+        current.id,
+        previous.id,
+        "This recovery requires the journaled DB replacement",
+      );
+      assert(
+        Date.parse(current.createdAt) >=
+          Date.parse(state.lifecycle.startedAt) - 5000,
+      );
+    } else
+      assert.equal(current.id, previous.id, "A non-DB service was replaced");
+  }
+  probes.push(await quiescentProcesses(state));
+  await json(path.join(directory(state.project), "interrupted-abort.json"), {
+    at: new Date().toISOString(),
+    disposition: "ABORTED; acceptance not established",
+    originalOperation: state.lifecycle,
+    originalSourceHashes: state.sourceHashes,
+    recoverySourceHashes: hashes,
+    processProbes: probes,
+    ownedResources: secondOwned,
+  });
+  delete reconciled.lifecycle;
+  reconciled.aborted = {
+    at: new Date().toISOString(),
+    reason:
+      "External interruption; process absence and stable owned resources verified",
+  };
+  await saveState(reconciled);
+  await cleanup(reconciled);
+  console.log(
+    "Interrupted attempt abandoned and scoped cleanup verified; no acceptance result claimed.",
+  );
 }
 
 async function supabase(state, args, name, { secretOutput = false } = {}) {
@@ -741,8 +1002,8 @@ async function toolchain() {
   assert.equal((await command(cli, ["--version"])).stdout.trim(), "2.110.0");
 }
 
-async function prepare() {
-  const hashes = await sourceHashes();
+async function prepare(application = false, preview = false) {
+  const hashes = await sourceHashes(application);
   assertCommittedIdentitySources(hashes);
   const engine = await engineIdentity();
   const project = `maw3ady-identity-${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}-${randomBytes(3).toString("hex")}`;
@@ -782,6 +1043,8 @@ async function prepare() {
     engine,
     sourceHashes: hashes,
     apiAcceptance: true,
+    application,
+    preview,
   };
   assert(
     !baseline.containers.some(
@@ -811,10 +1074,15 @@ async function prepare() {
     "[local_smtp]\nenabled = false",
     "[local_smtp]\nenabled = true",
   );
-  const callback = `http://127.0.0.1:${ports[1]}/auth-test-callback`;
+  const callback = application
+    ? `http://127.0.0.1:${ports[5]}`
+    : `http://127.0.0.1:${ports[1]}/auth-test-callback`;
+  const redirects = application
+    ? [`${callback}/verify`, `${callback}/recover`]
+    : [callback];
   config = config.replace(
     'site_url = "http://127.0.0.1:3000"',
-    `site_url = "${callback}"\nadditional_redirect_urls = ["${callback}"]\nenable_signup = true\nenable_anonymous_sign_ins = false\nminimum_password_length = 12`,
+    `site_url = "${callback}"\nadditional_redirect_urls = ${JSON.stringify(redirects)}\nenable_signup = true\nenable_anonymous_sign_ins = false\nminimum_password_length = 12${application ? `\njwt_expiry = ${preview ? 3600 : 120}\nenable_refresh_token_rotation = true\nrefresh_token_reuse_interval = 10` : ""}`,
   );
   // No custom SMTP, OAuth provider, hook or template is copied into this target.
   // The pinned CLI routes mail only to its own Mailpit container on port 1025;
@@ -822,6 +1090,24 @@ async function prepare() {
   assert(!/\[(?:auth\.(?:external|hook)|remotes)(?:\.|\])/.test(config));
   assert(!/\[auth\.email/.test(config));
   config += `\n[auth.email]\nenable_signup = true\nenable_confirmations = true\ndouble_confirm_changes = true\nmax_frequency = "1s"\n\n[auth.email.smtp]\nenabled = false\n\n[auth.sms]\nenable_signup = false\n`;
+  if (application) {
+    config = config.replace(
+      'max_frequency = "1s"',
+      'max_frequency = "60s"\notp_length = 6\notp_expiry = 600',
+    );
+    // CLI 2.110.0's built-in Mailpit transport fixes the aggregate email
+    // ceiling at 360000. Recipient frequency and application limits still
+    // apply; do not claim email_sent below controls that built-in ceiling.
+    config += `\n[auth.rate_limit]\nemail_sent = 30\nsign_in_sign_ups = 60\ntoken_verifications = 60\ntoken_refresh = 120\n\n[auth.email.template.confirmation]\nsubject = "Confirm your Maw3ady email"\ncontent_path = "./supabase/templates/confirmation.html"\n\n[auth.email.template.recovery]\nsubject = "Reset your Maw3ady password"\ncontent_path = "./supabase/templates/recovery.html"\n`;
+    state.templates = {
+      "confirmation.html": `<h1>Confirm your Maw3ady email</h1><p>Your confirmation code: <strong>{{ .Token }}</strong></p><p><a href="${callback}/verify">Enter your code</a></p>\n`,
+      "recovery.html": `<h1>Reset your Maw3ady password</h1><p>Your recovery code: <strong>{{ .Token }}</strong></p><p><a href="${callback}/recover">Enter your code</a></p>\n`,
+    };
+    const templateDir = path.join(workdir, "supabase", "templates");
+    await fs.mkdir(templateDir);
+    for (const [name, content] of Object.entries(state.templates))
+      await fs.writeFile(path.join(templateDir, name), content);
+  }
   state.config = config;
   // Bootstrap platform-only first; migration inputs are copied only during verify.
   await fs.writeFile(
@@ -978,18 +1264,37 @@ async function inspectAcceptanceServices(state, evidenceName) {
   const authEnv = environmentValues(auth);
   const mailEnv = environmentValues(mail);
   const restEnv = environmentValues(rest);
-  const callback = `http://127.0.0.1:${state.ports[1]}/auth-test-callback`;
+  const callback = state.application
+    ? `http://127.0.0.1:${state.ports[5]}`
+    : `http://127.0.0.1:${state.ports[1]}/auth-test-callback`;
   const expectedAuth = {
     GOTRUE_SMTP_HOST: `supabase_inbucket_${state.project}`,
     GOTRUE_SMTP_PORT: "1025",
     GOTRUE_SITE_URL: callback,
-    GOTRUE_URI_ALLOW_LIST: callback,
+    GOTRUE_URI_ALLOW_LIST: state.application
+      ? `${callback}/verify,${callback}/recover`
+      : callback,
     GOTRUE_DISABLE_SIGNUP: "false",
     GOTRUE_EXTERNAL_EMAIL_ENABLED: "true",
     GOTRUE_MAILER_AUTOCONFIRM: "false",
     GOTRUE_EXTERNAL_PHONE_ENABLED: "false",
     GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false",
   };
+  if (state.application)
+    Object.assign(expectedAuth, {
+      GOTRUE_JWT_EXP: state.preview ? "3600" : "120",
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: "360000",
+      GOTRUE_RATE_LIMIT_OTP: "60",
+      GOTRUE_RATE_LIMIT_VERIFY: "60",
+      GOTRUE_RATE_LIMIT_TOKEN_REFRESH: "120",
+      GOTRUE_SMTP_MAX_FREQUENCY: "1m0s",
+      GOTRUE_MAILER_OTP_LENGTH: "6",
+      GOTRUE_MAILER_OTP_EXP: "600",
+      GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: "true",
+      GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: "10",
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: `http://supabase_kong_${state.project}:8088/email/confirmation.html`,
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: `http://supabase_kong_${state.project}:8088/email/recovery.html`,
+    });
   for (const [key, expected] of Object.entries(expectedAuth))
     assert(authEnv[key] === expected, `Unexpected local Auth setting: ${key}`);
   assert(
@@ -1216,7 +1521,7 @@ async function connect(state) {
 
 async function verify(state) {
   assert.deepEqual(
-    await sourceHashes(),
+    await sourceHashes(state.application),
     state.sourceHashes,
     "Source files changed since preparation; use a new disposable target",
   );
@@ -1348,7 +1653,7 @@ async function verify(state) {
 }
 
 async function assertions(state) {
-  const hashes = await sourceHashes();
+  const hashes = await sourceHashes(state.application);
   assert.deepEqual(
     hashes,
     state.sourceHashes,
@@ -1402,14 +1707,14 @@ async function assertions(state) {
     path.join(directory(state.project), "permission-results.json"),
     results,
   );
-  const apiResults = await apiAssertions(state);
+  const apiResults = state.application ? null : await apiAssertions(state);
   // This acceptance task permits only the five recorded services. The CLI's
   // type generator starts an extra pg-meta helper, so do not invoke it here.
   // The committed generated types remain covered by the immutable migration
   // and the permission suite's exact live catalog/column/enum assertions.
   assertCommittedIdentitySources(hashes);
   assert.deepEqual(
-    await sourceHashes(),
+    await sourceHashes(state.application),
     hashes,
     "Source files changed during acceptance",
   );
@@ -1429,11 +1734,15 @@ async function assertions(state) {
     apiResults,
   });
   console.log(
-    `Identity assertions passed; committed types remain applicable (${results.passed} database groups, ${apiResults.passed} Auth/PostgREST groups).`,
+    `Identity assertions passed; committed types remain applicable (${results.passed} database groups${apiResults ? `, ${apiResults.passed} Auth/PostgREST groups` : "; browser acceptance follows"}).`,
   );
 }
 
 async function cleanup(state) {
+  assert(
+    !state.appProcess || state.appProcess.status === "stopped",
+    "Stop the recorded application process before disposable resources; uncertain processes require inspection",
+  );
   const found = await owned(state);
   await json(
     path.join(directory(state.project), "before-cleanup.json"),
@@ -1454,6 +1763,190 @@ async function cleanup(state) {
   const after = await inventory();
   await json(path.join(directory(state.project), "after.json"), after);
   await compareSaved(state);
+}
+
+async function applicationAcceptance(state) {
+  assert(
+    state.application && !state.applicationAttempt,
+    "Application acceptance requires a fresh disposable target",
+  );
+  state.applicationAttempt = { at: new Date().toISOString() };
+  await saveState(state);
+  const before = await inspectAcceptanceServices(
+    state,
+    "application-services-before",
+  );
+  const status = JSON.parse(
+    await supabase(
+      state,
+      ["status", "--output", "json"],
+      "application-status",
+      { secretOutput: true },
+    ),
+  );
+  const apiUrl = localHttpOrigin(status.API_URL, state.ports[1]);
+  const mailUrl = localHttpOrigin(
+    `http://127.0.0.1:${state.ports[4]}`,
+    state.ports[4],
+  );
+  const anonKey = status.ANON_KEY;
+  let keyRole;
+  try {
+    keyRole = JSON.parse(
+      Buffer.from(anonKey.split(".")[1], "base64url").toString(),
+    ).role;
+  } catch {
+    throw new Error(
+      "Local application key unavailable (credentials suppressed)",
+    );
+  }
+  assert.equal(
+    keyRole,
+    "anon",
+    "Application assertions require only the low-privilege key",
+  );
+  assert(
+    await portsAvailable([state.ports[5]], await inventory()),
+    "Application port is no longer free",
+  );
+  const runtime = await startAccountRuntime({
+    state,
+    apiUrl,
+    anonKey,
+    sourceHashes: state.sourceHashes,
+    record: async (processState) => {
+      state.appProcess = processState;
+      await saveState(state);
+      await json(
+        path.join(directory(state.project), "application-process.json"),
+        processState,
+      );
+    },
+  });
+  let failure;
+  let results;
+  let diagnostics;
+  try {
+    await owned(state);
+    const listeners = (await inventory()).listeners.filter(
+      (listener) => listener.LocalPort === state.ports[5],
+    );
+    assert.deepEqual(
+      listeners,
+      [
+        {
+          LocalAddress: "127.0.0.1",
+          LocalPort: state.ports[5],
+          OwningProcess: state.appProcess.pid,
+        },
+      ],
+      "Application must publish only the owned loopback listener",
+    );
+    await json(
+      path.join(directory(state.project), "application-listeners.json"),
+      listeners,
+    );
+    if (state.preview) {
+      console.log(
+        `Local preview: ${runtime.appUrl}; local mailbox: ${mailUrl}. Press Ctrl+C once to stop the owned application and dispose this test project.`,
+      );
+      await new Promise((resolve, reject) => {
+        const stop = () => {
+          clearInterval(poll);
+          process.removeListener("SIGTERM", stop);
+          process.removeListener("SIGINT", stop);
+          resolve();
+        };
+        const poll = setInterval(() => {
+          void fs
+            .readFile(
+              path.join(directory(state.project), "preview-stop.json"),
+              "utf8",
+            )
+            .then((value) => {
+              if (JSON.parse(value).nonce !== state.appProcess.nonce)
+                throw new Error("Preview stop ownership mismatch");
+              stop();
+            })
+            .catch((error) => {
+              if (error.code !== "ENOENT") {
+                clearInterval(poll);
+                reject(
+                  new Error(
+                    "Preview stop request invalid (diagnostics suppressed)",
+                  ),
+                );
+              }
+            });
+        }, 500);
+        process.once("SIGINT", stop);
+        process.once("SIGTERM", stop);
+        void runtime.wait().then(() => {
+          clearInterval(poll);
+          process.removeListener("SIGTERM", stop);
+          process.removeListener("SIGINT", stop);
+          reject(new Error("Preview application exited unexpectedly"));
+        });
+      });
+    } else {
+      const { runAccountBrowserTests } =
+        await import("../tests/e2e/account.mjs");
+      results = await runAccountBrowserTests({
+        appUrl: runtime.appUrl,
+        apiUrl,
+        mailUrl,
+        anonKey,
+        artifactDir: directory(state.project),
+        assertCleanDiagnostics: (values) =>
+          runtime.assertCleanDiagnostics(values),
+        connect: async () => {
+          const client = await connect(state);
+          try {
+            await client.query("set default_transaction_read_only = on");
+            return client;
+          } catch (error) {
+            await client.end();
+            throw error;
+          }
+        },
+      });
+    }
+    diagnostics = runtime.assertCleanDiagnostics();
+    assertNoDatabaseErrors();
+    assert.deepEqual(
+      (await inspectAcceptanceServices(state, "application-services-after"))
+        .services,
+      before.services,
+      "An application acceptance service restarted or changed",
+    );
+    assert.deepEqual(
+      await sourceHashes(true),
+      state.sourceHashes,
+      "Application acceptance source changed during run",
+    );
+  } catch (error) {
+    failure = error;
+  }
+  try {
+    await runtime.stop();
+  } catch (error) {
+    if (failure) throw new Error(`${failure.message}\n${error.message}`);
+    throw error;
+  }
+  if (failure) {
+    await json(
+      path.join(directory(state.project), "application-failure.json"),
+      { at: new Date().toISOString(), message: sanitize(failure.message) },
+    );
+    throw failure;
+  }
+  await json(path.join(directory(state.project), "application-results.json"), {
+    at: new Date().toISOString(),
+    sourceHashes: state.sourceHashes,
+    diagnostics,
+    preview: state.preview,
+    results,
+  });
 }
 
 // Docker may reorder mounts/object keys; compare their content, not serialization.
@@ -1600,6 +2093,41 @@ async function compareSaved(state) {
 }
 
 async function selftest() {
+  await accountRuntimeSelftest();
+  const ownProcess = {
+    pid: 1,
+    commandReadable: true,
+    cli: false,
+    docker: false,
+    harness: true,
+  };
+  assertQuiescentProcesses([ownProcess], 1);
+  for (const blocked of [
+    { ...ownProcess, pid: 2 },
+    { ...ownProcess, pid: 2, harness: false, cli: true },
+    { ...ownProcess, pid: 2, harness: false, docker: true },
+    { ...ownProcess, commandReadable: false },
+    { ...ownProcess, pid: 2, harness: false, target: true },
+  ])
+    assert.throws(() => assertQuiescentProcesses([ownProcess, blocked], 1));
+  assert.throws(() => assertQuiescentProcesses([], 1));
+  assertQuiescentProcesses(
+    [ownProcess, { ...ownProcess, pid: 2, harness: false }],
+    1,
+  );
+  assertQuiescentProcesses(
+    [
+      ownProcess,
+      {
+        ...ownProcess,
+        pid: 2,
+        harness: false,
+        docker: true,
+        dockerReadOnly: true,
+      },
+    ],
+    1,
+  );
   const worker = {
     id: "same-worker",
     name: "/image-delivery-api-worker-1",
@@ -1825,8 +2353,12 @@ try {
       "cleanup",
       "compare",
       "selftest",
+      "app-all",
+      "app-preview",
+      "app-stop",
+      "abort-interrupted",
     ].includes(mode),
-    "Use all, prepare, inspect <project>, verify <project>, assert <project>, cleanup <project>, compare <project>, or selftest",
+    "Use all, app-all, app-preview, app-stop <project>, abort-interrupted <project>, prepare, inspect <project>, verify <project>, assert <project>, cleanup <project>, compare <project>, or selftest",
   );
   if (mode === "selftest") {
     assert(!requestedProject);
@@ -1843,17 +2375,24 @@ try {
     const { runIdentityApiSelfTests } =
       await import("../tests/api/identity-auth.mjs");
     await runIdentityApiSelfTests();
-  } else if (mode === "all" || mode === "prepare") {
+    const { runAccountBrowserSelfTests } =
+      await import("../tests/e2e/account.mjs");
+    await runAccountBrowserSelfTests();
+  } else if (["all", "prepare", "app-all", "app-preview"].includes(mode)) {
     assert(
       !requestedProject,
       "A new unique project is generated automatically",
     );
     await toolchain();
-    const state = await prepare();
-    if (mode === "all") {
+    const state = await prepare(
+      mode.startsWith("app-"),
+      mode === "app-preview",
+    );
+    if (mode !== "prepare") {
       let failure;
       try {
         await verify(state);
+        if (state.application) await applicationAcceptance(state);
       } catch (error) {
         failure = error;
       }
@@ -1868,7 +2407,10 @@ try {
       }
       if (failure) throw failure;
       assertNoDatabaseErrors();
-      assert.deepEqual(await sourceHashes(), state.sourceHashes);
+      assert.deepEqual(
+        await sourceHashes(state.application),
+        state.sourceHashes,
+      );
       await json(path.join(directory(state.project), "completed.json"), {
         at: new Date().toISOString(),
         project: state.project,
@@ -1880,7 +2422,13 @@ try {
   } else {
     const state = await loadState(requestedProject);
     if (mode !== "compare") await toolchain();
-    if (mode === "verify") await verify(state);
+    if (mode === "app-stop") {
+      await requestAccountStop(state);
+      console.log(
+        "Scoped preview stop requested; wait for the owning foreground command to report cleanup.",
+      );
+    } else if (mode === "abort-interrupted") await abortInterrupted(state);
+    else if (mode === "verify") await verify(state);
     else if (mode === "assert") await assertions(state);
     else if (mode === "inspect") await inspectPlatform(state);
     else if (mode === "compare") await compareSaved(state);

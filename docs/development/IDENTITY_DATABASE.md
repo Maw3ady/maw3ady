@@ -648,3 +648,21 @@ open, with the remaining gates and ISS-020 uncertainty above unchanged. Ready fo
 an explicitly authorized local checkpoint commit. Proposed message:
 `test(auth): verify signup, email confirmation and profile API access`.
 All ten proposed files remain unstaged; nothing committed or pushed.
+
+## Subsequent local application milestone — 2026-10-09
+
+The later task starting from checkpoint `8e0ee12` implements the browser account
+boundary without changing this migration, generated types or permission contract.
+See [ACCOUNT_AUTH.md](ACCOUNT_AUTH.md) for genuine signup/confirmation, password
+login/recovery/reset, HttpOnly sessions, refresh/current-session logout, profile
+editing and independent review. Its final `ed78b5` target passes 14 SQL / 12
+browser groups; separate `4c73ef` passes the unchanged 14 SQL / 10 API groups.
+The existing API report and diagnostic-only correction above remain historical.
+
+Generated types are reused on immutable schema/catalog evidence. No business
+membership is created. The local application requires confirmed identity while
+the limited database self-profile contract remains unchanged. Broader token
+lifecycle, OAuth/MFA, business verification, tenant authorization and production
+remain pending; the valid-Bearer/no-key gateway case is still untested. ISS-016–020
+remain open, including ISS-020's uncertain root cause. Persistent and unrelated
+resources are preserved; nothing staged, committed or pushed.

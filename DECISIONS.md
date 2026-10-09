@@ -61,3 +61,17 @@ A proposed change must state:
 3. Security, data, migration, cost, and schedule effects.
 4. Required source-document and tracker updates.
 5. Whether existing implementation or production data needs migration.
+
+## Local account milestone — 2026-10-09
+
+DEC-031 (Active): The authorized email/password application uses request-scoped
+server Supabase clients and HttpOnly cookies, with provider-validated identity
+at protected reads/actions. No browser client or readable refresh-token storage
+is introduced. Confirmation/recovery codes are submitted by POST; confirmation
+returns to password login, and reset requires a separate one-use recovery grant.
+This follows the current task's explicit session boundary and supersedes older
+browser-client examples for this milestone. It does not change DEC-008's later
+Google scope, DEC-009/010's business/MFA gates, or the database permission contract.
+The disposable preview uses verified free loopback ports instead of DEC-002's
+ordinary development port. Distributed rate/recovery state and deployment remain
+later gates; see [ACCOUNT_AUTH.md](docs/development/ACCOUNT_AUTH.md).

@@ -78,7 +78,7 @@ findings; the full audit retains 7 high and 2 moderate entries from 2 advisories
 ISS-016 and ISS-017 remain open. ISS-018 separately tracks Docker maintenance.
 
 - [x] Create `.env.example` with public/server separation and placeholders only.
-- [ ] Add startup environment validation.
+- [x] Add validated server-only local account runtime configuration; broader deployment settings remain pending.
 - [x] Initialize Supabase CLI configuration.
 - [x] Start local Supabase successfully.
 - [x] Document local URLs and development credentials without committing secrets.
@@ -115,7 +115,10 @@ subset below is verified; broader business gates remain open.
 - [x] Verify local public Auth signup, Mailpit confirmation and independent password sessions on a new disposable target.
 - [x] Verify existing identity permissions through PostgREST with genuine tokens, exact denials and persisted-state checks.
 - [x] Preserve the committed migration/types and all original resources; record isolated cleanup and failed attempts.
-- [ ] Verify application browser sessions, token lifecycle, OAuth, real MFA and business verified-email/tenant boundaries.
+- [x] Verify local email/password signup, code confirmation/resend, login, recovery/reset and own-profile account UI through real Edge/Auth/mail.
+- [x] Verify HttpOnly sessions, genuine refresh, current-session logout, same-user session isolation, CSRF, strict redirects/fields and recovery POST replay denial.
+- [x] Independently review the session implementation; correct findings and rerun affected real-browser/application checks.
+- [ ] Complete broader lifecycle/race/reuse, distributed rate/recovery state, OAuth/MFA and business/production acceptance.
 - [ ] Enforce denied access from creation, tenant-consistent relationships and actor-specific field contracts.
 - [ ] Add extensions and application schemas.
 - [ ] Add remaining canonical enums (`user_language` / `admin_role` complete).
@@ -135,12 +138,12 @@ subset below is verified; broader business gates remain open.
 - [ ] Enable RLS on every Sprint 1 table.
 - [ ] Add anonymous, customer, shop-member, owner/manager, and admin policies as required.
 - [ ] Add cross-shop denial tests.
-- [ ] Configure email/password auth.
+- [x] Configure email/password auth on the disposable account target; production delivery is pending.
 - [ ] Configure Google OAuth and callback handling.
 - [ ] Enforce verified email for full shop dashboard.
-- [ ] Implement secure server/browser/middleware Supabase clients.
+- [x] Implement the authorized server-only clients and middleware refresh boundary with HttpOnly cookies; no browser token client is needed for this milestone.
 - [ ] Add administrator TOTP MFA enforcement.
-- [ ] Add auth rate limits and enumeration-safe errors.
+- [x] Add bounded local Auth/application rates and sanitized eligibility messages; distributed production abuse controls remain pending.
 
 ### Shop onboarding and approval
 

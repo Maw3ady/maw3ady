@@ -112,6 +112,10 @@ subset below is verified; broader business gates remain open.
 - [x] Implement the first bounded identity/permission slice and isolated migration acceptance harness.
 - [x] Verify two canonical identity enums, own-profile column grants/RLS, closed admin table and restricted initializer.
 - [x] Verify genuine platform reconstruction, no pending migrations, catalog/permission/rollback tests and generated types.
+- [x] Verify local public Auth signup, Mailpit confirmation and independent password sessions on a new disposable target.
+- [x] Verify existing identity permissions through PostgREST with genuine tokens, exact denials and persisted-state checks.
+- [x] Preserve the committed migration/types and all original resources; record isolated cleanup and failed attempts.
+- [ ] Verify application browser sessions, token lifecycle, OAuth, real MFA and business verified-email/tenant boundaries.
 - [ ] Enforce denied access from creation, tenant-consistent relationships and actor-specific field contracts.
 - [ ] Add extensions and application schemas.
 - [ ] Add remaining canonical enums (`user_language` / `admin_role` complete).

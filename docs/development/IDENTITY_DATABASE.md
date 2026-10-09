@@ -1,9 +1,10 @@
 # Identity database slice
 
-Verified on 2026-10-09 against a separate disposable Supabase target. This is
-database permission evidence, not application signup, JWT, email verification,
-MFA, session or PostgREST acceptance. No migration was applied to the persistent
-`maw3ady-local-65db96c` project. Its configuration and data remain unchanged.
+The original 2026-10-09 acceptance established database permissions on a separate
+disposable Supabase target. Its historical results below do not imply Auth/API
+acceptance. The later local Auth/PostgREST section records that separately
+authorized scope. No migration was applied to the persistent
+`maw3ady-local-65db96c` project; its configuration and data remain unchanged.
 
 ## Implemented contract
 
@@ -94,7 +95,6 @@ npm.cmd --version
 .\node_modules\.bin\supabase.cmd --version
 node .\scripts\test-identity-db.mjs all
 if ($LASTEXITCODE -ne 0) { throw 'Inspect the sanitized run evidence before retrying.' }
-node .\node_modules\prettier\bin\prettier.cjs --write types/database.types.ts
 ```
 
 The [runner](../../scripts/test-identity-db.mjs) runs under the selected Node and
@@ -112,16 +112,21 @@ The runner captures sanitized inventories before mutation; generates a unique
 `maw3ady-identity-<timestamp>-<random>` project; checks configured bindings,
 listeners and bind availability; and reserves a free ten-port block in
 55420–55589. Only a fresh ignored workdir is initialized. It copies the persistent
-config, changes the test project/ports, enables Auth, disables Studio, and enables
-migrations only after inspecting genuine platform roles/default ACLs. Seeds stay
-disabled with empty paths; only the one allowlisted migration is copied.
+config, changes the test project/ports, enables Auth and local mail capture,
+disables Studio, and enables migrations only after inspecting genuine platform
+roles/default ACLs. Seeds stay disabled with empty paths; only the one allowlisted
+immutable migration is copied. Auth requires email confirmation in this test
+configuration; no external SMTP, OAuth provider or email relay is configured.
 
 A new labeled bridge uses Docker's supported
 `com.docker.network.bridge.host_binding_ipv4=127.0.0.1` option. Actual published
 bindings and Windows listeners must be loopback. Owned containers may attach only
 to that bridge, mount only new labeled volumes or their own workdir, and may not
-reuse any baseline resource. API/DB are published; Auth/PostgREST are internal.
-Realtime, Storage, Studio, SMTP, Edge Runtime, Analytics and pooler are disabled.
+reuse any baseline resource. API/DB/mail HTTP are published; Auth/PostgREST and
+Mailpit SMTP are internal. Only those five containers are permitted. Realtime,
+Storage, Studio, Edge Runtime, Analytics and pooler are disabled; SMTP/POP3 have
+no host publishing. The loopback API-origin `/auth-test-callback` is validated
+as a redirect destination but never fetched; no callback application is created.
 
 Evidence stays in ignored `.supabase/identity-tests/<project>/`. CLI credential
 output is suppressed/redacted; connection credentials remain in memory. The
@@ -131,10 +136,20 @@ lockfile and persistent configuration bytes before lifecycle operations.
 For bounded investigation use `prepare`, then `inspect <project>`,
 `verify <project>`, `assert <project>` or `cleanup <project>`. `verify` reconstructs
 **only the recorded disposable database**; `assert` requires the applied migration
-copy to match and does not reset it. `compare <project>` compares saved inventories
+copy to match and does not reset it. API acceptance requires empty Auth/profile/
+admin tables and mailbox; its attempt marker prevents rerunning signup assertions
+on a used target. Use a new `all` run after investigating a failed attempt.
+`compare <project>` compares saved inventories
 without Docker calls. Future atomicity evidence reuse requires a matching SQL
 hash; the original successful run predates that added guard and is retained as
 historical evidence, not silently upgraded to a hashed result.
+
+Current runs execute the SQL suite, then
+[real Auth/PostgREST assertions](../../tests/api/identity-auth.mjs). Migration and
+generated-type hashes must match the committed identity baseline before startup
+and at acceptance. The live catalog is checked again; types are not regenerated
+or rewritten. The pinned CLI's type generator starts a pg-meta helper outside
+this task's five-service allowance, so the existing generation evidence is reused.
 
 `all` attempts cleanup after completed preparation or assertion failures,
 preserving the original error. Start/reset resource capture runs on completed
@@ -419,3 +434,217 @@ and generated types; retain broader security/authentication gates.
 
 Ready for an explicitly authorized local checkpoint commit. No staging, commit,
 push, branch change or next-feature work is part of this review.
+
+## Local Auth and PostgREST acceptance — 2026-10-09
+
+Starting state: clean `main / e5f539a19b2ea62c4748275dba4a745b54944eb0`,
+empty index. That separately authorized local commit contains the identity
+checkpoint above. This task changes only the isolated harness, a new API suite
+and review/tracker documentation. The committed migration, SQL suite, generated
+types, dependency pins and persistent configuration are unchanged.
+
+### Configuration and boundaries
+
+Node `20.20.2`, npm `10.9.2`, CLI `2.110.0`, `pg` `8.22.0`; existing local
+`desktop-linux` engine `28.0.4`, Linux/x86_64. Final disposable project:
+`maw3ady-identity-20261009191956-bbe25d`, separate ignored workdir and labeled
+loopback bridge. Only the following services ran:
+
+| Service     | Exact image version     | Published host endpoint  |
+| ----------- | ----------------------- | ------------------------ |
+| PostgreSQL  | `17.6.1.143` (SQL 17.6) | `127.0.0.1:55422`        |
+| Kong        | `2.8.1`                 | `http://127.0.0.1:55421` |
+| GoTrue/Auth | `v2.193.0`              | Internal only            |
+| PostgREST   | `v14.15`                | Internal only            |
+| Mailpit     | `v1.30.2`               | `http://127.0.0.1:55424` |
+
+All images use `public.ecr.aws/supabase/`; image IDs and actual bindings are in
+the sanitized service evidence. Mailpit SMTP `1025` stays on the owned network;
+SMTP/POP3 are not host-published. Runtime inspection confirms local SMTP routing,
+no forwarding/relay, confirmation enabled (`GOTRUE_MAILER_AUTOCONFIRM=false`),
+email signup enabled and phone/anonymous signup disabled. Site URL and sole
+redirect allowlist entry are the API-origin `/auth-test-callback`. External SMTP,
+OAuth, hooks, custom templates and application seeds remain absent/disabled.
+Password minimum is 12; the test email frequency is `1s`. The pinned CLI sets
+local email capacity to `360000`; this is recorded development behavior, not a
+production rate-limit approval. No external email delivery occurs.
+
+The new suite uses three random `example.invalid` addresses and in-memory random
+passwords. All accounts come from public `/auth/v1/signup`; no administrative
+creation or SQL Auth inserts substitute for those requests. Local Mailpit supplies
+the confirmation messages. Confirmation GETs validate the exact local origin,
+path, query and redirect, never follow the callback, and discard its credentials.
+Two separate password logins supply the assertion tokens. `/auth/v1/user` and
+read-only session-row checks establish the corresponding real Auth identities.
+
+Ordinary HTTP requests use the local anon application key and each user's own
+access token. Privileged inspection has its own PostgreSQL connection with
+read-only defaults and an explicitly checked READ COMMITTED/READ ONLY transaction;
+it cannot create accounts or mutate fixtures. The pre-existing SQL role/claim
+suite runs separately first and removes its synthetic fixtures before API signup.
+Every denied request and filtered write is followed by a complete profile/admin
+state comparison; successful writes have persisted-state and unaffected-user
+controls. Errors require the expected status/code, not any failure. Credentials,
+mail bodies, confirmation links and raw Auth responses never enter result files.
+
+### Final evidence
+
+Under the selected toolchain, run `node scripts/test-identity-db.mjs selftest`
+then `node scripts/test-identity-db.mjs all`. Both exit 0. The final run completed
+at `2026-10-09T19:22:24.332Z`; `completed.json` requires verification and cleanup
+success. It includes fresh seed-free reconstruction, rollback SQLSTATE `22012`,
+one tracked migration and subsequent `migration up --local` with `applied: []`.
+All **14 SQL groups and 10 API groups** pass. The API groups map to these outcomes:
+
+| Group | Demonstrated assertions                                                                                                                                                      |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Three public signups return independent users without sessions; exactly one profile each, expected name/fallback/defaults and zero admins despite hostile authority metadata |
+| 2     | Valid password for the unconfirmed account returns `400 / email_not_confirmed`, no credentials and unchanged identity state                                                  |
+| 3     | Two captured confirmation links return 303 to the exact callback with valid signup fragments; database confirmation changes only for those accounts                          |
+| 4     | Separate password logins return genuine authenticated/AAL1 sessions with password AMR; Auth user and session-row positive controls pass                                      |
+| 5     | Each user reads only its own profile and persists name/language changes with database-controlled timestamps and protected fields unchanged                                   |
+| 6     | Cross-user GET and permitted-column PATCH return `200 / []`, with no persisted change                                                                                        |
+| 7     | Explicit anon Bearer, key-only/missing Bearer, and no-key/no-Bearer requests return `401 / 42501`; all anonymous table operations are denied                                 |
+| 8     | Protected columns, mixed permitted/protected PATCH, direct profile INSERT and DELETE return `403 / 42501` for both users                                                     |
+| 9     | Both users' admin SELECT/INSERT/UPDATE/DELETE return `403 / 42501` with no membership changes                                                                                |
+| 10    | Malformed and signature-tampered tokens fail reads/writes with `401 / PGRST301`; both genuine sessions still pass final positive controls                                    |
+
+The 74 recorded HTTP requests comprise 26 HTTP 200, two 303, one
+`400/email_not_confirmed`, seventeen `401/42501`, twenty-four `403/42501` and
+four `401/PGRST301` outcomes. Counts include mailbox and positive-control requests;
+they are not a coverage percentage. Five offline API guard groups cover confined
+destinations, confirmation links/fragments and credential-safe failures, alongside
+the existing and extended harness isolation guards.
+
+`verified.json`, `migration-atomicity.json` and `completed.json` bind these bytes:
+
+| File                                                         | SHA-256                                                            |
+| ------------------------------------------------------------ | ------------------------------------------------------------------ |
+| `scripts/test-identity-db.mjs`                               | `fa02473d7c82392c029b85c5fd70df43117db0e1a78216679514bb876d2e70b2` |
+| `tests/api/identity-auth.mjs`                                | `1d2e3afea0f895150c36ff3a5bf1006f675860741818ce5ed30b31cdd04e8c0b` |
+| `tests/database/identity-permissions.mjs`                    | `7e9e668a2d2b5b192f83d9a066ad3592c18d49600bc06e5e2bc30613a42ed4d1` |
+| `supabase/migrations/20261009000001_identity_foundation.sql` | `1495728cd28195f39a47eae7e1201ea4e3f78e506eab6940e03960a701544120` |
+| `types/database.types.ts`                                    | `106376bb57c895c93fbe8bda7ddaa0545d6ec3b007b53e222bae0c84e1d712c2` |
+
+Types were **not regenerated**. The immutable schema/type hashes and fresh exact
+catalog assertions confirm applicability of the previously generated types.
+The [pinned generator source](https://raw.githubusercontent.com/supabase/cli/v2.110.0/apps/cli-go/internal/gen/types/types.go)
+starts a pg-meta helper; that inherited step was removed to honor this task's
+five-service limit. No forward migration or permission relaxation was needed.
+
+Fresh repository `npm.cmd run format:check`, `lint`, `typecheck`, `test` and
+`build` pass, including the existing single health test and credential-free build.
+Affected code formatting/lint were repeated after test corrections. No dependency
+installation/audit, Next.js server, browser or external provider check was needed.
+Final ten-file whitespace/credential-pattern checks, 44 local links, five
+anchors and 12 secret/runtime ignore probes pass; no sensitive path is tracked.
+The same scoped credential-pattern check finds no values in 75 saved sanitized
+artifact files across the three attempts. This is not a full-history secret
+audit. Final source hashes match all three acceptance records; the index is
+empty. No integration/E2E npm alias was added. One validation-tool wrapper had a
+syntax error before process launch; the corrected validation completed exit 0.
+
+### Failed attempts and isolation
+
+Failures remain under ignored `.supabase/identity-tests/<project>/`; they are not
+counted as passing acceptance:
+
+1. `maw3ady-identity-20261009191018-1bf549` failed with
+   `unexpected confirmation redirect fragment`. The exact raw fragment was
+   deliberately not retained. The pinned Auth
+   [token redirect implementation](https://raw.githubusercontent.com/supabase/auth/v2.193.0/internal/tokens/service.go)
+   includes an empty `sb` marker. The assertion now requires that precise marker
+   and still rejects unknown/duplicate fields and error redirects. The run reached
+   the API failure before the source correction; it was **not** a source-hash
+   rejection and did not invoke the type generator. Cleanup/comparison passed:
+   33/59/9 originals preserved, worker restarts 1176 to 1193 only.
+2. `maw3ady-identity-20261009191606-169a69` failed with
+   `expected gateway missing-key rejection`. The retained observation is HTTP 401
+   and a failed message assertion, not a retrospectively inferred response code.
+   The pinned CLI's [REST routing template](https://raw.githubusercontent.com/supabase/cli/v2.110.0/apps/cli-go/internal/start/templates/kong.yml)
+   and [header mapping](https://raw.githubusercontent.com/supabase/cli/v2.110.0/apps/cli-go/internal/start/start.go)
+   use CORS/request transformation without a key-auth plugin. The corrected test
+   requires exact `401/42501` anonymous denial, independently demonstrated by the
+   final run. Cleanup/comparison passed: 33/59/9 originals preserved, worker
+   restarts 1204 to 1218 only. No SQL or gateway permission was changed.
+
+Final baseline `19:19:59.054Z`, after `19:22:24.303Z`: **33 containers, 59 volumes,
+nine networks before and after**, no unexplained differences. ERP PostgreSQL
+`ab09daed09a5`, Redis `3f50358252fa`, persistent Maw3ady resources, and all stopped/
+created unrelated resources retain their identities and stable metadata. Only
+image worker `8c4a31c83082` changes its pre-existing restart activity, 1225 to 1238.
+The five disposable services (six historical IDs because reset replaced the DB),
+one owned database volume and labeled network were removed. All three attempts
+were cleaned up; no shared engine/WSL or persistent-project operation occurred.
+Service stability checks also passed before/after the final API suite.
+
+### Remaining gates
+
+This demonstrates local API signup, confirmation, password login and the existing
+identity permissions with genuine issued tokens. With confirmation enabled, Auth
+refuses password sessions for unconfirmed accounts; the database's minimal
+self-profile policy still has no verified-email requirement. This does not
+implement business-level verification rules. Requests with neither an application
+key nor a Bearer token reach anonymous PostgREST permissions. A valid user Bearer
+token without an application key was not tested; hosted gateway/API-key parity
+is not established.
+
+Browser UI/cookies/middleware, token expiry/refresh/revocation/rotation, OAuth,
+real MFA/AAL2, admin provisioning/recovery, business verified-email rules, shops,
+tenant authorization and production readiness remain pending. ISS-016–020 all
+remain open, including broader ISS-019 and ISS-020's uncertain root cause/platform
+fix. This task did not reproduce the old crash or change canonical decisions.
+Ending branch/HEAD remain `main / e5f539a`; all changes are task-only, unstaged.
+Nothing committed or pushed.
+
+## Auth/PostgREST pre-commit review — 2026-10-09
+
+Review began on `main / e5f539a19b2ea62c4748275dba4a745b54944eb0` with the expected
+nine modified tracked files, new `tests/api/identity-auth.mjs` and empty index.
+Three independent read-only reviews covered API assertions, harness isolation,
+and documentation/evidence; only the coordinator edited files.
+
+Two findings were corrected, in severity order:
+
+1. **Medium — inspection failure diagnostics.** The inherited inventory path
+   could include partial raw Docker inspection stdout after a failed multi-object
+   inspect. This could expose unrelated containers' environment values despite
+   generic redaction. No such leak was demonstrated in the recorded runs.
+   All Docker JSON inspections now suppress partial stdout on failure and use a
+   fixed-label parse failure that cannot quote raw input. Successful inspection
+   arguments, selected metadata, ownership rules and lifecycle behavior are
+   unchanged. An offline real Node subprocess emits a synthetic credential-shaped
+   inspection result and exits 7; the regression requires that exact failure,
+   suppressed stdout, absent marker and certain completion. Successful parsing
+   and malformed JSON have separate positive/negative controls.
+2. **Low — missing-key wording.** The remaining-gates paragraph now explicitly
+   distinguishes the tested request with neither key nor Bearer from the untested
+   valid-user-Bearer/no-key combination. The pinned gateway expectation is
+   anonymous database denial, not proof of gateway key enforcement.
+
+At review entry all five source hashes matched the successful run's three
+acceptance records. That historical runtime evidence remains unchanged. The
+diagnostic correction changes only the runner hash to
+`e02507b36e11368c807e426490823a41757f438687f9b929c1b107e3759246e8`;
+the API suite, SQL suite, migration and generated-type hashes still match the
+table above. The corrected runner is covered by fresh offline regression and
+lint checks, **not a newly claimed live run**. Reusing the 14 SQL / 10 API groups,
+reconstruction/rollback/tracking, type applicability and three cleanups is
+appropriate because successful runtime and permission behavior did not change.
+The previously passing typecheck, health test and build inputs are unaffected.
+
+Under Node `20.20.2` / npm `10.9.2`, `node --check scripts/test-identity-db.mjs`,
+`node scripts/test-identity-db.mjs selftest` and `npm.cmd run lint` pass. Final
+formatting, whitespace, local-link and scoped secret-exclusion checks pass.
+The source/record comparison explicitly permits only the documented diagnostic
+runner change. Migration, generated types, dependency files and persistent
+configuration have no Git diff. This review performs no Docker/database calls;
+it independently compares the saved inventories for all three targets, finding
+the same 33/59/9 originals and no leftover owned resources, with only the recorded
+worker restart activity changing.
+
+No migration/permission defect or checkpoint blocker remains. ISS-016–020 remain
+open, with the remaining gates and ISS-020 uncertainty above unchanged. Ready for
+an explicitly authorized local checkpoint commit. Proposed message:
+`test(auth): verify signup, email confirmation and profile API access`.
+All ten proposed files remain unstaged; nothing committed or pushed.

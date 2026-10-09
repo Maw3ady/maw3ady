@@ -561,3 +561,25 @@ The fixed persistent project/configuration/data and unrelated workloads were
 preserved. Only recorded disposable resources were reconstructed and removed.
 Fresh application checks pass; this does not establish business or production
 readiness. No staging, commit or push.
+
+## Subsequent local Auth/PostgREST acceptance — 2026-10-09
+
+The separately authorized follow-up to local checkpoint `e5f539a` adds real
+public signup, local email confirmation and password-session/PostgREST evidence
+for the existing identity contract. The migration and canonical decisions are
+unchanged. See [identity acceptance evidence](IDENTITY_DATABASE.md#local-auth-and-postgrest-acceptance--2026-10-09).
+
+- F01: both genuine users pass own reads/name-language updates; protected/mixed
+  writes, direct INSERT/DELETE and admin access fail with exact HTTP/SQL codes.
+  Cross-user reads/updates are correctly filtered with unchanged persisted state.
+- F03: public signup initializes exactly one expected profile, rejects metadata
+  authority and creates no admin membership; malformed display input falls back.
+- F09/F16: immutable schema/type applicability, 14 SQL groups and 10 genuine API
+  groups pass on a new disposable target with source-bound evidence and cleanup.
+  Two earlier assertion-expectation failures remain documented.
+
+This narrows the local identity evidence gap only. It does not close ISS-019,
+other actor/tenant/business findings, browser session/token lifecycle, OAuth,
+real MFA, business verified-email or production gates. ISS-016–020 remain open;
+ISS-020's root cause/platform remediation is still unproven. The persistent
+project and unrelated resources were preserved. Nothing staged, committed or pushed.

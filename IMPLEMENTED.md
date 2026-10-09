@@ -161,8 +161,34 @@ SQL-free with Auth/migrations/seeds disabled.
   Persistent `maw3ady-local-65db96c` configuration/data remain unchanged.
 - [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md) records the
   contract, commands, failures, scoped workaround for a platform crash (ISS-020),
-  isolation evidence and limitations. Real Auth/JWT/MFA/PostgREST acceptance is
-  not established. ISS-016/017/018/019 remain open.
+  isolation evidence and limitations. The original SQL-only results do not
+  establish Auth/API acceptance; the subsequent evidence below has that scope.
+  ISS-016/017/018/019/020 remain open.
+
+### Verified local Auth/PostgREST identity acceptance (disposable target only)
+
+- The identity checkpoint is committed locally as `e5f539a`; this follow-up
+  began with a clean tree and empty index. Its migration and permission contract
+  remain unchanged, with no new schema or generated-type changes.
+- Public signup creates three fictional users and exactly one expected profile
+  each, with no admin membership despite hostile/malformed metadata. Local
+  Mailpit confirmation and separate password logins establish two genuine
+  sessions; the third account stays unconfirmed and login returns
+  `400/email_not_confirmed` under the disposable confirmation-required setting.
+- Genuine user tokens pass own-profile reads/name-language updates. Exact
+  anonymous, protected-column/mixed-write, INSERT/DELETE, admin and invalid-token
+  denials pass; cross-user reads/updates return filtered empty results. Separate
+  privileged read-only inspections verify persisted state.
+- All 14 existing SQL groups and 10 API groups pass (74 HTTP requests), with
+  source hashes, fresh reconstruction/tracking/rollback, unchanged type
+  applicability, five loopback-scoped services and successful cleanup recorded.
+  The original 33 containers, 59 volumes and nine networks are preserved;
+  only the image worker's pre-existing restart activity changes.
+- [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md#local-auth-and-postgrest-acceptance--2026-10-09)
+  preserves two failed assertion-development attempts and their corrections.
+  Fresh application checks pass; affected lint/format checks were repeated.
+  No app auth UI/cookies, token lifecycle, OAuth, MFA, business verification or
+  tenant authorization is implemented. No production or hosted-gateway claim.
 
 ## Not implemented yet
 
@@ -171,9 +197,9 @@ SQL-free with Auth/migrations/seeds disabled.
 | GitHub repository controls | Local Git worktree, `main` branch, and `origin` remote are verified; delivery controls are not evidenced | Branch protection/PR workflow documented or enabled and remote CI passes |
 | Design system | Canonical Tailwind color-token baseline only; component library not implemented | Accessible in-tree components exist and are tested/reviewed |
 | Database schema | Identity tables/enums only, verified on disposable Supabase | Remaining slices need ordered migrations, isolated reconstruction and generated types |
-| RLS and helper functions | Own-profile field contract and closed admin table verified with SQL role/claim fixtures | Real API/auth and all other actor/tenant/business boundaries remain unverified |
+| RLS and helper functions | Identity contract verified with SQL fixtures and genuine local Auth/PostgREST actors | Other actor/tenant/business boundaries and production enforcement remain unverified |
 | Storage buckets/policies | Not implemented | Local/remote bucket config and access tests pass |
-| Customer authentication | Not implemented | Email/password and Google flows work with verified-email rules |
+| Customer authentication | Local API signup/confirmation/password-login acceptance only; application flow absent | Browser sessions, token lifecycle, Google flows and business verified-email rules |
 | Shop authentication/onboarding | Not implemented | Verified owner can create and submit shop; owner membership/trial are created safely |
 | Admin authentication/approval | Not implemented | TOTP-protected admin can approve/reject shops with audit logs |
 | Shop setup | Not implemented | Categories, services, staff, hours, photos, and public profile work |

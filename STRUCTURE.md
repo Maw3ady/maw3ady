@@ -3,7 +3,8 @@
 **Current state:** Sprint 0.1 provides one minimal Next.js 15 application and
 local tooling foundation. Sprint 0.2 adds verified local Supabase configuration
 and a scoped lifecycle runbook. A later bounded identity migration and isolated
-permission harness are verified. Application authentication, remaining business
+permission harness are verified. The isolated harness also contains local
+Auth/PostgREST acceptance tests. Application authentication, remaining business
 schema, product route groups, component primitives, CI and deployment remain absent.
 
 Sprint 0.2 recovery retains the unfinished dependency additions, including the
@@ -34,7 +35,7 @@ Maw3ady/
 ├── docs/
 │   ├── development/
 │   │   ├── CODEX_WORKFLOW.md
-│   │   ├── IDENTITY_DATABASE.md       # Identity contract, isolated harness/evidence
+│   │   ├── IDENTITY_DATABASE.md       # Identity contract, SQL/Auth/API acceptance evidence
 │   │   ├── LOCAL_SUPABASE.md          # Project-scoped loopback lifecycle runbook
 │   │   ├── SCHEMA_SECURITY_REVIEW.md  # Design findings, access matrix, future gates
 │   │   └── SPRINT_0_2_RECOVERY.md      # Historical recovery and current verification
@@ -49,6 +50,8 @@ Maw3ady/
 │   └── migrations/
 │       └── 20261009000001_identity_foundation.sql
 ├── tests/
+│   ├── api/
+│   │   └── identity-auth.mjs          # Public signup/local mail/login/PostgREST assertions
 │   └── database/
 │       └── identity-permissions.mjs   # Privileged fixtures, ordinary-role assertions
 ├── types/

@@ -331,3 +331,46 @@ Nothing staged, committed or pushed; persistent Supabase was not migrated/reset.
 
 Ready for an explicitly authorized local checkpoint commit. `main / 342e3fb`
 and empty index retained. Nothing staged, committed, pushed or deployed.
+
+## 2026-10-09 — Local Auth/PostgREST identity acceptance
+
+- [x] Verified clean `main / e5f539a19b2ea62c4748275dba4a745b54944eb0` and empty
+  index after the separately authorized identity checkpoint commit.
+- [x] Extended only the isolated harness and API tests; preserved immutable SQL,
+  types, dependency pins and persistent `maw3ady-local-65db96c` configuration/data.
+- [x] Proved public signup for three fictional accounts, safe profile metadata,
+  no admin creation, local confirmation/password login for two accounts and
+  exact unconfirmed-login rejection for the third.
+- [x] Verified own-profile permissions, cross-user filtering, field/operation/
+  admin denials and malformed/tampered tokens with genuine sessions, exact
+  HTTP/error results, positive controls and read-only persisted-state inspection.
+- [x] Final source-bound run passes 14 SQL and 10 API groups (74 HTTP requests),
+  reconstruction, rollback, migration tracking and unchanged type applicability.
+  The runner no longer invokes the out-of-scope pg-meta type-generation helper.
+- [x] Preserved both failed API expectation attempts; corrected only the pinned
+  Auth redirect marker and local gateway denial expectation. All three targets
+  cleaned up. No SQL/configuration permission was relaxed.
+- [x] Preserved all 33 original containers, 59 volumes and nine networks;
+  only the pre-existing image worker's autonomous restart activity changed.
+- [x] Fresh format/lint/typecheck/health test/build pass; affected lint/format
+  repeated after corrections. Final documentation, whitespace and scoped secret
+  checks are recorded with the evidence in
+  [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md).
+
+Browser sessions, token lifecycle, OAuth, real MFA, business verification, tenant
+authorization and production readiness remain pending. ISS-016–020 stay open.
+No staging, commit, push, persistent-project mutation or shared-host maintenance.
+
+## 2026-10-09 — Local Auth/PostgREST pre-commit review
+
+- [x] Independently reviewed API assertions, isolation and all three saved runtime
+  comparisons; genuine signup/login and exact permission evidence remain valid.
+- [x] Fixed inherited partial-inspection diagnostic exposure and tested the actual
+  subprocess failure path offline; clarified the no-key/no-Bearer evidence limit.
+- [x] Preserved historical runtime hashes and recorded the diagnostic-only runner
+  correction separately in [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md#authpostgrest-pre-commit-review--2026-10-09).
+- [x] Reused unaffected runtime/application evidence; targeted offline guards,
+  lint, formatting, whitespace, links and scoped secret-exclusion checks pass.
+
+Ready for an explicitly authorized local checkpoint. ISS-016–020 remain open.
+No staging, commit, push, Docker/database operation or next-feature work.

@@ -39,9 +39,11 @@ See [SCHEMA_SECURITY_REVIEW.md](docs/development/SCHEMA_SECURITY_REVIEW.md)
 and ISS-019. The separately authorized Sprint 0.2 local checkpoint is `342e3fb`;
 its former pending-checkpoint item has been removed from unfinished work.
 
-1. Review the identity slice's remaining real Auth/JWT/PostgREST gates and
-   separately scope the next task. The isolated migration/permission harness
-   now passes; see [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md).
+1. Separately scope browser session/cookie handling, token expiry/refresh/
+   revocation/rotation, OAuth and genuine MFA acceptance. Local public signup,
+   confirmation, password login and identity PostgREST permissions now pass;
+   business verified-email and tenant authorization remain pending. See
+   [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md).
    Address the observed pinned-image role-syntax crash through separately scoped
    platform maintenance (ISS-020); its verified migration workaround is not a
    platform fix.

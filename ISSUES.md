@@ -250,6 +250,13 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md). F01/F03/F09/F16
   have identity-only evidence; remaining actor/tenant/business and real Auth/API
   gates are not closed.
+- **Later local Auth/API subcriteria:** Public signup, captured local confirmation,
+  independent password sessions and existing identity PostgREST permissions pass
+  on `maw3ady-identity-20261009191956-bbe25d`: 14 SQL groups plus 10 API groups,
+  74 HTTP requests, source-bound evidence and scoped cleanup. This supersedes
+  only the local identity API evidence gap above. Browser sessions, token
+  lifecycle, OAuth, real MFA, business verification, tenant authorization and
+  hosted/production enforcement remain open; see the identity report.
 - **Related open gates:** ISS-004 source conflicts, ISS-005 empty-slot concurrency,
   ISS-006 timezone specifications and ISS-007 scheduling privacy retain their
   own resolution criteria. ISS-016/017/018 are unaffected and remain open.

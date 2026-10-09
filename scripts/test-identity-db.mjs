@@ -1,3 +1,4 @@
+// This acceptance scope reuses immutable identity types; no pg-meta helper is needed.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
@@ -48,13 +49,17 @@ for (const key of Object.keys(process.env))
 function sanitize(value) {
   return String(value)
     .replace(
+      /https?:\/\/[^\s"<>]*(?:[?&#](?:token|token_hash|access_token|refresh_token|code)=)[^\s"<>]*/gi,
+      "[REDACTED AUTH URL]",
+    )
+    .replace(
       /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,
       "[REDACTED JWT]",
     )
     .replace(/sb_(?:secret|publishable)_[A-Za-z0-9_-]+/g, "[REDACTED KEY]")
     .replace(/(postgres(?:ql)?:\/\/[^:\s]+:)[^@\s]+@/g, "$1[REDACTED]@")
     .replace(
-      /((?:password|secret|api[_ ]?key)\s*[:=]\s*)[^\s]+/gi,
+      /((?:password|secret|api[_ ]?key|access_token|refresh_token|confirmation_token)\s*["']?\s*[:=]\s*["']?)[^\s,"']+/gi,
       "$1[REDACTED]",
     );
 }
@@ -85,6 +90,26 @@ async function docker(...args) {
   return (await command("docker", ["--context", context, ...args])).stdout;
 }
 
+function inspectionJson(value) {
+  try {
+    return JSON.parse(value);
+  } catch {
+    // JSON parse errors may quote raw input, including unrelated container env.
+    throw new Error(
+      "Docker inspection returned invalid JSON (output suppressed)",
+    );
+  }
+}
+
+async function dockerInspection(...args) {
+  // A failed multi-object inspect can still emit successful objects, including
+  // credentials. Suppress partial stdout before any error reaches diagnostics.
+  const result = await command("docker", ["--context", context, ...args], {
+    suppressStdout: true,
+  });
+  return inspectionJson(result.stdout);
+}
+
 function assertLocalEndpoint(details) {
   assert.equal(details.Name, context);
   assert.equal(
@@ -96,9 +121,9 @@ function assertLocalEndpoint(details) {
 }
 
 async function engineIdentity() {
-  const [details] = JSON.parse(await docker("context", "inspect", context));
+  const [details] = await dockerInspection("context", "inspect", context);
   assertLocalEndpoint(details);
-  const server = JSON.parse(await docker("info", "--format", "{{json .}}"));
+  const server = await dockerInspection("info", "--format", "{{json .}}");
   assert.equal(server.OSType, "linux");
   assert(server.ID, "Docker daemon identity is required");
   return {
@@ -127,7 +152,9 @@ async function sourceHashes() {
   const files = [
     "scripts/test-identity-db.mjs",
     "tests/database/identity-permissions.mjs",
+    "tests/api/identity-auth.mjs",
     "supabase/migrations/20261009000001_identity_foundation.sql",
+    "types/database.types.ts",
   ];
   return Object.fromEntries(
     await Promise.all(
@@ -138,6 +165,19 @@ async function sourceHashes() {
           .digest("hex"),
       ]),
     ),
+  );
+}
+
+function assertCommittedIdentitySources(hashes) {
+  assert.equal(
+    hashes["supabase/migrations/20261009000001_identity_foundation.sql"],
+    "1495728cd28195f39a47eae7e1201ea4e3f78e506eab6940e03960a701544120",
+    "Schema changes require a separately reviewed migration/type generation scope",
+  );
+  assert.equal(
+    hashes["types/database.types.ts"],
+    "106376bb57c895c93fbe8bda7ddaa0545d6ec3b007b53e222bae0c84e1d712c2",
+    "Generated types must match the committed identity acceptance evidence",
   );
 }
 
@@ -158,21 +198,21 @@ function labels(values = {}) {
 async function inventory() {
   const ids = (await docker("ps", "-aq")).trim().split(/\s+/).filter(Boolean);
   const containers = ids.length
-    ? JSON.parse(await docker("inspect", ...ids))
+    ? await dockerInspection("inspect", ...ids)
     : [];
   const volumeNames = (await docker("volume", "ls", "-q"))
     .trim()
     .split(/\s+/)
     .filter(Boolean);
   const volumes = volumeNames.length
-    ? JSON.parse(await docker("volume", "inspect", ...volumeNames))
+    ? await dockerInspection("volume", "inspect", ...volumeNames)
     : [];
   const networkIds = (await docker("network", "ls", "-q"))
     .trim()
     .split(/\s+/)
     .filter(Boolean);
   const networks = networkIds.length
-    ? JSON.parse(await docker("network", "inspect", ...networkIds))
+    ? await dockerInspection("network", "inspect", ...networkIds)
     : [];
   const listeners =
     process.platform === "win32"
@@ -368,6 +408,60 @@ function checkRecordedVolume(state, previous, current, recordNew) {
   return true;
 }
 
+function serviceBindings(state) {
+  const bindings = {
+    [`/supabase_db_${state.project}`]: { "5432/tcp": state.ports[2] },
+    [`/supabase_kong_${state.project}`]: { "8000/tcp": state.ports[1] },
+    [`/supabase_auth_${state.project}`]: {},
+    [`/supabase_rest_${state.project}`]: {},
+  };
+  if (state.apiAcceptance)
+    bindings[`/supabase_inbucket_${state.project}`] = {
+      "8025/tcp": state.ports[4],
+    };
+  return bindings;
+}
+
+function assertServiceBindings(container, state) {
+  const expected = serviceBindings(state)[container.name];
+  assert(
+    expected,
+    "A service outside the authorized identity target was found",
+  );
+  for (const [internal, bindings] of Object.entries(container.ports || {}))
+    for (const binding of bindings || []) {
+      assert.equal(
+        Number(binding.HostPort),
+        expected[internal],
+        "Unexpected configured service port",
+      );
+      assert(
+        ["", "127.0.0.1"].includes(binding.HostIp),
+        "Unexpected configured service interface",
+      );
+    }
+  for (const [internal, bindings] of Object.entries(container.published || {}))
+    for (const binding of bindings || []) {
+      assert.equal(
+        binding.HostIp,
+        "127.0.0.1",
+        "Unexpected published interface",
+      );
+      assert.equal(
+        Number(binding.HostPort),
+        expected[internal],
+        "Unexpected published service port",
+      );
+    }
+  if (container.state.status === "running")
+    for (const [internal, port] of Object.entries(expected))
+      assert.deepEqual(
+        container.published?.[internal],
+        [{ HostIp: "127.0.0.1", HostPort: String(port) }],
+        "The running service must publish exactly its intended loopback port",
+      );
+}
+
 async function owned(state, snapshot, { recordNew = false } = {}) {
   assert(
     !state.uncertainCompletion,
@@ -397,6 +491,7 @@ async function owned(state, snapshot, { recordNew = false } = {}) {
       "New ownership can only be recorded after a journaled creation operation",
     );
   for (const c of found.containers) {
+    assertServiceBindings(c, state);
     assert(c.name.endsWith(`_${state.project}`));
     assert(!baseline.containers.some((x) => x.id === c.id));
     const networks = Object.keys(c.networks);
@@ -647,6 +742,8 @@ async function toolchain() {
 }
 
 async function prepare() {
+  const hashes = await sourceHashes();
+  assertCommittedIdentitySources(hashes);
   const engine = await engineIdentity();
   const project = `maw3ady-identity-${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}-${randomBytes(3).toString("hex")}`;
   const runDir = directory(project);
@@ -683,7 +780,8 @@ async function prepare() {
     recordedVolumes: [],
     recordedContainers: [],
     engine,
-    sourceHashes: await sourceHashes(),
+    sourceHashes: hashes,
+    apiAcceptance: true,
   };
   assert(
     !baseline.containers.some(
@@ -709,6 +807,21 @@ async function prepare() {
     "[studio]\nenabled = false",
   );
   config = config.replace("[auth]\nenabled = false", "[auth]\nenabled = true");
+  config = config.replace(
+    "[local_smtp]\nenabled = false",
+    "[local_smtp]\nenabled = true",
+  );
+  const callback = `http://127.0.0.1:${ports[1]}/auth-test-callback`;
+  config = config.replace(
+    'site_url = "http://127.0.0.1:3000"',
+    `site_url = "${callback}"\nadditional_redirect_urls = ["${callback}"]\nenable_signup = true\nenable_anonymous_sign_ins = false\nminimum_password_length = 12`,
+  );
+  // No custom SMTP, OAuth provider, hook or template is copied into this target.
+  // The pinned CLI routes mail only to its own Mailpit container on port 1025;
+  // omitting smtp_port/pop3_port leaves those transports unpublished.
+  assert(!/\[(?:auth\.(?:external|hook)|remotes)(?:\.|\])/.test(config));
+  assert(!/\[auth\.email/.test(config));
+  config += `\n[auth.email]\nenable_signup = true\nenable_confirmations = true\ndouble_confirm_changes = true\nmax_frequency = "1s"\n\n[auth.email.smtp]\nenabled = false\n\n[auth.sms]\nenable_signup = false\n`;
   state.config = config;
   // Bootstrap platform-only first; migration inputs are copied only during verify.
   await fs.writeFile(
@@ -734,13 +847,14 @@ async function prepare() {
     ).trim();
     await saveState(state);
     console.log(
-      `Disposable target: ${project}; ports ${ports[1]}/${ports[2]}; baseline ${baseline.containers.length} containers`,
+      `Disposable target: ${project}; API/DB/mail ports ${ports[1]}/${ports[2]}/${ports[4]}; baseline ${baseline.containers.length} containers`,
     );
     await creationOperation(state, "start", () =>
       supabase(state, ["start"], "platform-start", { secretOutput: true }),
     );
     const after = await inventory();
     await json(path.join(runDir, "platform-start.json"), after);
+    await inspectAcceptanceServices(state, "platform-services");
     await inspectPlatform(state);
   } catch (error) {
     try {
@@ -795,6 +909,226 @@ async function inspectPlatform(state) {
   } finally {
     await client.end();
   }
+}
+
+function localHttpOrigin(value, port) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error("Invalid disposable HTTP origin");
+  }
+  assert(
+    url.protocol === "http:" &&
+      ["127.0.0.1", "localhost"].includes(url.hostname) &&
+      Number(url.port) === port &&
+      url.pathname === "/" &&
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash,
+    "HTTP destination must be the exact disposable loopback origin",
+  );
+  return `http://127.0.0.1:${port}`;
+}
+
+function environmentValues(container) {
+  return Object.fromEntries(
+    (container.Config.Env || []).map((entry) => {
+      const separator = entry.indexOf("=");
+      return [entry.slice(0, separator), entry.slice(separator + 1)];
+    }),
+  );
+}
+
+async function inspectAcceptanceServices(state, evidenceName) {
+  assert(
+    state.apiAcceptance,
+    "Auth acceptance needs a fresh current-harness target",
+  );
+  const found = await owned(state);
+  assert.deepEqual(
+    found.containers.map((c) => c.name).sort(),
+    Object.keys(serviceBindings(state)).sort(),
+    "Only DB, Auth, API gateway, PostgREST and local mail capture may run",
+  );
+  for (const c of found.containers) {
+    assert(
+      c.state.status === "running" && !c.state.restarting,
+      "An acceptance service is not running",
+    );
+    if (c.state.health) assert.equal(c.state.health, "healthy");
+  }
+  // Inspect environments only in memory. Never serialize container credentials,
+  // signing keys, passwords or raw inspect output, including command failures.
+  const inspected = await dockerInspection(
+    "inspect",
+    ...found.containers.map((c) => c.id),
+  );
+  const auth = inspected.find(
+    (c) => c.Name === `/supabase_auth_${state.project}`,
+  );
+  const mail = inspected.find(
+    (c) => c.Name === `/supabase_inbucket_${state.project}`,
+  );
+  const rest = inspected.find(
+    (c) => c.Name === `/supabase_rest_${state.project}`,
+  );
+  assert(auth && mail && rest, "Required acceptance services missing");
+  const authEnv = environmentValues(auth);
+  const mailEnv = environmentValues(mail);
+  const restEnv = environmentValues(rest);
+  const callback = `http://127.0.0.1:${state.ports[1]}/auth-test-callback`;
+  const expectedAuth = {
+    GOTRUE_SMTP_HOST: `supabase_inbucket_${state.project}`,
+    GOTRUE_SMTP_PORT: "1025",
+    GOTRUE_SITE_URL: callback,
+    GOTRUE_URI_ALLOW_LIST: callback,
+    GOTRUE_DISABLE_SIGNUP: "false",
+    GOTRUE_EXTERNAL_EMAIL_ENABLED: "true",
+    GOTRUE_MAILER_AUTOCONFIRM: "false",
+    GOTRUE_EXTERNAL_PHONE_ENABLED: "false",
+    GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false",
+  };
+  for (const [key, expected] of Object.entries(expectedAuth))
+    assert(authEnv[key] === expected, `Unexpected local Auth setting: ${key}`);
+  assert(
+    !authEnv.GOTRUE_SMTP_USER && !authEnv.GOTRUE_SMTP_PASS,
+    "External SMTP credentials are forbidden",
+  );
+  assert(
+    Number(authEnv.GOTRUE_RATE_LIMIT_EMAIL_SENT) >= 3,
+    "Local confirmation capacity is insufficient",
+  );
+  assert(
+    !Object.entries(authEnv).some(
+      ([key, value]) =>
+        /^GOTRUE_EXTERNAL_(?!EMAIL_|PHONE_|ANONYMOUS_USERS_).*_ENABLED$/.test(
+          key,
+        ) && value === "true",
+    ),
+    "External authentication provider enabled",
+  );
+  assert(
+    !Object.keys(mailEnv).some((key) =>
+      /^(?:MP_)?(?:SMTP_)?(?:RELAY|FORWARD|WEBHOOK)/i.test(key),
+    ),
+    "Mail forwarding or relay configuration is forbidden",
+  );
+  assert(
+    !(mail.Config.Cmd || [])
+      .concat(mail.Config.Entrypoint || [])
+      .some((arg) => /relay|forward|webhook/i.test(arg)),
+    "Mail forwarding command arguments are forbidden",
+  );
+  assert(
+    restEnv.PGRST_DB_ANON_ROLE === "anon" &&
+      restEnv.PGRST_DB_SCHEMAS === "public",
+    "Unexpected PostgREST role or schema scope",
+  );
+  const evidence = {
+    at: new Date().toISOString(),
+    services: found.containers.map((c) => ({
+      name: c.name,
+      id: c.id,
+      image: c.image,
+      imageId: c.imageId,
+      state: c.state,
+      restartCount: c.restartCount,
+      published: c.published,
+    })),
+    auth: {
+      ...expectedAuth,
+      localEmailRateLimit: Number(authEnv.GOTRUE_RATE_LIMIT_EMAIL_SENT),
+    },
+    mail: {
+      smtpPort: 1025,
+      smtpPublished: false,
+      pop3Published: false,
+      relayConfigured: false,
+    },
+    postgrest: { anonymousRole: "anon", schemas: ["public"] },
+  };
+  await json(
+    path.join(directory(state.project), `${evidenceName}.json`),
+    evidence,
+  );
+  return evidence;
+}
+
+async function apiAssertions(state) {
+  assert(
+    !state.apiAttempt,
+    "Auth acceptance already started on this target; clean it up and use a new disposable project",
+  );
+  state.apiAttempt = {
+    at: new Date().toISOString(),
+    sourceHashes: state.sourceHashes,
+  };
+  await saveState(state);
+  const before = await inspectAcceptanceServices(state, "api-services-before");
+  const status = JSON.parse(
+    await supabase(state, ["status", "--output", "json"], "api-status", {
+      secretOutput: true,
+    }),
+  );
+  const apiUrl = localHttpOrigin(status.API_URL, state.ports[1]);
+  const mailUrl = localHttpOrigin(
+    `http://127.0.0.1:${state.ports[4]}`,
+    state.ports[4],
+  );
+  const anonKey = status.ANON_KEY;
+  // The trusted CLI supplies this development application key. Decoding its role
+  // is an additional fail-closed check, not JWT authentication or token creation.
+  let keyRole;
+  try {
+    keyRole = JSON.parse(
+      Buffer.from(anonKey.split(".")[1], "base64url").toString("utf8"),
+    ).role;
+  } catch {
+    throw new Error("The local application key is unavailable or malformed");
+  }
+  assert(
+    keyRole === "anon",
+    "Only the low-privilege application key is accepted",
+  );
+  const { runIdentityApiTests } =
+    await import("../tests/api/identity-auth.mjs");
+  let results;
+  try {
+    results = await runIdentityApiTests({
+      apiUrl,
+      mailUrl,
+      anonKey,
+      connect: async () => {
+        const client = await connect(state);
+        try {
+          // API fixtures are created only through public Auth. This separate
+          // privileged connection can inspect state but cannot create accounts.
+          await client.query("set default_transaction_read_only = on");
+          return client;
+        } catch (error) {
+          await client.end();
+          throw error;
+        }
+      },
+    });
+  } catch (error) {
+    await json(path.join(directory(state.project), "api-failure.json"), {
+      at: new Date().toISOString(),
+      message: sanitize(error.message),
+    });
+    throw error;
+  }
+  assertNoDatabaseErrors();
+  const after = await inspectAcceptanceServices(state, "api-services-after");
+  assert.deepEqual(
+    after.services,
+    before.services,
+    "An acceptance service restarted or changed during API assertions",
+  );
+  await json(path.join(directory(state.project), "api-results.json"), results);
+  return results;
 }
 
 function databaseConfiguration(value, state) {
@@ -1068,23 +1402,12 @@ async function assertions(state) {
     path.join(directory(state.project), "permission-results.json"),
     results,
   );
-  const generated = await supabase(
-    state,
-    ["gen", "types", "--local", "--lang", "typescript", "--schema", "public"],
-    "generate-types",
-    { secretOutput: true },
-  );
-  assert(generated.includes("export type Database"));
-  assert(
-    generated.includes("user_profiles") && generated.includes("admin_users"),
-  );
-  await fs.mkdir(path.join(root, "types"), { recursive: true });
-  const { format, resolveConfig } = await import("prettier");
-  const formatted = await format(generated, {
-    ...(await resolveConfig(path.join(root, "types", "database.types.ts"))),
-    parser: "typescript",
-  });
-  await fs.writeFile(path.join(root, "types", "database.types.ts"), formatted);
+  const apiResults = await apiAssertions(state);
+  // This acceptance task permits only the five recorded services. The CLI's
+  // type generator starts an extra pg-meta helper, so do not invoke it here.
+  // The committed generated types remain covered by the immutable migration
+  // and the permission suite's exact live catalog/column/enum assertions.
+  assertCommittedIdentitySources(hashes);
   assert.deepEqual(
     await sourceHashes(),
     hashes,
@@ -1096,14 +1419,17 @@ async function assertions(state) {
     migrations: [migrationName],
     sourceHashes: hashes,
     generatedTypes: {
-      rawHash: createHash("sha256").update(generated).digest("hex"),
-      formattedHash: createHash("sha256").update(formatted).digest("hex"),
+      regenerated: false,
+      applicability:
+        "Immutable committed migration and types; exact live catalog assertions passed",
+      formattedHash: hashes["types/database.types.ts"],
       file: "types/database.types.ts",
     },
     results,
+    apiResults,
   });
   console.log(
-    `Identity assertions passed; generated types/database.types.ts (${results.passed} grouped checks).`,
+    `Identity assertions passed; committed types remain applicable (${results.passed} database groups, ${apiResults.passed} Auth/PostgREST groups).`,
   );
 }
 
@@ -1273,7 +1599,7 @@ async function compareSaved(state) {
   );
 }
 
-function selftest() {
+async function selftest() {
   const worker = {
     id: "same-worker",
     name: "/image-delivery-api-worker-1",
@@ -1384,8 +1710,107 @@ function selftest() {
     assert.throws(() => databaseConfiguration(invalid, state));
   assert.throws(() => directory("maw3ady-local-65db96c"));
   assert.throws(() => directory("../other"));
+  assert.equal(
+    localHttpOrigin("http://localhost:55421", 55421),
+    "http://127.0.0.1:55421",
+  );
+  for (const invalid of [
+    "https://127.0.0.1:55421",
+    "http://127.0.0.1:55321",
+    "http://remote.invalid:55421",
+    "http://127.0.0.1:55421/path",
+    "http://127.0.0.1:55421?token=synthetic",
+    "http://actor:synthetic@127.0.0.1:55421",
+  ])
+    assert.throws(() => localHttpOrigin(invalid, 55421));
+  const serviceState = {
+    project: "offline",
+    ports: Array.from({ length: 10 }, (_, i) => 55420 + i),
+    apiAcceptance: true,
+  };
+  const mail = {
+    name: "/supabase_inbucket_offline",
+    state: { status: "running" },
+    ports: { "8025/tcp": [{ HostIp: "", HostPort: "55424" }] },
+    published: { "8025/tcp": [{ HostIp: "127.0.0.1", HostPort: "55424" }] },
+  };
+  assertServiceBindings(mail, serviceState);
+  assert.throws(() =>
+    assertServiceBindings(
+      { ...mail, name: "/supabase_storage_offline" },
+      serviceState,
+    ),
+  );
+  assert.throws(() =>
+    assertServiceBindings(
+      {
+        ...mail,
+        published: { "8025/tcp": [{ HostIp: "0.0.0.0", HostPort: "55424" }] },
+      },
+      serviceState,
+    ),
+  );
+  assert.throws(() =>
+    assertServiceBindings(
+      {
+        ...mail,
+        ports: {
+          ...mail.ports,
+          "1025/tcp": [{ HostIp: "", HostPort: "55425" }],
+        },
+      },
+      serviceState,
+    ),
+  );
+  assert.throws(() =>
+    assertServiceBindings(
+      {
+        ...mail,
+        published: { "8025/tcp": [{ HostIp: "127.0.0.1", HostPort: "55423" }] },
+      },
+      serviceState,
+    ),
+  );
+  assert.equal(
+    sanitize(
+      "http://127.0.0.1:55421/auth/v1/verify?token=synthetic&type=signup",
+    ),
+    "[REDACTED AUTH URL]",
+  );
+  const marker = randomBytes(24).toString("hex");
+  const partialInspection = JSON.stringify([
+    { Config: { Env: [`UNRELATED_CREDENTIAL=${marker}`] } },
+  ]);
+  // Exercise the actual subprocess failure path without contacting Docker.
+  await assert.rejects(
+    command(
+      process.execPath,
+      [
+        "-e",
+        "process.stdout.write(process.env.MAW3ADY_INSPECTION_FIXTURE); process.stderr.write('Synthetic missing object'); process.exit(7)",
+      ],
+      {
+        suppressStdout: true,
+        env: { ...env, MAW3ADY_INSPECTION_FIXTURE: partialInspection },
+      },
+    ),
+    (error) =>
+      error.message.includes("failed (7;") &&
+      error.message.includes("[stdout suppressed]") &&
+      !error.message.includes(marker) &&
+      error.uncertainCompletion === false,
+  );
+  assert.deepEqual(inspectionJson(partialInspection), [
+    { Config: { Env: [`UNRELATED_CREDENTIAL=${marker}`] } },
+  ]);
+  assert.throws(
+    () => inspectionJson(`${partialInspection} invalid`),
+    (error) =>
+      error.message ===
+      "Docker inspection returned invalid JSON (output suppressed)",
+  );
   console.log(
-    "Offline guards pass: inherited environment removal, local endpoint, exact database URL, and project-path rejection.",
+    "Offline guards pass: environment, target, binding, credential-safe inspection failures, and project-path rejection.",
   );
 }
 
@@ -1405,7 +1830,19 @@ try {
   );
   if (mode === "selftest") {
     assert(!requestedProject);
-    selftest();
+    await selftest();
+    const hashes = await sourceHashes();
+    assertCommittedIdentitySources(hashes);
+    for (const file of [
+      "supabase/migrations/20261009000001_identity_foundation.sql",
+      "types/database.types.ts",
+    ])
+      assert.throws(() =>
+        assertCommittedIdentitySources({ ...hashes, [file]: "changed" }),
+      );
+    const { runIdentityApiSelfTests } =
+      await import("../tests/api/identity-auth.mjs");
+    await runIdentityApiSelfTests();
   } else if (mode === "all" || mode === "prepare") {
     assert(
       !requestedProject,

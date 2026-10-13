@@ -75,3 +75,66 @@ Google scope, DEC-009/010's business/MFA gates, or the database permission contr
 The disposable preview uses verified free loopback ports instead of DEC-002's
 ordinary development port. Distributed rate/recovery state and deployment remain
 later gates; see [ACCOUNT_AUTH.md](docs/development/ACCOUNT_AUTH.md).
+
+## Scoped onboarding design approvals — 2026-10-10
+
+These decisions record the user's explicit design approval, not authorization to
+implement SQL/application/runtime work. See
+[SHOP_ONBOARDING_CONTRACT.md](docs/development/SHOP_ONBOARDING_CONTRACT.md).
+
+- **DEC-032 (Active):** Use a repository-owned, versioned geography catalog with
+  stable identifiers and separate display labels and canonical URL keys. This
+  approves P1's structure only. No dataset, catalog release, individual locality,
+  governorate crosswalk or neighborhood mapping is approved.
+- **DEC-033 (Active):** P2's stated ASCII normalization and database-enforced
+  city-scoped `(city_slug, slug)` uniqueness are approved, including reserved
+  city paths and retained reservations for non-active/soft-deleted shops. Submitted
+  shop slugs accept ASCII letters/digits/spaces/hyphens only: trim outer ASCII
+  spaces, lowercase, collapse space/hyphen runs, trim edge hyphens, require
+  3–50 characters matching `[a-z0-9]+(-[a-z0-9]+)*`; never silently truncate.
+  City URL keys come from the catalog, not display labels. No URL-changing
+  operation, move, rename/edit, deletion or reuse command in this slice. Future
+  redirect/rename semantics remain proposals requiring separate scope.
+- **DEC-034 (Active):** Incomplete onboarding stays in component memory. Warn
+  explicitly that reload/navigation loses unsent progress. Persist only a complete
+  successful submission; no database/browser-storage draft persistence.
+- **DEC-035 (Active):** The initial owner dashboard is pending-only and read-only,
+  limited to the verified user's active accepted ownership of non-deleted pending
+  applications. Approve the contract's application field subset except neighborhood
+  requirements, which await the data decision. It grants no operational access,
+  approval, delegation, customer membership, billing or upload capability.
+
+Geographic dataset/records and neighborhood requirements, numeric submission-limit
+policy, and implementation/runtime authorization remain pending. The contract's
+remaining approval table is authoritative for those open choices. DEC-009/011/012
+and the canonical 30-day trial starting at shop creation remain unchanged.
+
+## Fictional-catalog onboarding implementation authorization — 2026-10-10
+
+- **DEC-036 (Active):** Neighborhood ID and derived display may be null when no
+  reviewed subdivision applies. Do not manufacture subdivisions. Any supplied
+  neighborhood must be active and belong to the selected active locality. This
+  supersedes the legacy schema's mandatory neighborhood example for this slice;
+  no real locality or subdivision mapping is approved.
+- **DEC-037 (Active):** At most three committed shop creations per actor in a
+  rolling 24-hour window, enforced transactionally at the database command
+  boundary across distinct submission keys. Use authoritative database time and
+  the strict cutoff `created_at > t - interval '24 hours'`. Failed transactions
+  consume nothing. Authorized matching replays consume no additional allowance
+  and remain recoverable at the limit; new over-limit creation returns
+  `submission_limit_reached` / HTTP 429. Status or ownership changes do not refund
+  creation allowance. This is not a complete production anti-abuse program.
+- **DEC-038 (Active):** Implement and verify the bounded pending-shop slice on
+  owned disposable local targets using clearly fictional geography fixtures
+  installed by the harness after seed-free reconstruction. Production migrations
+  contain no fictional or unapproved real locations. With no usable catalog,
+  onboarding displays unavailable and submission fails closed. No test RPC or
+  application authorization bypass is permitted. Local mechanics acceptance does
+  not approve a geographic dataset, real mappings or nationwide completeness.
+
+Implementation plan: ordered closed-by-default catalog/configuration and aggregate
+migrations, restricted verified-owner submission/projections, then the existing
+server-session wizard/pending dashboard; isolated SQL/API/browser acceptance,
+generated types, affected regressions, independent review/corrections and evidence.
+Earlier unapproved-decision entries remain historical; G2/L1 and narrower I1 are
+now authorized, while G1 and broader production/business gates remain open.

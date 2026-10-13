@@ -4,6 +4,7 @@ import { LogoutForm, ProfileForm } from "@/components/auth/account-forms";
 import { getFormContext, requireAccount } from "@/lib/auth/server";
 import { authCopy } from "@/lib/i18n/auth";
 import { en } from "@/lib/i18n/en";
+import { shopCopy } from "@/lib/i18n/shops";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -48,6 +49,13 @@ export default async function AccountPage() {
             />
           </section>
           <div className="account-sidebar">
+            <section className="account-card">
+              <h2>{shopCopy.applications}</h2>
+              <nav className="shop-links">
+                <Link href="/onboarding">{shopCopy.title}</Link>
+                <Link href="/dashboard">{shopCopy.applications}</Link>
+              </nav>
+            </section>
             <section
               className="account-card account-email"
               aria-labelledby="email-title"

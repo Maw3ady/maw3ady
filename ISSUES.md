@@ -265,6 +265,37 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   [ACCOUNT_AUTH.md](docs/development/ACCOUNT_AUTH.md). This narrows only the local
   account gap. Distributed rate/recovery state, complete token lifecycle, OAuth,
   MFA, business verification, tenant authorization and production remain open.
+- **Initial onboarding proposal, 2026-10-10 (historical):**
+  [SHOP_ONBOARDING_CONTRACT.md](docs/development/SHOP_ONBOARDING_CONTRACT.md)
+  proposes D1 geography/catalog, normalization/URL lifecycle and memory-only
+  drafts; it maps atomic owner/trial creation and pending-only access to future
+  tests. No recommendation is approved. The initial national catalog/source
+  remains unavailable for implementation; D1 approval and all tenant acceptance
+  remain open. The 30-day trial still starts at shop creation, before approval.
+- **Subsequent scoped approval/data review, 2026-10-10:** DEC-032–035 approve
+  catalog structure, ASCII/URL rules, memory drafts and pending-only field/access
+  scope except neighborhoods. The contract now requires current verified identity,
+  active accepted ownership and a pending non-deleted shop for replay, with
+  lifecycle/revocation and database quota concurrency acceptance. Three committed
+  creations/rolling 24 hours is a recommendation, not approved policy.
+  [GEOGRAPHY_DATA_DECISION.md](docs/development/GEOGRAPHY_DATA_DECISION.md)
+  compares primary sources and records an unapproved 3,722-record candidate:
+  1,692 region mappings unresolved, 224 duplicate slug groups, 402 subdivision
+  parents absent; CDR/OCHA has an eight-governorate hierarchy and 17 conflict
+  polygons. Source licenses support candidate preparation, not product adoption
+  or completeness. Dataset/record/coverage approval, neighborhood requirements,
+  numeric quota and implementation/runtime authorization remain open. No shop
+  permission, migration or runtime subcriterion is completed.
+- **Later fictional-catalog mechanics acceptance, 2026-10-11:** DEC-036?038
+  approve nullable reviewed neighborhoods, three committed creations per rolling
+  24 hours and disposable fictional-only runtime scope. Final target
+  `maw3ady-identity-20261011203132-cd45fb` passes reconstruction/rollback/types,
+  14 identity SQL, four catalog, nine onboarding API, nine onboarding-browser
+  and 12 account-browser groups. [Onboarding evidence](docs/development/SHOP_ONBOARDING.md)
+  records independent review, corrected test failures, source hashes and cleanup.
+  This narrows only the verified-owner pending-shop subcriteria. Real catalog
+  approval/publication, nationwide coverage, broader roles and production remain
+  open; ISS-016?020 are not closed or waived. Earlier proposal entries are historical.
 - **Related open gates:** ISS-004 source conflicts, ISS-005 empty-slot concurrency,
   ISS-006 timezone specifications and ISS-007 scheduling privacy retain their
   own resolution criteria. ISS-016/017/018 are unaffected and remain open.

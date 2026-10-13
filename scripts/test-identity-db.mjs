@@ -1,5 +1,12 @@
-// This acceptance scope reuses immutable identity types; no pg-meta helper is needed.
+// Identity-only modes preserve the immutable identity type shapes. Explicit
+// onboarding modes generate the expanded catalog only on their owned target.
 import assert from "node:assert/strict";
+import {
+  assertIdentityTypes,
+  identityMigration,
+  onboardingMigrations,
+  reconstructOnboarding,
+} from "./onboarding-harness.mjs";
 import { execFile } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { promisify } from "node:util";
@@ -157,12 +164,21 @@ async function verifyEngine(state) {
 }
 
 async function sourceHashes(application = false) {
+  assertIdentityTypes(
+    await fs.readFile(path.join(root, "types/database.types.ts"), "utf8"),
+  );
   const files = [
     "scripts/test-identity-db.mjs",
     "tests/database/identity-permissions.mjs",
     "tests/api/identity-auth.mjs",
     "supabase/migrations/20261009000001_identity_foundation.sql",
     "types/database.types.ts",
+    "scripts/onboarding-harness.mjs",
+    "tests/onboarding/acceptance.mjs",
+    "tests/e2e/onboarding.mjs",
+    ...onboardingMigrations
+      .slice(1)
+      .map((file) => `supabase/migrations/${file}`),
   ];
   if (application) {
     files.push(
@@ -212,11 +228,9 @@ function assertCommittedIdentitySources(hashes) {
     "1495728cd28195f39a47eae7e1201ea4e3f78e506eab6940e03960a701544120",
     "Schema changes require a separately reviewed migration/type generation scope",
   );
-  assert.equal(
-    hashes["types/database.types.ts"],
-    "106376bb57c895c93fbe8bda7ddaa0545d6ec3b007b53e222bae0c84e1d712c2",
-    "Generated types must match the committed identity acceptance evidence",
-  );
+  // sourceHashes independently validates all four immutable identity type
+  // members. The full generated superset remains bound to each run's hashes.
+  assert.match(hashes["types/database.types.ts"], /^[a-f0-9]{64}$/);
 }
 
 async function json(file, value) {
@@ -406,21 +420,20 @@ async function verifyWorkdir(state) {
   try {
     const migrations = await fs.readdir(migrationDir);
     assert.deepEqual(
-      migrations,
-      state.migrationInputsReady
-        ? ["20261009000001_identity_foundation.sql"]
-        : [],
+      migrations.sort(),
+      state.migrationInputsReady ? state.migrations : [],
       "Unexpected disposable migration input",
     );
     if (state.migrationInputsReady)
-      assert.equal(
-        await fs.readFile(path.join(migrationDir, migrations[0]), "utf8"),
-        await fs.readFile(
-          path.join(root, "supabase", "migrations", migrations[0]),
-          "utf8",
-        ),
-        "Disposable migration bytes differ from the reviewed source",
-      );
+      for (const migrationFile of migrations)
+        assert.equal(
+          await fs.readFile(path.join(migrationDir, migrationFile), "utf8"),
+          await fs.readFile(
+            path.join(root, "supabase", "migrations", migrationFile),
+            "utf8",
+          ),
+          "Disposable migration bytes differ from the reviewed source",
+        );
   } catch (error) {
     if (error.code !== "ENOENT" || state.migrationInputsReady) throw error;
   }
@@ -1002,7 +1015,11 @@ async function toolchain() {
   assert.equal((await command(cli, ["--version"])).stdout.trim(), "2.110.0");
 }
 
-async function prepare(application = false, preview = false) {
+async function prepare(
+  application = false,
+  preview = false,
+  onboarding = false,
+) {
   const hashes = await sourceHashes(application);
   assertCommittedIdentitySources(hashes);
   const engine = await engineIdentity();
@@ -1045,6 +1062,8 @@ async function prepare(application = false, preview = false) {
     apiAcceptance: true,
     application,
     preview,
+    onboarding,
+    migrations: [identityMigration],
   };
   assert(
     !baseline.containers.some(
@@ -1527,14 +1546,15 @@ async function verify(state) {
   );
   await owned(state);
   const source = path.join(root, "supabase", "migrations");
-  const files = (await fs.readdir(source))
+  const available = (await fs.readdir(source))
     .filter((f) => /^\d{14}_[a-z0-9_]+\.sql$/.test(f))
     .sort();
   assert.deepEqual(
-    files,
-    ["20261009000001_identity_foundation.sql"],
+    available,
+    onboardingMigrations,
     "Review the harness scope before adding other migrations",
   );
+  const files = [identityMigration];
   const atomicityFile = path.join(
     directory(state.project),
     "migration-atomicity.json",
@@ -1889,6 +1909,45 @@ async function applicationAcceptance(state) {
         });
       });
     } else {
+      if (state.onboarding) {
+        const { runOnboardingApiTests } =
+          await import("../tests/onboarding/acceptance.mjs");
+        const apiAcceptance = await runOnboardingApiTests({
+          appUrl: runtime.appUrl,
+          apiUrl,
+          mailUrl,
+          anonKey,
+          connect: () => connect(state),
+        });
+        runtime.assertCleanDiagnostics(apiAcceptance.secrets);
+        await json(
+          path.join(directory(state.project), "onboarding-api-results.json"),
+          {
+            checks: apiAcceptance.checks,
+            fixtures: apiAcceptance.fixtures,
+            sourceHashes: state.sourceHashes,
+          },
+        );
+        const { runOnboardingBrowserTests } =
+          await import("../tests/e2e/onboarding.mjs");
+        const browserAcceptance = await runOnboardingBrowserTests({
+          artifactDir: directory(state.project),
+          appUrl: runtime.appUrl,
+          apiUrl,
+          mailUrl,
+          anonKey,
+          connect: () => connect(state),
+          assertCleanDiagnostics: (values) =>
+            runtime.assertCleanDiagnostics(values),
+        });
+        await json(
+          path.join(
+            directory(state.project),
+            "onboarding-browser-results.json",
+          ),
+          { ...browserAcceptance, sourceHashes: state.sourceHashes },
+        );
+      }
       const { runAccountBrowserTests } =
         await import("../tests/e2e/account.mjs");
       results = await runAccountBrowserTests({
@@ -2356,6 +2415,8 @@ try {
       "app-all",
       "app-preview",
       "app-stop",
+      "onboarding-all",
+      "onboarding-db",
       "abort-interrupted",
     ].includes(mode),
     "Use all, app-all, app-preview, app-stop <project>, abort-interrupted <project>, prepare, inspect <project>, verify <project>, assert <project>, cleanup <project>, compare <project>, or selftest",
@@ -2367,7 +2428,6 @@ try {
     assertCommittedIdentitySources(hashes);
     for (const file of [
       "supabase/migrations/20261009000001_identity_foundation.sql",
-      "types/database.types.ts",
     ])
       assert.throws(() =>
         assertCommittedIdentitySources({ ...hashes, [file]: "changed" }),
@@ -2378,21 +2438,48 @@ try {
     const { runAccountBrowserSelfTests } =
       await import("../tests/e2e/account.mjs");
     await runAccountBrowserSelfTests();
-  } else if (["all", "prepare", "app-all", "app-preview"].includes(mode)) {
+    const { runOnboardingBrowserSelfTests } =
+      await import("../tests/e2e/onboarding.mjs");
+    await runOnboardingBrowserSelfTests();
+  } else if (
+    [
+      "all",
+      "prepare",
+      "app-all",
+      "app-preview",
+      "onboarding-all",
+      "onboarding-db",
+    ].includes(mode)
+  ) {
     assert(
       !requestedProject,
       "A new unique project is generated automatically",
     );
     await toolchain();
     const state = await prepare(
-      mode.startsWith("app-"),
+      mode.startsWith("app-") || mode.startsWith("onboarding-"),
       mode === "app-preview",
+      mode.startsWith("onboarding-"),
     );
     if (mode !== "prepare") {
       let failure;
       try {
         await verify(state);
-        if (state.application) await applicationAcceptance(state);
+        if (state.onboarding)
+          await reconstructOnboarding(state, {
+            root,
+            directory,
+            owned,
+            connect,
+            saveState,
+            supabase,
+            creationOperation,
+            sourceHashes,
+            inventory,
+            json,
+          });
+        if (state.application && mode !== "onboarding-db")
+          await applicationAcceptance(state);
       } catch (error) {
         failure = error;
       }

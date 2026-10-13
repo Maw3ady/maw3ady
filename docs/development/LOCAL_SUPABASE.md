@@ -183,3 +183,9 @@ See [the recovery report](SPRINT_0_2_RECOVERY.md) for the actual verification
 results and limitations. The legacy global npm CLI installation example is
 superseded by this pinned project-local workflow; legacy reset/business SQL
 instructions are outside this sprint.
+
+The separately authorized [onboarding mechanics harness](SHOP_ONBOARDING.md)
+may reconstruct only its new owned disposable target. This does not enable
+migrations, seeds, Auth, or shop data in `maw3ady-local-65db96c`; this persistent
+configuration and its data remain unchanged. Fictional locations exist only in
+the disposable acceptance fixture phase.

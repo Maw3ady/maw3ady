@@ -401,3 +401,93 @@ No staging, commit, push, Docker/database operation or next-feature work.
 versions, source hashes, preview/test commands, review findings and limitations.
 ISS-016–020 remain open. No business membership/schema, OAuth/MFA, deployment,
 shared-engine maintenance, staging, commit or push.
+
+## 2026-10-10 — Proposed shop onboarding implementation contract
+
+- [x] Verified clean `main / f57d75b90e05055322ca456f2729fb6337aa6119`, empty index.
+- [x] Reconciled governing decisions, schema/security D1 and older onboarding
+  references in [SHOP_ONBOARDING_CONTRACT.md](docs/development/SHOP_ONBOARDING_CONTRACT.md).
+- [x] Documented unapproved geography/catalog, URL and in-memory draft
+  recommendations, a complete pending-application field contract, and atomic
+  owner/trial/default/history creation with idempotency and rollback requirements.
+- [x] Preserved the 30-day trial starting at shop creation; separated the limited
+  pending page from operational, approval, delegation, billing and upload gates.
+- [x] Mapped migration, real-owner/API/browser, denial, collision and rollback
+  acceptance for a later separately authorized implementation; no business
+  implementation or acceptance is claimed by this documentation.
+- [x] Documentation validation passes: new-contract formatting, whitespace,
+  64 local links/five anchors, 26 source ranges and six secret/runtime exclusions.
+  Eight Markdown deliverables only; the index remains empty.
+
+D1 approval and the reviewed national catalog remain pending. ISS-016–020 stay
+open. Existing application/runtime evidence is reused as baseline only. No code,
+dependencies, SQL, configuration, historical reference or runtime resources changed;
+no staging, commit or push.
+
+## 2026-10-10 — Scoped onboarding decisions and geography candidate review
+
+- [x] Preserved the inherited seven modified documents and untracked onboarding
+  contract at `main / f57d75b90e05055322ca456f2729fb6337aa6119`, empty index.
+- [x] Recorded only the user's approved P1 structure, P2 ASCII/URL rules, P3
+  memory drafts and pending-only field/access subset (except neighborhoods) as
+  DEC-032–035. Historical proposal evidence above remains historical.
+- [x] Tightened replay to current verified identity, active accepted ownership
+  and a pending non-deleted shop; documented lifecycle/race tests and immutable
+  original results across catalog/configuration changes.
+- [x] Specified a proposed three-committed-creations/rolling-24-hours database
+  limit, distinct-key concurrency, rollback, exact rejection and quota-exempt
+  authorized replay. The numeric policy remains unapproved.
+- [x] Compared three primary geography sources in
+  [GEOGRAPHY_DATA_DECISION.md](docs/development/GEOGRAPHY_DATA_DECISION.md).
+  Prepared a licensed, attributed **unapproved** 3,722-record GeoNames candidate,
+  hashes and validation; recorded missing parents, 1,692 unresolved canonical
+  regions, 224 duplicate slug groups and OCHA's 17 conflict polygons. Neither
+  national completeness nor individual mappings are certified.
+- [x] Consolidated remaining data/neighborhood/limit/implementation approvals in
+  [SHOP_ONBOARDING_CONTRACT.md](docs/development/SHOP_ONBOARDING_CONTRACT.md).
+  Recommended nullable neighborhoods without fabricated subdivisions.
+- [x] Fresh documentation/data checks passed: scoped Prettier, local links/anchors,
+  Git/new-file whitespace, candidate structure/source hashes/IDs/parent references,
+  slug/reserved-path checks and scoped secret/runtime exclusions. Dataset defects
+  are adoption blockers, not a clean catalog result.
+
+This records documentation/data work only. No business implementation, schema or
+runtime criterion is completed. ISS-016–020 stay open. No authentication/runtime
+suite, database import, Docker/WSL operation, dependency/configuration/reference
+change, staging, commit or push. Persistent and unrelated workloads were untouched.
+
+## 2026-10-12 - Verified local onboarding with fictional geography
+
+- [x] Implemented the approved bounded onboarding foundation: verified-user
+  memory-only wizard, atomic pending-shop/owner/trial/default/history/audit
+  creation, authorized idempotent replay, nullable validated neighborhoods and
+  three committed creations per actor per rolling 24 hours.
+- [x] Added explicit owned pending-shop selection and denial of foreign,
+  malformed or duplicate dashboard selection hints. Independent review findings
+  were corrected and rechecked.
+- [x] Fixed browser alert selection, CSRF tampering setup, and asynchronous
+  route/dialog failure containment. Added meaningful policy and harness checks.
+- [x] Passed format, lint, typecheck, 13 unit tests and production build; scoped
+  checks cover added harness/component files. Build evidence is reused only
+  after harness-only edits with unchanged application inputs.
+- [x] Passed isolated onboarding acceptance: 14 identity SQL, four catalog,
+  nine onboarding Auth/API, nine onboarding browser and 12 account-browser
+  groups; migration rollback probes, seed-free reset and live generated types.
+  Inspected rendered wizard screenshots at 390px and 1440px.
+- [x] Passed a separate final-source identity regression on 2026-10-12:
+  14 SQL and 10 Auth/PostgREST groups, covering 74 HTTP requests.
+- [x] Cleaned all owned disposable targets and stopped the owned preview,
+  preserving 33 original containers, 59 volumes and nine networks with zero
+  unexplained differences. Interrupted attempts and guarded recovery remain
+  documented; no failed attempt is claimed as acceptance.
+- [x] Recorded exact changed paths, hashes, results and the verified CRLF-to-LF
+  browser-evidence mapping in
+  [SHOP_ONBOARDING.md](docs/development/SHOP_ONBOARDING.md).
+
+This completes fictional-catalog local mechanics only. Approved real geography,
+publication rules, nationwide acceptance, admin approval/MFA, operational
+dashboards, booking and production remain outside this milestone; ISS-016–020
+stay open. Dependency pins, persistent project configuration, the original
+identity migration and unapproved geography candidates are unchanged. The
+35-path working tree remains local on `main / f57d75b`; the index is empty.
+Nothing was staged, committed, pushed or deployed.

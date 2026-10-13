@@ -120,6 +120,8 @@ export const config = {
     "/recover",
     "/reset-password",
     "/account/:path*",
+    "/onboarding/:path*",
+    "/dashboard/:path*",
     "/auth/:path*",
   ],
 };

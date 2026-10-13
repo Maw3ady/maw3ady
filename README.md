@@ -131,6 +131,13 @@ second-terminal alternative. Automated browser and SQL/API checks use `app-all`
 and `all` respectively; both create separate disposable targets and clean up.
 Do not point these flows at the persistent SQL-free Supabase project.
 
+The narrower shop-onboarding mechanics use a separate disposable target and
+clearly fictional geography. See [SHOP_ONBOARDING.md](docs/development/SHOP_ONBOARDING.md)
+for reconstruction, generated types and Auth/browser acceptance commands. Normal
+onboarding fails closed without reviewed catalog data; the unapproved geography
+candidate is never imported. A pending application grants no operational dashboard
+or admin approval capability.
+
 ## Local Supabase status
 
 The project-local Supabase CLI is pinned to `2.110.0`. Use
@@ -147,7 +154,8 @@ on every start. Normal scoped stop preserves the named database volume.
 Application migrations/seeds and optional services are disabled. Unrelated
 ERP/MSP and image-delivery resources remain untouched. `ISS-016` and `ISS-017`
 remain open; `ISS-018` separately records shared Docker Desktop maintenance.
-Database reset, remote Supabase operations, and deployment remain out of scope.
+Persistent-project reset, remote Supabase operations, and deployment remain out
+of scope; the documented disposable acceptance modes have separate reset authority.
 
 ## Contribution workflow
 

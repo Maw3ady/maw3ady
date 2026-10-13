@@ -47,6 +47,527 @@ export type Database = {
           },
         ];
       };
+      audit_log: {
+        Row: {
+          action: string;
+          actor_type: string;
+          actor_user_id: string;
+          created_at: string;
+          details: Json;
+          entity_id: string;
+          entity_type: string;
+          id: string;
+        };
+        Insert: {
+          action: string;
+          actor_type: string;
+          actor_user_id: string;
+          created_at?: string;
+          details?: Json;
+          entity_id: string;
+          entity_type: string;
+          id?: string;
+        };
+        Update: {
+          action?: string;
+          actor_type?: string;
+          actor_user_id?: string;
+          created_at?: string;
+          details?: Json;
+          entity_id?: string;
+          entity_type?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "audit_log_entity_id_fkey";
+            columns: ["entity_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      geography_catalog_versions: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          id: string;
+          source_description: string;
+        };
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          id: string;
+          source_description: string;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          source_description?: string;
+        };
+        Relationships: [];
+      };
+      geography_localities: {
+        Row: {
+          active: boolean;
+          catalog_version: string;
+          city_slug: string;
+          display_name: string;
+          governorate: Database["public"]["Enums"]["lebanese_governorate"];
+          id: string;
+        };
+        Insert: {
+          active?: boolean;
+          catalog_version: string;
+          city_slug: string;
+          display_name: string;
+          governorate: Database["public"]["Enums"]["lebanese_governorate"];
+          id: string;
+        };
+        Update: {
+          active?: boolean;
+          catalog_version?: string;
+          city_slug?: string;
+          display_name?: string;
+          governorate?: Database["public"]["Enums"]["lebanese_governorate"];
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "geography_localities_catalog_version_fkey";
+            columns: ["catalog_version"];
+            isOneToOne: false;
+            referencedRelation: "geography_catalog_versions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      geography_neighborhoods: {
+        Row: {
+          active: boolean;
+          catalog_version: string;
+          display_name: string;
+          id: string;
+          locality_id: string;
+        };
+        Insert: {
+          active?: boolean;
+          catalog_version: string;
+          display_name: string;
+          id: string;
+          locality_id: string;
+        };
+        Update: {
+          active?: boolean;
+          catalog_version?: string;
+          display_name?: string;
+          id?: string;
+          locality_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "geography_neighborhoods_locality_id_catalog_version_fkey";
+            columns: ["locality_id", "catalog_version"];
+            isOneToOne: false;
+            referencedRelation: "geography_localities";
+            referencedColumns: ["id", "catalog_version"];
+          },
+        ];
+      };
+      platform_settings: {
+        Row: {
+          annual_price_usd: number;
+          default_deposit_deadline_hours: number;
+          id: number;
+          monthly_price_usd: number;
+          trial_days: number;
+        };
+        Insert: {
+          annual_price_usd?: number;
+          default_deposit_deadline_hours?: number;
+          id?: number;
+          monthly_price_usd?: number;
+          trial_days?: number;
+        };
+        Update: {
+          annual_price_usd?: number;
+          default_deposit_deadline_hours?: number;
+          id?: number;
+          monthly_price_usd?: number;
+          trial_days?: number;
+        };
+        Relationships: [];
+      };
+      shop_categories: {
+        Row: {
+          category: Database["public"]["Enums"]["shop_category"];
+          shop_id: string;
+        };
+        Insert: {
+          category: Database["public"]["Enums"]["shop_category"];
+          shop_id: string;
+        };
+        Update: {
+          category?: Database["public"]["Enums"]["shop_category"];
+          shop_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_categories_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_deposit_settings: {
+        Row: {
+          default_payment_deadline_hours: number;
+          payment_instructions: string | null;
+          shop_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          default_payment_deadline_hours?: number;
+          payment_instructions?: string | null;
+          shop_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          default_payment_deadline_hours?: number;
+          payment_instructions?: string | null;
+          shop_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_deposit_settings_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: true;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_members: {
+        Row: {
+          accepted_at: string | null;
+          id: string;
+          invited_at: string;
+          invited_by: string | null;
+          is_active: boolean;
+          role: Database["public"]["Enums"]["shop_member_role"];
+          shop_id: string;
+          user_id: string;
+        };
+        Insert: {
+          accepted_at?: string | null;
+          id?: string;
+          invited_at?: string;
+          invited_by?: string | null;
+          is_active?: boolean;
+          role: Database["public"]["Enums"]["shop_member_role"];
+          shop_id: string;
+          user_id: string;
+        };
+        Update: {
+          accepted_at?: string | null;
+          id?: string;
+          invited_at?: string;
+          invited_by?: string | null;
+          is_active?: boolean;
+          role?: Database["public"]["Enums"]["shop_member_role"];
+          shop_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_members_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shops: {
+        Row: {
+          address_line: string | null;
+          approved_at: string | null;
+          approved_by: string | null;
+          catalog_version: string;
+          city: string;
+          city_id: string;
+          city_slug: string;
+          country: string;
+          created_at: string;
+          deleted_at: string | null;
+          deleted_by: string | null;
+          description: string | null;
+          email: string | null;
+          id: string;
+          last_active_at: string | null;
+          name: string;
+          neighborhood: string | null;
+          neighborhood_id: string | null;
+          phone: string | null;
+          region: Database["public"]["Enums"]["lebanese_governorate"];
+          rejected_reason: string | null;
+          slug: string;
+          status: Database["public"]["Enums"]["shop_status"];
+          submitted_by: string;
+          timezone: string;
+          updated_at: string;
+          verification_expires_at: string | null;
+          verification_notes: string | null;
+          verification_status: Database["public"]["Enums"]["verification_status"];
+          verified_at: string | null;
+          verified_by: string | null;
+        };
+        Insert: {
+          address_line?: string | null;
+          approved_at?: string | null;
+          approved_by?: string | null;
+          catalog_version: string;
+          city: string;
+          city_id: string;
+          city_slug: string;
+          country?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_by?: string | null;
+          description?: string | null;
+          email?: string | null;
+          id?: string;
+          last_active_at?: string | null;
+          name: string;
+          neighborhood?: string | null;
+          neighborhood_id?: string | null;
+          phone?: string | null;
+          region: Database["public"]["Enums"]["lebanese_governorate"];
+          rejected_reason?: string | null;
+          slug: string;
+          status?: Database["public"]["Enums"]["shop_status"];
+          submitted_by: string;
+          timezone?: string;
+          updated_at?: string;
+          verification_expires_at?: string | null;
+          verification_notes?: string | null;
+          verification_status?: Database["public"]["Enums"]["verification_status"];
+          verified_at?: string | null;
+          verified_by?: string | null;
+        };
+        Update: {
+          address_line?: string | null;
+          approved_at?: string | null;
+          approved_by?: string | null;
+          catalog_version?: string;
+          city?: string;
+          city_id?: string;
+          city_slug?: string;
+          country?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          deleted_by?: string | null;
+          description?: string | null;
+          email?: string | null;
+          id?: string;
+          last_active_at?: string | null;
+          name?: string;
+          neighborhood?: string | null;
+          neighborhood_id?: string | null;
+          phone?: string | null;
+          region?: Database["public"]["Enums"]["lebanese_governorate"];
+          rejected_reason?: string | null;
+          slug?: string;
+          status?: Database["public"]["Enums"]["shop_status"];
+          submitted_by?: string;
+          timezone?: string;
+          updated_at?: string;
+          verification_expires_at?: string | null;
+          verification_notes?: string | null;
+          verification_status?: Database["public"]["Enums"]["verification_status"];
+          verified_at?: string | null;
+          verified_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shops_approved_by_fkey";
+            columns: ["approved_by"];
+            isOneToOne: false;
+            referencedRelation: "admin_users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shops_city_id_catalog_version_fkey";
+            columns: ["city_id", "catalog_version"];
+            isOneToOne: false;
+            referencedRelation: "geography_localities";
+            referencedColumns: ["id", "catalog_version"];
+          },
+          {
+            foreignKeyName: "shops_city_id_city_slug_region_fkey";
+            columns: ["city_id", "city_slug", "region"];
+            isOneToOne: false;
+            referencedRelation: "geography_localities";
+            referencedColumns: ["id", "city_slug", "governorate"];
+          },
+          {
+            foreignKeyName: "shops_neighborhood_id_city_id_fkey";
+            columns: ["neighborhood_id", "city_id"];
+            isOneToOne: false;
+            referencedRelation: "geography_neighborhoods";
+            referencedColumns: ["id", "locality_id"];
+          },
+          {
+            foreignKeyName: "shops_verified_by_fkey";
+            columns: ["verified_by"];
+            isOneToOne: false;
+            referencedRelation: "admin_users";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      subscription_history: {
+        Row: {
+          created_at: string;
+          event_type: string;
+          id: string;
+          notes: string | null;
+          period_after: Database["public"]["Enums"]["billing_period"];
+          period_before: Database["public"]["Enums"]["billing_period"] | null;
+          shop_id: string;
+          status_after: Database["public"]["Enums"]["subscription_status"];
+          status_before:
+            Database["public"]["Enums"]["subscription_status"] | null;
+          subscription_id: string;
+          triggered_by: string;
+        };
+        Insert: {
+          created_at?: string;
+          event_type: string;
+          id?: string;
+          notes?: string | null;
+          period_after: Database["public"]["Enums"]["billing_period"];
+          period_before?: Database["public"]["Enums"]["billing_period"] | null;
+          shop_id: string;
+          status_after: Database["public"]["Enums"]["subscription_status"];
+          status_before?:
+            Database["public"]["Enums"]["subscription_status"] | null;
+          subscription_id: string;
+          triggered_by: string;
+        };
+        Update: {
+          created_at?: string;
+          event_type?: string;
+          id?: string;
+          notes?: string | null;
+          period_after?: Database["public"]["Enums"]["billing_period"];
+          period_before?: Database["public"]["Enums"]["billing_period"] | null;
+          shop_id?: string;
+          status_after?: Database["public"]["Enums"]["subscription_status"];
+          status_before?:
+            Database["public"]["Enums"]["subscription_status"] | null;
+          subscription_id?: string;
+          triggered_by?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "subscription_history_subscription_id_shop_id_fkey";
+            columns: ["subscription_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "subscriptions";
+            referencedColumns: ["id", "shop_id"];
+          },
+        ];
+      };
+      subscriptions: {
+        Row: {
+          annual_refund_used: boolean;
+          annual_refund_used_at: string | null;
+          billing_period: Database["public"]["Enums"]["billing_period"];
+          cancel_at_period_end: boolean;
+          cancellation_reason: string | null;
+          cancelled_at: string | null;
+          created_at: string;
+          current_period_end: string | null;
+          current_period_start: string | null;
+          grace_period_ends_at: string | null;
+          id: string;
+          price_usd: number;
+          shop_id: string;
+          status: Database["public"]["Enums"]["subscription_status"];
+          suspended_at: string | null;
+          suspended_by: string | null;
+          suspension_reason: string | null;
+          trial_ends_at: string;
+          trial_started_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          annual_refund_used?: boolean;
+          annual_refund_used_at?: string | null;
+          billing_period?: Database["public"]["Enums"]["billing_period"];
+          cancel_at_period_end?: boolean;
+          cancellation_reason?: string | null;
+          cancelled_at?: string | null;
+          created_at?: string;
+          current_period_end?: string | null;
+          current_period_start?: string | null;
+          grace_period_ends_at?: string | null;
+          id?: string;
+          price_usd: number;
+          shop_id: string;
+          status?: Database["public"]["Enums"]["subscription_status"];
+          suspended_at?: string | null;
+          suspended_by?: string | null;
+          suspension_reason?: string | null;
+          trial_ends_at: string;
+          trial_started_at: string;
+          updated_at?: string;
+        };
+        Update: {
+          annual_refund_used?: boolean;
+          annual_refund_used_at?: string | null;
+          billing_period?: Database["public"]["Enums"]["billing_period"];
+          cancel_at_period_end?: boolean;
+          cancellation_reason?: string | null;
+          cancelled_at?: string | null;
+          created_at?: string;
+          current_period_end?: string | null;
+          current_period_start?: string | null;
+          grace_period_ends_at?: string | null;
+          id?: string;
+          price_usd?: number;
+          shop_id?: string;
+          status?: Database["public"]["Enums"]["subscription_status"];
+          suspended_at?: string | null;
+          suspended_by?: string | null;
+          suspension_reason?: string | null;
+          trial_ends_at?: string;
+          trial_started_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: true;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "subscriptions_suspended_by_fkey";
+            columns: ["suspended_by"];
+            isOneToOne: false;
+            referencedRelation: "admin_users";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       user_profiles: {
         Row: {
           avatar_url: string | null;
@@ -82,11 +603,42 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      onboarding_catalog: { Args: never; Returns: Json };
+      pending_shop_applications: { Args: never; Returns: Json };
+      submit_shop_application: {
+        Args: { application: Json; request_id: string };
+        Returns: Json;
+      };
     };
     Enums: {
       admin_role: "owner" | "partner" | "employee";
+      billing_period: "monthly" | "annual";
+      lebanese_governorate:
+        | "akkar"
+        | "baalbek_hermel"
+        | "beirut"
+        | "bekaa"
+        | "keserwen_jbeil"
+        | "mount_lebanon"
+        | "north"
+        | "south"
+        | "nabatieh";
+      shop_category: "barber" | "hair_salon" | "nails" | "makeup" | "spa";
+      shop_member_role: "owner" | "manager" | "staff";
+      shop_status: "pending" | "active" | "suspended" | "rejected";
+      subscription_status:
+        | "trialing"
+        | "active"
+        | "past_due"
+        | "cancelled"
+        | "suspended"
+        | "expired";
       user_language: "en" | "ar" | "fr";
+      verification_status:
+        | "unverified"
+        | "pending_verification"
+        | "verified"
+        | "verification_expired";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -215,7 +767,36 @@ export const Constants = {
   public: {
     Enums: {
       admin_role: ["owner", "partner", "employee"],
+      billing_period: ["monthly", "annual"],
+      lebanese_governorate: [
+        "akkar",
+        "baalbek_hermel",
+        "beirut",
+        "bekaa",
+        "keserwen_jbeil",
+        "mount_lebanon",
+        "north",
+        "south",
+        "nabatieh",
+      ],
+      shop_category: ["barber", "hair_salon", "nails", "makeup", "spa"],
+      shop_member_role: ["owner", "manager", "staff"],
+      shop_status: ["pending", "active", "suspended", "rejected"],
+      subscription_status: [
+        "trialing",
+        "active",
+        "past_due",
+        "cancelled",
+        "suspended",
+        "expired",
+      ],
       user_language: ["en", "ar", "fr"],
+      verification_status: [
+        "unverified",
+        "pending_verification",
+        "verified",
+        "verification_expired",
+      ],
     },
   },
 } as const;

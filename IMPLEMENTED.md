@@ -1,6 +1,6 @@
 # IMPLEMENTED.md — Current Capability Snapshot
 
-**Snapshot date:** 2026-10-09
+**Snapshot date:** 2026-10-12
 **Truth rule:** A capability is implemented only when working code/configuration exists and its required validation has passed.
 
 ## Implemented now
@@ -20,6 +20,18 @@
   [SCHEMA_SECURITY_REVIEW.md](docs/development/SCHEMA_SECURITY_REVIEW.md).
   This is documentation only; no business schema, authorization or concurrency
   capability is implemented or verified by the review. ISS-019 remains open.
+- Approved shop-onboarding mechanics contract:
+  [SHOP_ONBOARDING_CONTRACT.md](docs/development/SHOP_ONBOARDING_CONTRACT.md).
+  DEC-032 through DEC-038 cover catalog structure, URL rules, memory-only drafts,
+  nullable reviewed neighborhoods, the three-creation rolling allowance and
+  isolated fictional-catalog implementation. Real data/mappings and nationwide
+  acceptance remain unapproved. The
+  [geography study](docs/development/GEOGRAPHY_DATA_DECISION.md) preserves an
+  unapproved 3,722-record candidate and explicit adoption gaps; it is never imported.
+- The bounded onboarding implementation and its current verification status are
+  recorded in [SHOP_ONBOARDING.md](docs/development/SHOP_ONBOARDING.md).
+  Complete isolated onboarding SQL/API/browser and account-browser acceptance
+  now passes with fictional fixtures; real-catalog and production gates remain open.
 
 ### Safe local application foundation
 
@@ -216,17 +228,42 @@ SQL-free with Auth/migrations/seeds disabled.
   Single-process rate/grant state, broader token lifecycle, OAuth/MFA, tenant /
   business authorization and production remain later gates; ISS-016–020 stay open.
 
+## Verified local shop-onboarding mechanics - fictional geography
+
+- A verified account completes five in-memory steps and atomically creates a
+  private pending shop, accepted owner, categories, canonical 30-day trial,
+  inert defaults, history, audit and idempotent submission ledger.
+- The database enforces three committed creations per actor per rolling 24 hours,
+  shared across concurrent keys. Matching authorized replay consumes no allowance
+  and rechecks verification, ownership and lifecycle.
+- The read-only dashboard explicitly selects among owned pending applications.
+  Foreign, malformed or duplicate selection hints expose no details or fallback.
+- Three forward migrations have closed privileges and RLS from creation; normal
+  onboarding fails closed with no usable catalog. Production migrations contain
+  zero locations; the unapproved real candidate is never imported.
+- Final isolated target `maw3ady-identity-20261011203132-cd45fb` passes 14 identity
+  SQL, four catalog, nine onboarding API, nine onboarding-browser and 12 existing
+  account-browser groups. All application gates and 13 unit tests pass.
+- The separate 2026-10-12 identity regression passes 14 SQL groups and 10
+  Auth/PostgREST groups (74 HTTP requests) on final sources, with successful
+  cleanup and all original resources preserved.
+- [SHOP_ONBOARDING.md](docs/development/SHOP_ONBOARDING.md) records failures,
+  corrected independent-review findings, source hashes, formatting-only evidence
+  reuse, screenshot review and successful owned cleanup with 33/59/9 original
+  resources preserved and zero differences. Real geography/publication approval,
+  admin approval/MFA, operational dashboards and production remain unverified.
+
 ## Remaining capability gates
 
 | Area | Current state | Evidence required before changing status |
 |---|---|---|
 | GitHub repository controls | Local Git worktree, `main` branch, and `origin` remote are verified; delivery controls are not evidenced | Branch protection/PR workflow documented or enabled and remote CI passes |
 | Design system | Canonical palette and accessible responsive account forms/shell are implemented | Broader component library and product-screen acceptance |
-| Database schema | Identity tables/enums only, verified on disposable Supabase | Remaining slices need ordered migrations, isolated reconstruction and generated types |
-| RLS and helper functions | Identity contract verified with SQL fixtures and genuine local Auth/PostgREST actors | Other actor/tenant/business boundaries and production enforcement remain unverified |
+| Database schema | Identity and bounded pending-shop aggregate verified on disposable Supabase | Real geography and later slices need reviewed migrations and acceptance |
+| RLS and helper functions | Identity and pending-owner command/projection contracts verified locally | Broader roles, business lifecycle and production enforcement remain unverified |
 | Storage buckets/policies | Not implemented | Local/remote bucket config and access tests pass |
 | Customer authentication | Local email/password application, recovery/account flows and scoped browser session acceptance pass | Google OAuth, broader token lifecycle, business verified-email rules and production acceptance |
-| Shop authentication/onboarding | Not implemented | Verified owner can create and submit shop; owner membership/trial are created safely |
+| Shop authentication/onboarding | Local mechanics verified with fictional locations, owner membership/trial and pending selection | Approved real catalog, immutable publication model, nationwide and production acceptance |
 | Admin authentication/approval | Not implemented | TOTP-protected admin can approve/reject shops with audit logs |
 | Shop setup | Not implemented | Categories, services, staff, hours, photos, and public profile work |
 | Availability | Not implemented | Timezone/overlap/staff/resource logic passes unit/integration tests |

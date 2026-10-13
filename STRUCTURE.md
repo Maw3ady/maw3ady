@@ -6,8 +6,10 @@ and a scoped lifecycle runbook. A later bounded identity migration and isolated
 permission harness are verified. The isolated harness also contains local
 Auth/PostgREST acceptance tests. Local email/password account routes and an
 isolated application/browser harness now extend that boundary; verification is
-recorded in `docs/development/ACCOUNT_AUTH.md`. Remaining business schema,
-shop/admin routes, CI and deployment remain absent.
+recorded in `docs/development/ACCOUNT_AUTH.md`. The bounded onboarding schema,
+wizard and pending-only selection/dashboard are verified locally with fictional
+fixtures in `docs/development/SHOP_ONBOARDING.md`.
+Real geography, operational/admin routes, CI and deployment remain pending.
 
 Sprint 0.2 recovery retains the unfinished dependency additions, including the
 project-local Supabase CLI. `supabase/config.toml` enables only the local database,
@@ -34,6 +36,8 @@ Maw3ady/
 │   ├── (marketing)/
 │   │   └── page.tsx                  # Minimal home page at /
 │   ├── account/page.tsx              # Provider-validated own profile only
+│   ├── dashboard/page.tsx            # Read-only owned pending selection/details
+│   ├── onboarding/page.tsx           # Verified memory wizard / unavailable catalog
 │   ├── api/
 │   │   └── health/
 │   │       ├── route.test.ts         # Public health contract test
@@ -46,14 +50,21 @@ Maw3ady/
 ├── components/auth/
 │   ├── account-forms.tsx             # Accessible action forms; no browser Auth SDK
 │   └── auth-shell.tsx                # Shared responsive layout
+├── components/shops/onboarding-wizard.tsx # Five steps, fixed-key outcome retries
 ├── docs/
 │   ├── development/
 │   │   ├── ACCOUNT_AUTH.md           # Account contract, preview and browser evidence
 │   │   ├── CODEX_WORKFLOW.md
+│   │   ├── GEOGRAPHY_DATA_DECISION.md # Source comparison, unapproved mapping/data gaps
 │   │   ├── IDENTITY_DATABASE.md       # Identity contract, SQL/Auth/API acceptance evidence
 │   │   ├── LOCAL_SUPABASE.md          # Project-scoped loopback lifecycle runbook
 │   │   ├── SCHEMA_SECURITY_REVIEW.md  # Design findings, access matrix, future gates
-│   │   └── SPRINT_0_2_RECOVERY.md      # Historical recovery and current verification
+│   │   ├── SHOP_ONBOARDING_CONTRACT.md # Approved mechanics; remaining data gate
+│   │   ├── SHOP_ONBOARDING.md         # Fictional-catalog implementation and evidence
+│   │   ├── SPRINT_0_2_RECOVERY.md      # Historical recovery and current verification
+│   │   └── data/                     # Review data only; no importer or runtime catalog
+│   │       ├── lebanon-localities-candidate.csv # Unapproved GeoNames records, flags
+│   │       └── lebanon-geography-candidate.metadata.json # Provenance, hashes, validation
 │   └── reference/                    # Preserved implementation sources
 ├── lib/
 │   ├── auth/
@@ -65,23 +76,35 @@ Maw3ady/
 │   │   ├── policy.ts                 # Input rules and bounded local limiter
 │   │   ├── runtime.ts                # Local hashed rate state / one-use grants
 │   │   └── server.ts                 # Provider identity and signed recovery boundary
+│   ├── shops/
+│   │   ├── actions.ts                # Validated identity/CSRF and user RPC
+│   │   ├── policy.ts                 # Input/catalog/projection and safe selection
+│   │   ├── policy.test.ts            # Slugs, nullability, fields and selection
+│   │   └── server.ts                 # Verified catalog and pending reads
 │   └── i18n/
 │       ├── auth-server.ts            # Sanitized server/form messages
 │       ├── auth.ts                   # Centralized English account copy
+│       ├── shops.ts                  # Centralized English onboarding/pending copy
 │       └── en.ts                     # Externalized Phase 1 English copy
 ├── scripts/
 │   ├── account-runtime-server.mjs    # IPC-configured owned loopback Next server
 │   ├── account-runtime.mjs           # App process/build ownership and stop guards
+│   ├── onboarding-harness.mjs        # Scoped forward reconstruction/types
 │   └── test-identity-db.mjs           # Owned disposable Supabase lifecycle/verification
 ├── supabase/
 │   ├── config.toml                   # Persistent SQL-free config; CLI 2.110.0
 │   └── migrations/
-│       └── 20261009000001_identity_foundation.sql
+│       ├── 20261009000001_identity_foundation.sql # Immutable identity baseline
+│       ├── 20261010000001_onboarding_reference_data.sql # Empty catalog/config
+│       ├── 20261010000002_pending_shop_aggregate.sql # Closed aggregate
+│       └── 20261010000003_onboarding_commands.sql # Restricted commands
 ├── tests/
 │   ├── api/
 │   │   └── identity-auth.mjs          # Public signup/local mail/login/PostgREST assertions
 │   ├── database/
 │   │   └── identity-permissions.mjs   # Privileged fixtures, ordinary-role assertions
+│   ├── onboarding/acceptance.mjs     # Fictional SQL/Auth/API/concurrency checks
+│   ├── e2e/onboarding.mjs            # Real wizard/pending browser acceptance
 │   └── e2e/account.mjs               # Real Edge/Auth/mail/account security acceptance
 ├── types/
 │   └── database.types.ts             # Generated from verified disposable public schema

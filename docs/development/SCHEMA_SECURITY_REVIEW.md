@@ -597,3 +597,53 @@ This does not amend D1–D6, close ISS-019 or establish tenant/business authoriz
 Distributed rate/recovery state, broader token lifecycle, OAuth/MFA, business
 verification and production remain pending. ISS-016–020 remain open. Earlier
 findings, failed attempts and evidence limitations above remain historical.
+
+## Proposed onboarding contract — 2026-10-10
+
+[SHOP_ONBOARDING_CONTRACT.md](SHOP_ONBOARDING_CONTRACT.md) develops D1 into
+concrete recommendations for controlled geography, its reference-data authority,
+city-scoped URL normalization/immutability and memory-only wizard drafts. It
+preserves the canonical 30-day trial starting at shop creation and maps
+F01–F05/F09–F11/F16 plus initial history/value constraints to future acceptance.
+P1–P3 and the proposed complete submission/pending-dashboard scope require user
+approval; an approved national catalog is still missing. D1 is not resolved by
+writing the proposal. No migration, RLS, tenant authorization or shop runtime test
+is implemented. D2–D6 and ISS-016–020 remain open; earlier evidence is preserved.
+
+## Onboarding design approval and geography review — 2026-10-10
+
+The preceding proposal entry is historical. The user subsequently approved P1's
+catalog structure, P2's ASCII/uniqueness/no-URL-change rules, P3's memory drafts
+and the pending-only read-only field/access subset except neighborhood requirements.
+DEC-032–035 record that scope. D1 remains **partially resolved**: dataset/individual
+mapping/coverage and neighborhood decisions are pending, as are numeric creation
+limits and separate implementation authorization.
+
+[SHOP_ONBOARDING_CONTRACT.md](SHOP_ONBOARDING_CONTRACT.md) now requires current
+verified identity, active accepted ownership and pending/non-deleted lifecycle
+for replay. A6 covers revocation/lifecycle races and original-result preservation
+despite catalog/configuration changes; A10 covers the proposed database creation
+allowance, concurrent distinct keys and authorized replay at the limit.
+[GEOGRAPHY_DATA_DECISION.md](GEOGRAPHY_DATA_DECISION.md) compares three primary
+datasets and supplies an unapproved candidate with measured mapping/slug/coverage
+gaps. F09–F11 have clearer design requirements, **not** migration/catalog/tenant
+acceptance. No finding is closed by candidate preparation. D2–D6 and ISS-016–020
+remain open; all prior implementation and failure evidence is retained.
+
+
+## Verified fictional-catalog onboarding mechanics ? 2026-10-11
+
+DEC-036?038 approve nullable reviewed subdivisions, the transactional three-creation
+rolling allowance and isolated fictional-only implementation. The successful
+[onboarding acceptance](SHOP_ONBOARDING.md) narrows F01?F05/F09?F11/F16 for the
+verified-owner pending-shop boundary, with initial trial/history/audit invariants
+only. Restricted commands, closed tables/RLS, actor-derived ownership, rechecked
+replay authorization, quota/concurrency/rollback and explicit owned selection
+pass real local SQL/Auth/API/browser checks. Original identity and account-browser
+regressions pass on the same final target.
+
+The real dataset, locality mappings, immutable catalog-publication model and
+nationwide acceptance remain unapproved. This does not close D1's real-data gate,
+D2?D6, ISS-019 or ISS-016?020. No admin approval, operational membership, booking,
+payment, upload or production capability is implied. The report preserves failed
+attempts, corrections, independent review, source hashes and cleanup evidence.

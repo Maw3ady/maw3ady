@@ -1,0 +1,1841 @@
+{
+  "schema_version": 1,
+  "status": "UNAPPROVED_REVIEW_CANDIDATE_NOT_FOR_IMPORT",
+  "prepared_on": "2026-10-10",
+  "approval": null,
+  "scope": "Every feature-class P row in this GeoNames LB snapshot; not a municipality list or validated discovery catalog. Source administrative rows retained below. No locality parent or canonical URL is approved.",
+  "source": {
+    "publisher": "GeoNames",
+    "url": "https://download.geonames.org/export/dump/LB.zip",
+    "last_modified_http": "2026-10-09T02:40:33Z",
+    "archive_sha256": "2ede46e61a4461ba3d147cea78df187c14e89c5c4153640517794d5f6ac03c46",
+    "member": "LB.txt",
+    "member_sha256": "0062ef84bd894f13e080884c964bb3ceebefb7ca0ec1c9f396372562b42e2bfc",
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Contains data from GeoNames (https://www.geonames.org/), CC BY 4.0. Maw3ady extracted populated-place rows, added provisional mapping, slug suggestions and review flags; GeoNames does not endorse this candidate.",
+    "readme_url": "https://download.geonames.org/export/dump/readme.txt",
+    "readme_sha256": "b1957379b6c1242c700c98ac9a8aa0a09f56c3c0a50ee72175527005f48ef2c5"
+  },
+  "rules": {
+    "identifiers": "candidate_id preserves the source namespace and numeric GeoNameID; it is not yet an approved Maw3ady catalog ID.",
+    "labels": "Source spellings preserved; not verified English product display labels.",
+    "slug": "Strict approved P2 ASCII normalization applied only to source_ascii. Unsupported characters/length yield an empty candidate; duplicates retained and flagged. No suffixes, inferred transliteration or activation.",
+    "parents": "Resolve only exact source admin1/admin2 code pairs. No nearest-place, name-only, prefix, polygon or neighborhood-parent inference.",
+    "proposed_region": "04 beirut; 06 south; 07 nabatieh; 08 bekaa; 09 north; 10 akkar; 11 baalbek_hermel. For 05 only: admin2 272300/10119971/273201 => keserwen_jbeil; 277225/278156/279440/7838967/280424 => mount_lebanon; otherwise empty. All mappings unapproved.",
+    "excluded": "All non-P feature classes excluded as source types, not geographically; historical/abandoned/destroyed P rows retained but flagged. No country region or population threshold filter."
+  },
+  "reserved_city_slugs": [
+    "api",
+    "admin",
+    "account",
+    "dashboard",
+    "onboarding",
+    "search",
+    "auth",
+    "login",
+    "signup",
+    "verify",
+    "forgot-password",
+    "recover",
+    "reset-password",
+    "_next"
+  ],
+  "candidate_file": "lebanon-localities-candidate.csv",
+  "candidate_sha256": "fbb354d1530279607b58215c9cb1f0d791e635d073edef7d21795e3f068758dc",
+  "validation": {
+    "source_rows": 24740,
+    "candidate_rows": 3722,
+    "unique_candidate_ids": 3722,
+    "source_feature_counts": {
+      "PPL": 3263,
+      "PPLA": 7,
+      "PPLA2": 18,
+      "PPLC": 1,
+      "PPLCH": 1,
+      "PPLH": 2,
+      "PPLL": 20,
+      "PPLQ": 7,
+      "PPLW": 1,
+      "PPLX": 402
+    },
+    "source_admin1_counts": {
+      "10": 282,
+      "11": 300,
+      "": 28,
+      "00": 8,
+      "04": 102,
+      "05": 1660,
+      "06": 384,
+      "07": 222,
+      "08": 203,
+      "09": 533
+    },
+    "proposed_region_counts": {
+      "UNRESOLVED": 1692,
+      "akkar": 282,
+      "baalbek_hermel": 300,
+      "beirut": 102,
+      "bekaa": 203,
+      "keserwen_jbeil": 3,
+      "mount_lebanon": 1,
+      "nabatieh": 222,
+      "north": 533,
+      "south": 384
+    },
+    "flag_counts": {
+      "ascii_slug_review": 36,
+      "duplicate_slug": 623,
+      "missing_admin2": 3714,
+      "missing_locality_parent": 402,
+      "noncurrent_feature_requires_review": 11,
+      "unapproved": 3722,
+      "unresolved_admin1": 36,
+      "unresolved_canonical_region": 1692
+    },
+    "duplicate_slug_groups": 224,
+    "duplicate_slug_rows": 623,
+    "approved_records": 0,
+    "nonempty_locality_parent_ids": 0,
+    "syntactic_candidate_status": "PASS_WITH_RECORDED_DATA_GAPS",
+    "adoption_status": "BLOCKED_PENDING_REVIEW_AND_APPROVAL"
+  },
+  "source_administrative_records": [
+    {
+      "source_id": "geonames:265845",
+      "name": "Caza de Zgharta",
+      "level": "ADM2",
+      "admin1_code": "09",
+      "admin2_code": "265845",
+      "source_modified": "2020-03-27"
+    },
+    {
+      "source_id": "geonames:266042",
+      "name": "Caza de Zahleh",
+      "level": "ADM2",
+      "admin1_code": "08",
+      "admin2_code": "266042",
+      "source_modified": "2020-03-27"
+    },
+    {
+      "source_id": "geonames:266825",
+      "name": "Tripoli District",
+      "level": "ADM2",
+      "admin1_code": "09",
+      "admin2_code": "266825",
+      "source_modified": "2021-01-17"
+    },
+    {
+      "source_id": "geonames:267006",
+      "name": "Caza de Tyr",
+      "level": "ADM2",
+      "admin1_code": "06",
+      "admin2_code": "267006",
+      "source_modified": "2020-03-27"
+    },
+    {
+      "source_id": "geonames:268737",
+      "name": "Caza de Rachaïya",
+      "level": "ADM2",
+      "admin1_code": "08",
+      "admin2_code": "268737",
+      "source_modified": "2020-06-10"
+    },
+    {
+      "source_id": "geonames:271225",
+      "name": "Caza de Marjayoûn",
+      "level": "ADM2",
+      "admin1_code": "07",
+      "admin2_code": "271225",
+      "source_modified": "2020-03-27"
+    },
+    {
+      "source_id": "geonames:272300",
+      "name": "Caza du Kesrouane",
+      "level": "ADM2",
+      "admin1_code": "05",
+      "admin2_code": "272300",
+      "source_modified": "2020-03-27"
+    },
+    {
+      "source_id": "geonames:273201",
+      "name": "Caza de Jbayl",
+      "level": "ADM2",
+      "admin1_code": "05",
+      "admin2_code": "273201",
+      "source_modified": "2013-02-08"
+    },
+    {
+      "source_id": "geonames:273359",
+      "name": "Caza de Jezzîne",
+      "level": "ADM2",
+      "admin1_code": "06",
+      "admin2_code": "273359",
+      "source_modified": "2020-06-10"
+    },
+    {
+      "source_id": "geonames:273607",
+      "name": "Mohafazat Mont-Liban",
+      "level": "ADM1",
+      "admin1_code": "05",
+      "admin2_code": null,
+      "source_modified": "2026-04-16"
+    },
+    {
+      "source_id": "geonames:274311",
+      "name": "Caza de Hâsbaïya",
+      "level": "ADM2",
+      "admin1_code": "07",
+      "admin2_code": "274311",
+      "source_modified": "2020-06-10"
+    },
+    {
+      "source_id": "geonames:276358",
+      "name": "Caza de Bécharré",
+      "level": "ADM2",
+      "admin1_code": "09",
+      "admin2_code": "276358",
+      "source_modified": "2020-06-10"
+    },
+    {
+      "source_id": "geonames:276591",
+      "name": "Caza de Bent Jbaïl",
+      "level": "ADM2",
+      "admin1_code": "07",
+      "admin2_code": "276591",
+      "source_modified": "2020-06-10"
+    },
+    {
+      "source_id": "geonames:276780",
+      "name": "Beyrouth",
+      "level": "ADM1",
+      "admin1_code": "04",
+      "admin2_code": null,
+      "source_modified": "2026-04-16"
+    },
+    {
+      "source_id": "geonames:277129",
+      "name": "Caza de Baalbek",
+      "level": "ADM2",
+      "admin1_code": "11",
+      "admin2_code": "277129",
+      "source_modified": "2013-02-08"
+    },
+    {
+      "source_id": "geonames:277225",
+      "name": "Caza de Baabda",
+      "level": "ADM2",
+      "admin1_code": "05",
+      "admin2_code": "277225",
+      "source_modified": "2013-02-08"
+    },
+    {
+      "source_id": "geonames:278156",
+      "name": "Caza du Chouf",
+      "level": "ADM2",
+      "admin1_code": "05",
+      "admin2_code": "278156",
+      "source_modified": "2013-02-08"
+    },
+    {
+      "source_id": "geonames:278297",
+      "name": "Mohafazat Liban-Nord",
+      "level": "ADM1",
+      "admin1_code": "09",
+      "admin2_code": null,
+      "source_modified": "2026-04-16"
+    },
+    {
+      "source_id": "geonames:278915",
+      "name": "Caza de Nabatîyé",
+      "level": "ADM2",
+      "admin1_code": "07",
+      "admin2_code": "278915",
+      "source_modified": "2020-06-10"
+    },
+    {
+      "source_id": "geonames:279440",
+      "name": "Caza du Matn",
+      "level": "ADM2",
+      "admin1_code": "05",
+      "admin2_code": "279440",
+      "source_modified": "2017-03-29"
+    },
+    {
+      "source_id": "geonames:279676",
+      "name": "Caza de Koura",
+      "level": "ADM2",
+      "admin1_code": "09",
+      "admin2_code": "279676",
+      "source_modified": "2020-03-27"
+    },
+    {
+      "source_id": "geonames:279894",
+      "name": "Mohafazat Liban-Sud",
+      "level": "ADM1",
+      "admin1_code": "06",
+      "admin2_code": null,
+      "source_modified": "2026-04-16"
+    },
+    {
+      "source_id": "geonames:279999",
+      "name": "Caza du Hermel",
+      "level": "ADM2",
+      "admin1_code": "11",
+      "admin2_code": "279999",
+      "source_modified": "2020-03-27"
+    },
+    {
+      "source_id": "geonames:280280",
+      "name": "Caza de la Beqâa-Ouest",
+      "level": "ADM2",
+      "admin1_code": "08",
+      "admin2_code": "280280",
+      "source_modified": "2020-03-27"
+    },
+    {
+      "source_id": "geonames:280282",
+      "name": "Mohafazat Béqaa",
+      "level": "ADM1",
+      "admin1_code": "08",
+      "admin2_code": null,
+      "source_modified": "2026-04-16"
+    },
+    {
+      "source_id": "geonames:280329",
+      "name": "Caza de Batroun",
+      "level": "ADM2",
+      "admin1_code": "09",
+      "admin2_code": "280329",
+      "source_modified": "2013-02-08"
+    },
+    {
+      "source_id": "geonames:280424",
+      "name": "Caza de Aaley",
+      "level": "ADM2",
+      "admin1_code": "05",
+      "admin2_code": "280424",
+      "source_modified": "2013-02-08"
+    },
+    {
+      "source_id": "geonames:280572",
+      "name": "Caza de Aakkar",
+      "level": "ADM2",
+      "admin1_code": "10",
+      "admin2_code": "280572",
+      "source_modified": "2020-03-27"
+    },
+    {
+      "source_id": "geonames:444191",
+      "name": "Mohafazat Nabatîyé",
+      "level": "ADM1",
+      "admin1_code": "07",
+      "admin2_code": null,
+      "source_modified": "2026-04-16"
+    },
+    {
+      "source_id": "geonames:6201370",
+      "name": "Mohafazat Aakkâr",
+      "level": "ADM1",
+      "admin1_code": "10",
+      "admin2_code": null,
+      "source_modified": "2026-04-16"
+    },
+    {
+      "source_id": "geonames:6201371",
+      "name": "Mohafazat Baalbek-Hermel",
+      "level": "ADM1",
+      "admin1_code": "11",
+      "admin2_code": null,
+      "source_modified": "2026-04-16"
+    },
+    {
+      "source_id": "geonames:7646521",
+      "name": "Marjayoun",
+      "level": "ADM2",
+      "admin1_code": "07",
+      "admin2_code": "7646521",
+      "source_modified": "2011-01-18"
+    },
+    {
+      "source_id": "geonames:7735321",
+      "name": "Caza de Miniyé-Danniyé",
+      "level": "ADM2",
+      "admin1_code": "09",
+      "admin2_code": "7735321",
+      "source_modified": "2020-03-27"
+    },
+    {
+      "source_id": "geonames:7735345",
+      "name": "Caza de Saida",
+      "level": "ADM2",
+      "admin1_code": "06",
+      "admin2_code": "7735345",
+      "source_modified": "2020-03-27"
+    },
+    {
+      "source_id": "geonames:7838967",
+      "name": "Metn District",
+      "level": "ADM2",
+      "admin1_code": "05",
+      "admin2_code": "7838967",
+      "source_modified": "2011-05-26"
+    },
+    {
+      "source_id": "geonames:10119971",
+      "name": "Keserwan District",
+      "level": "ADM2",
+      "admin1_code": "05",
+      "admin2_code": "10119971",
+      "source_modified": "2020-02-09"
+    },
+    {
+      "source_id": "geonames:10121424",
+      "name": "Miniyeh-Danniyeh",
+      "level": "ADM2",
+      "admin1_code": "09",
+      "admin2_code": "10121424",
+      "source_modified": "2015-02-26"
+    },
+    {
+      "source_id": "geonames:10126909",
+      "name": "Minie-Denniyeh",
+      "level": "ADM2",
+      "admin1_code": "09",
+      "admin2_code": "10126909",
+      "source_modified": "2015-03-05"
+    }
+  ],
+  "duplicate_slug_groups": [
+    {
+      "slug": "zebdine",
+      "ids": ["geonames:265838", "geonames:265839"]
+    },
+    {
+      "slug": "zoummar",
+      "ids": ["geonames:265975", "geonames:265976"]
+    },
+    {
+      "slug": "yanouh",
+      "ids": ["geonames:266121", "geonames:266122"]
+    },
+    {
+      "slug": "toula",
+      "ids": ["geonames:266642", "geonames:266643"]
+    },
+    {
+      "slug": "tariq-ej-jdide",
+      "ids": ["geonames:266813", "geonames:6275259"]
+    },
+    {
+      "slug": "tahouitet-el-ghadir",
+      "ids": ["geonames:266923", "geonames:7838993"]
+    },
+    {
+      "slug": "sourat",
+      "ids": ["geonames:267004", "geonames:8717867"]
+    },
+    {
+      "slug": "chouit",
+      "ids": ["geonames:267236", "geonames:267237"]
+    },
+    {
+      "slug": "chouaiya",
+      "ids": ["geonames:267238", "geonames:267239"]
+    },
+    {
+      "slug": "sarba",
+      "ids": ["geonames:268153", "geonames:268154"]
+    },
+    {
+      "slug": "sannour",
+      "ids": ["geonames:268194", "geonames:268195"]
+    },
+    {
+      "slug": "salaa",
+      "ids": ["geonames:268295", "geonames:7870031"]
+    },
+    {
+      "slug": "rayak",
+      "ids": ["geonames:268661", "geonames:268662"]
+    },
+    {
+      "slug": "ras-el-ain",
+      "ids": ["geonames:268783", "geonames:268784", "geonames:6278747"]
+    },
+    {
+      "slug": "rabb-et-talatine",
+      "ids": ["geonames:268898", "geonames:6272101"]
+    },
+    {
+      "slug": "qtale",
+      "ids": ["geonames:269038", "geonames:269039"]
+    },
+    {
+      "slug": "qirtada",
+      "ids": ["geonames:269070", "geonames:6275174"]
+    },
+    {
+      "slug": "qarha",
+      "ids": ["geonames:269304", "geonames:269305"]
+    },
+    {
+      "slug": "niha",
+      "ids": [
+        "geonames:269796",
+        "geonames:269797",
+        "geonames:269798",
+        "geonames:269799"
+      ]
+    },
+    {
+      "slug": "najd",
+      "ids": ["geonames:269933", "geonames:6275547"]
+    },
+    {
+      "slug": "nahle",
+      "ids": ["geonames:269970", "geonames:269971"]
+    },
+    {
+      "slug": "mechane",
+      "ids": ["geonames:270345", "geonames:6279299"]
+    },
+    {
+      "slug": "mazraat-en-nahr",
+      "ids": ["geonames:270661", "geonames:270662", "geonames:270663"]
+    },
+    {
+      "slug": "mazraat-ed-daoudiye",
+      "ids": ["geonames:270710", "geonames:270711"]
+    },
+    {
+      "slug": "meiss-ej-jabal",
+      "ids": ["geonames:270767", "geonames:6272103"]
+    },
+    {
+      "slug": "mar-youssef",
+      "ids": ["geonames:271054", "geonames:6274984"]
+    },
+    {
+      "slug": "mar-taqla",
+      "ids": ["geonames:271104", "geonames:6274974"]
+    },
+    {
+      "slug": "mar-mkhayel",
+      "ids": ["geonames:271191", "geonames:271192", "geonames:6274939"]
+    },
+    {
+      "slug": "marj-aali",
+      "ids": ["geonames:271304", "geonames:433490"]
+    },
+    {
+      "slug": "mar-elias",
+      "ids": [
+        "geonames:271375",
+        "geonames:271376",
+        "geonames:271377",
+        "geonames:271378",
+        "geonames:6274912"
+      ]
+    },
+    {
+      "slug": "mar-doumit",
+      "ids": ["geonames:271403", "geonames:8717529"]
+    },
+    {
+      "slug": "mar-boutros",
+      "ids": ["geonames:271412", "geonames:271413"]
+    },
+    {
+      "slug": "mrah-el-ouadi",
+      "ids": ["geonames:271536", "geonames:271537"]
+    },
+    {
+      "slug": "mrah-el-khaoukh",
+      "ids": ["geonames:271560", "geonames:271561"]
+    },
+    {
+      "slug": "ksar-el-hanach",
+      "ids": ["geonames:272274", "geonames:6274137"]
+    },
+    {
+      "slug": "ksara",
+      "ids": ["geonames:272280", "geonames:435165", "geonames:435203"]
+    },
+    {
+      "slug": "kefraiya",
+      "ids": ["geonames:272314", "geonames:272315"]
+    },
+    {
+      "slug": "kfar-hai",
+      "ids": ["geonames:272868", "geonames:272869"]
+    },
+    {
+      "slug": "kfar-hata",
+      "ids": ["geonames:272874", "geonames:272875"]
+    },
+    {
+      "slug": "kafraiya",
+      "ids": ["geonames:272896", "geonames:7870380"]
+    },
+    {
+      "slug": "kafra",
+      "ids": ["geonames:272904", "geonames:277448", "geonames:6274006"]
+    },
+    {
+      "slug": "jouret-el-ballout",
+      "ids": ["geonames:273118", "geonames:6273902"]
+    },
+    {
+      "slug": "jdaide",
+      "ids": ["geonames:273180", "geonames:279852", "geonames:8595511"]
+    },
+    {
+      "slug": "jrabta",
+      "ids": ["geonames:273222", "geonames:273223"]
+    },
+    {
+      "slug": "edde",
+      "ids": ["geonames:273733", "geonames:273734"]
+    },
+    {
+      "slug": "hourata",
+      "ids": ["geonames:273814", "geonames:273815"]
+    },
+    {
+      "slug": "hai-mar-taqla",
+      "ids": ["geonames:274056", "geonames:274057"]
+    },
+    {
+      "slug": "hai-mar-nohra",
+      "ids": ["geonames:274064", "geonames:6279253"]
+    },
+    {
+      "slug": "hai-mar-jerjos",
+      "ids": ["geonames:274067", "geonames:274068"]
+    },
+    {
+      "slug": "hai-mar-elias",
+      "ids": ["geonames:274070", "geonames:274071"]
+    },
+    {
+      "slug": "hai-es-sindiane",
+      "ids": ["geonames:274101", "geonames:277989"]
+    },
+    {
+      "slug": "hai-es-saide",
+      "ids": ["geonames:274102", "geonames:274103", "geonames:274104"]
+    },
+    {
+      "slug": "hai-er-raml",
+      "ids": ["geonames:274113", "geonames:6274924"]
+    },
+    {
+      "slug": "hay-el-maslakh",
+      "ids": ["geonames:274125", "geonames:11829516"]
+    },
+    {
+      "slug": "hai-el-knisse",
+      "ids": ["geonames:274127", "geonames:6274926", "geonames:6275253"]
+    },
+    {
+      "slug": "hai-ej-jamia",
+      "ids": ["geonames:274131", "geonames:274132"]
+    },
+    {
+      "slug": "hai-el-bayader",
+      "ids": ["geonames:274137", "geonames:274138"]
+    },
+    {
+      "slug": "hai-el-baal",
+      "ids": ["geonames:274142", "geonames:274143"]
+    },
+    {
+      "slug": "hai-el-ain",
+      "ids": ["geonames:274147", "geonames:6275057", "geonames:6275158"]
+    },
+    {
+      "slug": "hai-ed-dahr",
+      "ids": ["geonames:274160", "geonames:6273767"]
+    },
+    {
+      "slug": "harissa",
+      "ids": ["geonames:274348", "geonames:274349"]
+    },
+    {
+      "slug": "haret-et-tahta",
+      "ids": [
+        "geonames:274435",
+        "geonames:274436",
+        "geonames:274437",
+        "geonames:274438",
+        "geonames:274439",
+        "geonames:274440",
+        "geonames:274441",
+        "geonames:274442",
+        "geonames:274443",
+        "geonames:274444",
+        "geonames:6273730",
+        "geonames:6274014",
+        "geonames:6274041",
+        "geonames:6275157",
+        "geonames:6275377",
+        "geonames:6275576"
+      ]
+    },
+    {
+      "slug": "haret-ej-jdide",
+      "ids": ["geonames:274470", "geonames:274471", "geonames:274472"]
+    },
+    {
+      "slug": "haret-el-harf",
+      "ids": ["geonames:274474", "geonames:6275183"]
+    },
+    {
+      "slug": "haret-el-faouqa",
+      "ids": [
+        "geonames:274477",
+        "geonames:274478",
+        "geonames:274479",
+        "geonames:274480",
+        "geonames:274481",
+        "geonames:274482",
+        "geonames:274483",
+        "geonames:274484",
+        "geonames:274485",
+        "geonames:6274044"
+      ]
+    },
+    {
+      "slug": "haret-el-bellane",
+      "ids": ["geonames:274490", "geonames:274491"]
+    },
+    {
+      "slug": "haret-el-ain",
+      "ids": ["geonames:274492", "geonames:6273809"]
+    },
+    {
+      "slug": "dahr-ain-el-haour",
+      "ids": ["geonames:275446", "geonames:6271305"]
+    },
+    {
+      "slug": "dhour-el-aabadiye",
+      "ids": ["geonames:275449", "geonames:6273747"]
+    },
+    {
+      "slug": "debaal",
+      "ids": ["geonames:275539", "geonames:275545"]
+    },
+    {
+      "slug": "ed-daoura",
+      "ids": [
+        "geonames:275739",
+        "geonames:280757",
+        "geonames:280769",
+        "geonames:280770",
+        "geonames:280771",
+        "geonames:6277914"
+      ]
+    },
+    {
+      "slug": "daraiya",
+      "ids": ["geonames:275787", "geonames:275788", "geonames:275789"]
+    },
+    {
+      "slug": "dahr-el-harf",
+      "ids": ["geonames:275910", "geonames:275911"]
+    },
+    {
+      "slug": "dahr-el-baidar",
+      "ids": ["geonames:275914", "geonames:276815"]
+    },
+    {
+      "slug": "dahr-el-ain",
+      "ids": ["geonames:275918", "geonames:275919"]
+    },
+    {
+      "slug": "boqaata",
+      "ids": ["geonames:276184", "geonames:276187"]
+    },
+    {
+      "slug": "broummana",
+      "ids": ["geonames:276376", "geonames:276377"]
+    },
+    {
+      "slug": "brih",
+      "ids": ["geonames:276383", "geonames:8622267"]
+    },
+    {
+      "slug": "bednayel",
+      "ids": ["geonames:276615", "geonames:276616"]
+    },
+    {
+      "slug": "bhannine",
+      "ids": ["geonames:276630", "geonames:276631"]
+    },
+    {
+      "slug": "beit-haouik",
+      "ids": ["geonames:276723", "geonames:276724"]
+    },
+    {
+      "slug": "beit-daoud",
+      "ids": ["geonames:276733", "geonames:276734"]
+    },
+    {
+      "slug": "beit-ech-chaar",
+      "ids": ["geonames:276747", "geonames:276751"]
+    },
+    {
+      "slug": "batha",
+      "ids": ["geonames:276891", "geonames:276893"]
+    },
+    {
+      "slug": "barbara",
+      "ids": ["geonames:276997", "geonames:6279606"]
+    },
+    {
+      "slug": "blat",
+      "ids": ["geonames:277121", "geonames:277122"]
+    },
+    {
+      "slug": "ez-zaaitriye",
+      "ids": ["geonames:277256", "geonames:6275024"]
+    },
+    {
+      "slug": "ez-zire",
+      "ids": [
+        "geonames:277260",
+        "geonames:277261",
+        "geonames:277262",
+        "geonames:277263",
+        "geonames:6275014",
+        "geonames:6279529"
+      ]
+    },
+    {
+      "slug": "ed-dallil",
+      "ids": ["geonames:277301", "geonames:6279289"]
+    },
+    {
+      "slug": "ain-ez-zaitoune",
+      "ids": ["geonames:277506", "geonames:6275414"]
+    },
+    {
+      "slug": "ain-et-tine",
+      "ids": [
+        "geonames:277528",
+        "geonames:277529",
+        "geonames:6273812",
+        "geonames:6274909"
+      ]
+    },
+    {
+      "slug": "ainata",
+      "ids": ["geonames:277534", "geonames:277536"]
+    },
+    {
+      "slug": "ain-aarab",
+      "ids": ["geonames:277577", "geonames:6254026"]
+    },
+    {
+      "slug": "ain-el-marj",
+      "ids": ["geonames:277611", "geonames:277612"]
+    },
+    {
+      "slug": "ain-ej-jorn",
+      "ids": ["geonames:277634", "geonames:277635"]
+    },
+    {
+      "slug": "ain-ed-delbe",
+      "ids": ["geonames:277733", "geonames:277734"]
+    },
+    {
+      "slug": "touaite",
+      "ids": ["geonames:277859", "geonames:277860"]
+    },
+    {
+      "slug": "et-tarouaa",
+      "ids": ["geonames:277880", "geonames:277881"]
+    },
+    {
+      "slug": "et-talle",
+      "ids": ["geonames:277892", "geonames:277893", "geonames:277894"]
+    },
+    {
+      "slug": "es-sraij",
+      "ids": ["geonames:277954", "geonames:277955"]
+    },
+    {
+      "slug": "es-shoum",
+      "ids": ["geonames:277974", "geonames:277975"]
+    },
+    {
+      "slug": "es-siyar",
+      "ids": ["geonames:277983", "geonames:6274908"]
+    },
+    {
+      "slug": "es-souane",
+      "ids": ["geonames:278010", "geonames:278011"]
+    },
+    {
+      "slug": "es-saouane",
+      "ids": ["geonames:278012", "geonames:6270935"]
+    },
+    {
+      "slug": "es-sarji",
+      "ids": ["geonames:278034", "geonames:278035"]
+    },
+    {
+      "slug": "es-saqi",
+      "ids": ["geonames:278043", "geonames:278044"]
+    },
+    {
+      "slug": "es-sahle",
+      "ids": ["geonames:278088", "geonames:278089", "geonames:278090"]
+    },
+    {
+      "slug": "es-safra",
+      "ids": ["geonames:278096", "geonames:278097"]
+    },
+    {
+      "slug": "ech-chaab",
+      "ids": ["geonames:278164", "geonames:278165"]
+    },
+    {
+      "slug": "ech-chaouiye",
+      "ids": ["geonames:278218", "geonames:6275440"]
+    },
+    {
+      "slug": "ech-chaoui",
+      "ids": ["geonames:278222", "geonames:278223"]
+    },
+    {
+      "slug": "ech-charqiye",
+      "ids": ["geonames:278244", "geonames:278245", "geonames:6275360"]
+    },
+    {
+      "slug": "ech-charbine",
+      "ids": ["geonames:278251", "geonames:278252", "geonames:278254"]
+    },
+    {
+      "slug": "ech-chmis",
+      "ids": ["geonames:278286", "geonames:278287", "geonames:6280302"]
+    },
+    {
+      "slug": "er-rouaisse",
+      "ids": [
+        "geonames:278444",
+        "geonames:278445",
+        "geonames:278446",
+        "geonames:278447",
+        "geonames:6275503"
+      ]
+    },
+    {
+      "slug": "er-rihaniye",
+      "ids": ["geonames:278481", "geonames:6274970", "geonames:6279309"]
+    },
+    {
+      "slug": "rihane",
+      "ids": ["geonames:278483", "geonames:278485"]
+    },
+    {
+      "slug": "er-ramie",
+      "ids": ["geonames:278513", "geonames:278514", "geonames:278515"]
+    },
+    {
+      "slug": "aaramoun",
+      "ids": ["geonames:278681", "geonames:278682"]
+    },
+    {
+      "slug": "nasriye",
+      "ids": ["geonames:278822", "geonames:278823", "geonames:6278015"]
+    },
+    {
+      "slug": "el-ouzaai",
+      "ids": ["geonames:278908", "geonames:6274921"]
+    },
+    {
+      "slug": "en-nabaa",
+      "ids": ["geonames:278919", "geonames:6274967"]
+    },
+    {
+      "slug": "aammiq",
+      "ids": ["geonames:278949", "geonames:278950"]
+    },
+    {
+      "slug": "el-ouata",
+      "ids": [
+        "geonames:278990",
+        "geonames:278991",
+        "geonames:278992",
+        "geonames:278993",
+        "geonames:278994",
+        "geonames:433408",
+        "geonames:6274914",
+        "geonames:6279285"
+      ]
+    },
+    {
+      "slug": "el-ouardaniye",
+      "ids": ["geonames:279007", "geonames:279010"]
+    },
+    {
+      "slug": "el-ouardiye",
+      "ids": ["geonames:279009", "geonames:6275209"]
+    },
+    {
+      "slug": "el-ouadi",
+      "ids": [
+        "geonames:279019",
+        "geonames:279020",
+        "geonames:279021",
+        "geonames:279022",
+        "geonames:279023",
+        "geonames:279024",
+        "geonames:279025",
+        "geonames:279026",
+        "geonames:279027",
+        "geonames:279028"
+      ]
+    },
+    {
+      "slug": "el-aayoun",
+      "ids": ["geonames:279029", "geonames:279030"]
+    },
+    {
+      "slug": "el-qasr",
+      "ids": [
+        "geonames:279058",
+        "geonames:279165",
+        "geonames:279166",
+        "geonames:279167"
+      ]
+    },
+    {
+      "slug": "el-qsaibe",
+      "ids": ["geonames:279063", "geonames:279064"]
+    },
+    {
+      "slug": "el-qoubbe",
+      "ids": ["geonames:279096", "geonames:279097"]
+    },
+    {
+      "slug": "el-qabaa",
+      "ids": ["geonames:279103", "geonames:279131"]
+    },
+    {
+      "slug": "el-qattara",
+      "ids": ["geonames:279142", "geonames:279144"]
+    },
+    {
+      "slug": "el-qateaa",
+      "ids": [
+        "geonames:279152",
+        "geonames:279153",
+        "geonames:279154",
+        "geonames:279155"
+      ]
+    },
+    {
+      "slug": "el-qass",
+      "ids": ["geonames:279159", "geonames:6279509"]
+    },
+    {
+      "slug": "el-qacha",
+      "ids": ["geonames:279172", "geonames:279173", "geonames:6275396"]
+    },
+    {
+      "slug": "el-qarqouf",
+      "ids": [
+        "geonames:279179",
+        "geonames:279180",
+        "geonames:279181",
+        "geonames:279182",
+        "geonames:279183",
+        "geonames:279184"
+      ]
+    },
+    {
+      "slug": "el-qarn",
+      "ids": ["geonames:279191", "geonames:279192"]
+    },
+    {
+      "slug": "el-qalaa",
+      "ids": [
+        "geonames:279238",
+        "geonames:279239",
+        "geonames:279240",
+        "geonames:279241",
+        "geonames:279242",
+        "geonames:279249",
+        "geonames:279254",
+        "geonames:435264",
+        "geonames:6274943",
+        "geonames:6275091",
+        "geonames:6275386",
+        "geonames:6275397",
+        "geonames:11835292"
+      ]
+    },
+    {
+      "slug": "el-msaitbe",
+      "ids": ["geonames:279294", "geonames:6275268"]
+    },
+    {
+      "slug": "el-mrouj",
+      "ids": ["geonames:279305", "geonames:434060", "geonames:435461"]
+    },
+    {
+      "slug": "el-mraijat",
+      "ids": ["geonames:279308", "geonames:279309"]
+    },
+    {
+      "slug": "el-maaisra",
+      "ids": ["geonames:279374", "geonames:279375"]
+    },
+    {
+      "slug": "el-mtolle",
+      "ids": ["geonames:279380", "geonames:279381"]
+    },
+    {
+      "slug": "el-moqraq",
+      "ids": ["geonames:279395", "geonames:6277108"]
+    },
+    {
+      "slug": "el-mina",
+      "ids": ["geonames:279400", "geonames:279401", "geonames:279402"]
+    },
+    {
+      "slug": "el-midane",
+      "ids": [
+        "geonames:279412",
+        "geonames:279413",
+        "geonames:279414",
+        "geonames:279415",
+        "geonames:279416",
+        "geonames:279417",
+        "geonames:6280250"
+      ]
+    },
+    {
+      "slug": "el-mazraa",
+      "ids": ["geonames:279422", "geonames:279423", "geonames:279424"]
+    },
+    {
+      "slug": "el-mechref",
+      "ids": ["geonames:279467", "geonames:280257"]
+    },
+    {
+      "slug": "el-marj",
+      "ids": [
+        "geonames:279497",
+        "geonames:279498",
+        "geonames:279500",
+        "geonames:435115",
+        "geonames:6252366"
+      ]
+    },
+    {
+      "slug": "el-maqassed",
+      "ids": ["geonames:279523", "geonames:6274932"]
+    },
+    {
+      "slug": "el-manzle",
+      "ids": [
+        "geonames:279530",
+        "geonames:279531",
+        "geonames:279532",
+        "geonames:279533"
+      ]
+    },
+    {
+      "slug": "aalmane",
+      "ids": ["geonames:279567", "geonames:279568"]
+    },
+    {
+      "slug": "el-majidiye",
+      "ids": ["geonames:279586", "geonames:6275226"]
+    },
+    {
+      "slug": "el-majdel",
+      "ids": ["geonames:279588", "geonames:279589"]
+    },
+    {
+      "slug": "el-mahmoudiye",
+      "ids": ["geonames:279596", "geonames:6272111"]
+    },
+    {
+      "slug": "el-mahatta",
+      "ids": ["geonames:279601", "geonames:279602"]
+    },
+    {
+      "slug": "el-mghar",
+      "ids": ["geonames:279613", "geonames:279614"]
+    },
+    {
+      "slug": "el-louaize",
+      "ids": ["geonames:279643", "geonames:279644"]
+    },
+    {
+      "slug": "el-kfour",
+      "ids": ["geonames:279677", "geonames:279678"]
+    },
+    {
+      "slug": "el-ksar",
+      "ids": ["geonames:279687", "geonames:6275364", "geonames:6280662"]
+    },
+    {
+      "slug": "el-kneisse",
+      "ids": ["geonames:279693", "geonames:279695"]
+    },
+    {
+      "slug": "knaisse",
+      "ids": ["geonames:279697", "geonames:6278577"]
+    },
+    {
+      "slug": "el-khraibe",
+      "ids": [
+        "geonames:279715",
+        "geonames:279716",
+        "geonames:279717",
+        "geonames:279718",
+        "geonames:279719"
+      ]
+    },
+    {
+      "slug": "el-kherbe",
+      "ids": ["geonames:279731", "geonames:279732", "geonames:279733"]
+    },
+    {
+      "slug": "el-kharayeb",
+      "ids": [
+        "geonames:279759",
+        "geonames:279760",
+        "geonames:279761",
+        "geonames:279762",
+        "geonames:6271555"
+      ]
+    },
+    {
+      "slug": "khaloue",
+      "ids": ["geonames:279786", "geonames:6274007"]
+    },
+    {
+      "slug": "el-ksayer",
+      "ids": ["geonames:279812", "geonames:6275389"]
+    },
+    {
+      "slug": "el-kahlouniye",
+      "ids": ["geonames:279821", "geonames:279822"]
+    },
+    {
+      "slug": "ej-jdaide",
+      "ids": ["geonames:279853", "geonames:279856"]
+    },
+    {
+      "slug": "el-hlaliye",
+      "ids": ["geonames:280017", "geonames:280018"]
+    },
+    {
+      "slug": "el-haouta",
+      "ids": ["geonames:280024", "geonames:435208"]
+    },
+    {
+      "slug": "el-hriqa",
+      "ids": [
+        "geonames:280053",
+        "geonames:280054",
+        "geonames:280055",
+        "geonames:280056"
+      ]
+    },
+    {
+      "slug": "el-hriq",
+      "ids": ["geonames:280064", "geonames:280065", "geonames:6271553"]
+    },
+    {
+      "slug": "el-harf",
+      "ids": [
+        "geonames:280074",
+        "geonames:280075",
+        "geonames:280076",
+        "geonames:280077",
+        "geonames:6279274",
+        "geonames:6280311"
+      ]
+    },
+    {
+      "slug": "el-hara",
+      "ids": [
+        "geonames:280083",
+        "geonames:280084",
+        "geonames:280085",
+        "geonames:280086",
+        "geonames:280087",
+        "geonames:280088",
+        "geonames:280089",
+        "geonames:280091",
+        "geonames:280092",
+        "geonames:280093",
+        "geonames:280094"
+      ]
+    },
+    {
+      "slug": "el-hamra",
+      "ids": ["geonames:280105", "geonames:280106", "geonames:280107"]
+    },
+    {
+      "slug": "el-haffe",
+      "ids": ["geonames:280129", "geonames:6271599"]
+    },
+    {
+      "slug": "el-ghabbit",
+      "ids": ["geonames:280173", "geonames:280174"]
+    },
+    {
+      "slug": "el-ghabe",
+      "ids": [
+        "geonames:280181",
+        "geonames:280182",
+        "geonames:280183",
+        "geonames:6275319"
+      ]
+    },
+    {
+      "slug": "el-fraidis",
+      "ids": ["geonames:280189", "geonames:6278308"]
+    },
+    {
+      "slug": "el-faouar",
+      "ids": ["geonames:280208", "geonames:280211"]
+    },
+    {
+      "slug": "el-boustane",
+      "ids": ["geonames:280229", "geonames:280230"]
+    },
+    {
+      "slug": "el-borj",
+      "ids": [
+        "geonames:280238",
+        "geonames:280239",
+        "geonames:280240",
+        "geonames:280242"
+      ]
+    },
+    {
+      "slug": "el-bire",
+      "ids": ["geonames:280276", "geonames:280277", "geonames:280278"]
+    },
+    {
+      "slug": "el-biyada",
+      "ids": ["geonames:280292", "geonames:280318"]
+    },
+    {
+      "slug": "el-baiyad",
+      "ids": ["geonames:280298", "geonames:280300"]
+    },
+    {
+      "slug": "el-biyad",
+      "ids": [
+        "geonames:280299",
+        "geonames:280301",
+        "geonames:280310",
+        "geonames:435468",
+        "geonames:6280260"
+      ]
+    },
+    {
+      "slug": "el-baidar",
+      "ids": ["geonames:280312", "geonames:280313"]
+    },
+    {
+      "slug": "el-bsatine",
+      "ids": ["geonames:280336", "geonames:280337"]
+    },
+    {
+      "slug": "el-blata",
+      "ids": ["geonames:280369", "geonames:280370", "geonames:435150"]
+    },
+    {
+      "slug": "el-blat",
+      "ids": [
+        "geonames:280374",
+        "geonames:280375",
+        "geonames:280376",
+        "geonames:6271772"
+      ]
+    },
+    {
+      "slug": "el-bahsa",
+      "ids": ["geonames:280387", "geonames:280388"]
+    },
+    {
+      "slug": "el-ain",
+      "ids": ["geonames:280420", "geonames:280421", "geonames:280422"]
+    },
+    {
+      "slug": "el-aaoude",
+      "ids": ["geonames:280432", "geonames:435170"]
+    },
+    {
+      "slug": "el-achrafiye",
+      "ids": ["geonames:280446", "geonames:280447"]
+    },
+    {
+      "slug": "el-aarbe",
+      "ids": [
+        "geonames:280476",
+        "geonames:280477",
+        "geonames:280478",
+        "geonames:280479"
+      ]
+    },
+    {
+      "slug": "el-aaqbe",
+      "ids": [
+        "geonames:280490",
+        "geonames:280491",
+        "geonames:280492",
+        "geonames:280493",
+        "geonames:280494",
+        "geonames:280495",
+        "geonames:434863",
+        "geonames:6275245",
+        "geonames:6279269",
+        "geonames:6279334",
+        "geonames:6280282"
+      ]
+    },
+    {
+      "slug": "el-aamriye",
+      "ids": ["geonames:280512", "geonames:280519"]
+    },
+    {
+      "slug": "aamra",
+      "ids": ["geonames:280513", "geonames:434624"]
+    },
+    {
+      "slug": "el-aafs",
+      "ids": [
+        "geonames:280547",
+        "geonames:280548",
+        "geonames:280549",
+        "geonames:280550",
+        "geonames:280551"
+      ]
+    },
+    {
+      "slug": "afqa",
+      "ids": ["geonames:280660", "geonames:8717336"]
+    },
+    {
+      "slug": "adonis",
+      "ids": ["geonames:280686", "geonames:280687"]
+    },
+    {
+      "slug": "ed-douair",
+      "ids": ["geonames:280701", "geonames:280704"]
+    },
+    {
+      "slug": "ed-doueir",
+      "ids": ["geonames:280702", "geonames:280703"]
+    },
+    {
+      "slug": "ed-daiaa",
+      "ids": [
+        "geonames:280753",
+        "geonames:280754",
+        "geonames:280755",
+        "geonames:280756",
+        "geonames:6275284",
+        "geonames:6277912",
+        "geonames:6279663"
+      ]
+    },
+    {
+      "slug": "ed-douar",
+      "ids": ["geonames:280759", "geonames:6273731"]
+    },
+    {
+      "slug": "ed-darje",
+      "ids": ["geonames:280781", "geonames:280782"]
+    },
+    {
+      "slug": "ed-dahr",
+      "ids": [
+        "geonames:280802",
+        "geonames:280804",
+        "geonames:280805",
+        "geonames:280806",
+        "geonames:280807",
+        "geonames:280808",
+        "geonames:435192",
+        "geonames:6279242",
+        "geonames:6279250",
+        "geonames:6279722",
+        "geonames:6280284"
+      ]
+    },
+    {
+      "slug": "el-houe",
+      "ids": ["geonames:434056", "geonames:13673492"]
+    },
+    {
+      "slug": "ed-daghle",
+      "ids": ["geonames:434088", "geonames:6279502"]
+    },
+    {
+      "slug": "el-aamayer",
+      "ids": ["geonames:435415", "geonames:6278544"]
+    },
+    {
+      "slug": "el-ouaqf",
+      "ids": ["geonames:435416", "geonames:6277911"]
+    },
+    {
+      "slug": "qoubba",
+      "ids": ["geonames:6271297", "geonames:6272125", "geonames:6272137"]
+    },
+    {
+      "slug": "mezher",
+      "ids": ["geonames:6271817", "geonames:6275036"]
+    },
+    {
+      "slug": "hai-ej-jameaa",
+      "ids": ["geonames:6272555", "geonames:6274928"]
+    },
+    {
+      "slug": "hay-el-aarid",
+      "ids": ["geonames:6273921", "geonames:6274013"]
+    },
+    {
+      "slug": "ramlet-el-bayda",
+      "ids": ["geonames:6274915", "geonames:6275265"]
+    },
+    {
+      "slug": "er-raouda",
+      "ids": ["geonames:6274980", "geonames:8624752"]
+    },
+    {
+      "slug": "ej-joura",
+      "ids": ["geonames:6275147", "geonames:6275350", "geonames:11829545"]
+    },
+    {
+      "slug": "el-maslakh",
+      "ids": ["geonames:6275232", "geonames:6275833", "geonames:11829487"]
+    },
+    {
+      "slug": "serail",
+      "ids": ["geonames:6275295", "geonames:8542578"]
+    },
+    {
+      "slug": "douane",
+      "ids": ["geonames:6276947", "geonames:6277965", "geonames:6280328"]
+    },
+    {
+      "slug": "rawda",
+      "ids": ["geonames:7870308", "geonames:8299678"]
+    }
+  ],
+  "ocha_comparison": {
+    "publisher": "OCHA FISS / HDX; source CDR",
+    "metadata_url": "https://data.humdata.org/api/3/action/package_show?id=cod-ab-lbn",
+    "dataset_url": "https://data.humdata.org/dataset/cod-ab-lbn",
+    "dataset_version": "02",
+    "review_date": "2025-10-30",
+    "valid_on": "2024-11-13",
+    "source_boundary_date": "2014-05-02",
+    "resource_last_modified": "2026-01-26T15:45:23.096256",
+    "archive_sha256": "635d0c9ca51be5499e16f4873b99d2624da064a74dbd01f86032321ddaf049d3",
+    "license": "CC-BY-3.0-IGO",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/igo/",
+    "attribution": "Administrative names/codes and validation observations derived from CDR / OCHA FISS / HDX Lebanon COD-AB v02, CC BY 3.0 IGO; no endorsement implied.",
+    "layer_counts": [8, 26, 1627],
+    "member_hashes": [
+      {
+        "name": "lbn_admin1.geojson",
+        "sha256": "212aed4771fb9dc733db9aeb0f8606ff8060ab956a83da4bc088da0941b1bd02"
+      },
+      {
+        "name": "lbn_admin2.geojson",
+        "sha256": "2107defa2c8d7240c54485a6ddfe0873a875a6af31d66777fcd1a2defd54bdda"
+      },
+      {
+        "name": "lbn_admin3.geojson",
+        "sha256": "1421abbf0ea31bcb48ba2e88a474f8adf9c3d3b7a5849dae5738b3a8454caa07"
+      }
+    ],
+    "invalid_admin3_parents": [
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      },
+      {
+        "id": "0",
+        "name": "Conflict",
+        "parent1": "Conflict",
+        "parent2": "Conflict"
+      }
+    ],
+    "admin1": [
+      {
+        "code": "LB7",
+        "label": "Akkar"
+      },
+      {
+        "code": "LB8",
+        "label": "Baalbek-El Hermel"
+      },
+      {
+        "code": "LB1",
+        "label": "Beirut"
+      },
+      {
+        "code": "LB2",
+        "label": "Bekaa"
+      },
+      {
+        "code": "LB4",
+        "label": "El Nabatieh"
+      },
+      {
+        "code": "LB3",
+        "label": "Mount Lebanon"
+      },
+      {
+        "code": "LB5",
+        "label": "North"
+      },
+      {
+        "code": "LB6",
+        "label": "South"
+      }
+    ],
+    "admin2": [
+      {
+        "code": "LB11",
+        "label": "Beirut",
+        "parent": "LB1"
+      },
+      {
+        "code": "LB21",
+        "label": "Baalbek",
+        "parent": "LB8"
+      },
+      {
+        "code": "LB22",
+        "label": "El Hermel",
+        "parent": "LB8"
+      },
+      {
+        "code": "LB23",
+        "label": "Rachaya",
+        "parent": "LB2"
+      },
+      {
+        "code": "LB24",
+        "label": "West Bekaa",
+        "parent": "LB2"
+      },
+      {
+        "code": "LB25",
+        "label": "Zahle",
+        "parent": "LB2"
+      },
+      {
+        "code": "LB31",
+        "label": "Aley",
+        "parent": "LB3"
+      },
+      {
+        "code": "LB32",
+        "label": "Baabda",
+        "parent": "LB3"
+      },
+      {
+        "code": "LB33",
+        "label": "Chouf",
+        "parent": "LB3"
+      },
+      {
+        "code": "LB34",
+        "label": "Jbeil",
+        "parent": "LB3"
+      },
+      {
+        "code": "LB35",
+        "label": "Kesrwane",
+        "parent": "LB3"
+      },
+      {
+        "code": "LB36",
+        "label": "El Meten",
+        "parent": "LB3"
+      },
+      {
+        "code": "LB41",
+        "label": "Bent Jbeil",
+        "parent": "LB4"
+      },
+      {
+        "code": "LB42",
+        "label": "Hasbaya",
+        "parent": "LB4"
+      },
+      {
+        "code": "LB43",
+        "label": "Marjaayoun",
+        "parent": "LB4"
+      },
+      {
+        "code": "LB44",
+        "label": "El Nabatieh",
+        "parent": "LB4"
+      },
+      {
+        "code": "LB51",
+        "label": "Akkar",
+        "parent": "LB7"
+      },
+      {
+        "code": "LB52",
+        "label": "El Batroun",
+        "parent": "LB5"
+      },
+      {
+        "code": "LB53",
+        "label": "Bcharre",
+        "parent": "LB5"
+      },
+      {
+        "code": "LB54",
+        "label": "El Koura",
+        "parent": "LB5"
+      },
+      {
+        "code": "LB55",
+        "label": "El Minieh-Dennie",
+        "parent": "LB5"
+      },
+      {
+        "code": "LB56",
+        "label": "Tripoli",
+        "parent": "LB5"
+      },
+      {
+        "code": "LB57",
+        "label": "Zgharta",
+        "parent": "LB5"
+      },
+      {
+        "code": "LB61",
+        "label": "Saida",
+        "parent": "LB6"
+      },
+      {
+        "code": "LB62",
+        "label": "Jezzine",
+        "parent": "LB6"
+      },
+      {
+        "code": "LB63",
+        "label": "Sour",
+        "parent": "LB6"
+      }
+    ],
+    "resource_url": "https://data.humdata.org/dataset/569beba7-bad7-4951-a19d-468a035461cd/resource/81ca0135-b5c9-46e0-a546-f0bdd6d7fd42/download/lbn_admin_boundaries.geojson.zip"
+  }
+}

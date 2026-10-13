@@ -42,13 +42,22 @@ its former pending-checkpoint item has been removed from unfinished work.
 1. Scope the remaining token lifecycle/race/reuse cases, distributed session/rate/
    recovery state, Google OAuth and genuine MFA acceptance. Local browser signup,
    confirmation, password login/reset, profile editing, refresh and current-session
-   logout now pass; business verified-email and tenant authorization remain
-   pending. See [ACCOUNT_AUTH.md](docs/development/ACCOUNT_AUTH.md).
+   logout now pass. Verified pending-shop ownership is also proven locally;
+   broader business verification and tenant roles remain pending.
+   See [ACCOUNT_AUTH.md](docs/development/ACCOUNT_AUTH.md).
    Address the observed pinned-image role-syntax crash through separately scoped
    platform maintenance (ISS-020); its verified migration workaround is not a
    platform fix.
-2. Resolve review D1 before shop schema, and D2–D6 before their named feature
-   gates. Proposals are not amendments to `DECISIONS.md`.
+2. Complete D1's real-data gates: approve the dataset and reviewed nationwide
+   locality/parent/URL manifest and maintenance owner. Nullable neighborhoods,
+   three committed creations per rolling 24 hours and fictional-only isolated
+   implementation are approved in DEC-036 through DEC-038. Reconcile the
+   [unapproved geography candidate](docs/development/GEOGRAPHY_DATA_DECISION.md),
+   including 1,692 unresolved regions and 224 duplicate slug groups. Separate
+   stable locality identity from immutable versioned publications before adopting
+   or revising real catalogs; no complete locality inventory is certified.
+   See [onboarding acceptance status](docs/development/SHOP_ONBOARDING.md).
+   D2 through D6 remain gates for their later features.
 3. Implement ordered, applied-once migrations by slice with RLS and explicit
    privileges at table creation; hardened helper ownership/execution grants;
    tenant-consistent relationships and field-level mutation/read contracts.
@@ -57,7 +66,7 @@ its former pending-checkpoint item has been removed from unfinished work.
 5. Add positive/negative actor, field and cross-shop tests, then actual independent-
    connection concurrency tests for booking. Resolve ISS-005/006/007 with evidence.
 6. Extend generated types and isolated migration/permission acceptance for each
-   later slice. Identity-only reconstruction/types are verified; do not reset or
+   later slice. Identity and bounded onboarding reconstruction/types are verified; do not reset or
    migrate the persistent project without new scope. Keep optional fixtures
    separate from production schema migrations.
 
@@ -65,10 +74,12 @@ its former pending-checkpoint item has been removed from unfinished work.
 
 1. Google OAuth and customer/shop-owner context creation; generic email/password
    accounts are complete locally and create no business membership.
-2. Verified-email enforcement at booking/shop business boundaries; protected
-   account reads/actions already require provider-validated confirmed identity.
-3. Shop creation with owner membership and 30-day trial.
-4. Shop onboarding submission.
+2. Verified-email enforcement at booking and future operational shop boundaries;
+   account and bounded onboarding reads/actions already verify current identity.
+3. Complete real-catalog acceptance for shop creation, owner membership and the
+   30-day trial; fictional mechanics evidence does not approve real locations.
+4. Establish reviewed immutable geography publications and production controls;
+   local fictional-catalog mechanics are verified in SHOP_ONBOARDING.md.
 5. TOTP-protected admin access.
 6. Admin approval/rejection with audit logging.
 7. Shop category, service, staff, and hours setup.

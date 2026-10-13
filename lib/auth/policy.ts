@@ -31,9 +31,12 @@ export const languageSchema = z.enum(["en", "ar", "fr"], {
 
 export function localReturnPath(input: unknown): string | null {
   if (input === undefined || input === "") return "/account";
-  // There are only two implemented destinations. Do not accept encoded paths,
+  // Explicit implemented destinations only. Do not accept encoded paths,
   // protocol-relative URLs, backslashes, query strings or arbitrary callbacks.
-  return input === "/account" || input === "/" ? input : null;
+  return typeof input === "string" &&
+    ["/account", "/", "/onboarding", "/dashboard"].includes(input)
+    ? input
+    : null;
 }
 
 export function validCsrf(

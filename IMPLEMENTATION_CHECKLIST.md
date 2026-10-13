@@ -125,19 +125,19 @@ subset below is verified; broader business gates remain open.
 - [x] Add `user_profiles` with the limited self-profile contract.
 - [x] Add closed `admin_users` table, constraints and database-controlled creation timestamp.
 - [ ] Implement the admin role/permission model, provisioning, verified email and MFA boundaries.
-- [ ] Add `shops` with `city`, `city_slug`, `region`, `slug`, and unique `(city_slug, slug)`.
-- [ ] Add `shop_members` supporting multi-shop membership.
-- [ ] Add shop categories and onboarding/status fields.
-- [ ] Add subscriptions and 30-day trial state needed for onboarding.
-- [ ] Add audit log foundation.
-- [ ] Add indexes, constraints, timestamps, and history requirements.
-- [ ] Add helper functions/triggers for profile, owner membership, trial, slug, and audit behavior.
+- [x] Add bounded pending `shops` with canonical city fields and unique `(city_slug, slug)`; fictional-catalog acceptance only.
+- [x] Add accepted owner membership and multi-shop ownership for the bounded pending slice; delegation remains pending.
+- [x] Add shop categories and pending onboarding/status fields.
+- [x] Add subscriptions and atomic 30-day trial state needed for onboarding.
+- [x] Add append-only onboarding audit log foundation with denied direct client writes.
+- [x] Add bounded onboarding indexes, tenant/geography constraints, timestamps and initial history.
+- [x] Add restricted profile initialization and transactional owner/trial/slug/audit commands for this slice.
 
 ### RLS and auth
 
-- [ ] Enable RLS on every Sprint 1 table.
+- [x] Enable RLS on all current identity/onboarding tables; future tables require their own creation-time checks.
 - [ ] Add anonymous, customer, shop-member, owner/manager, and admin policies as required.
-- [ ] Add cross-shop denial tests.
+- [x] Add pending-owner cross-shop, role/acceptance/activity and protected-field denial tests.
 - [x] Configure email/password auth on the disposable account target; production delivery is pending.
 - [ ] Configure Google OAuth and callback handling.
 - [ ] Enforce verified email for full shop dashboard.
@@ -147,25 +147,40 @@ subset below is verified; broader business gates remain open.
 
 ### Shop onboarding and approval
 
-- [ ] Shop-owner signup flow.
-- [ ] Shop draft creation.
-- [ ] Atomic owner membership creation.
-- [ ] Atomic 30-day trial creation.
-- [ ] Onboarding submission and pending status.
-- [ ] Basic dashboard shell scoped to selected membership.
+Proposed narrower next slice:
+[SHOP_ONBOARDING_CONTRACT.md](docs/development/SHOP_ONBOARDING_CONTRACT.md).
+Its approved pending dashboard is read-only and grants no operational access.
+DEC-032–035 record scoped design approval only; the draft item below means
+component-memory drafts, not persistent partial shops. Admin approval remains a
+later gate. Dataset/records, neighborhood requirements, numeric quota and
+implementation authorization are still pending.
+
+- [x] Record approved catalog structure, ASCII/URL policy, memory-only drafts and pending-only field/access subset except neighborhoods (DEC-032–035; design only).
+- [ ] Approve D1 dataset, reviewed national locality/parent/URL catalog and maintenance owner; reconcile the unapproved candidate's documented gaps. Nullable-neighborhood semantics are approved by DEC-036.
+- [x] Approve numeric submission policy and fictional-only implementation/runtime scope (DEC-037?038).
+- [x] Prove database enforcement under concurrent distinct-key requests and quota-exempt authorized replay.
+- [x] Prove atomic pending-shop/accepted-owner/trial/default/history creation, idempotent retries and failure rollback.
+- [x] Prove replay denies lifecycle/ownership/verification revocation; authorized replay preserves its original result across catalog/config changes.
+- [x] Prove two-owner pending-dashboard isolation, real authenticated field denials and concurrent slug collisions.
+- [x] Local verified-account entry into the shop application flow; real-catalog rollout remains gated.
+- [x] Component-memory drafts with loss warning and reload-loss acceptance; no persisted partial shops.
+- [x] Atomic accepted owner membership creation.
+- [x] Atomic 30-day trial creation at shop submission.
+- [x] Onboarding submission and pending status with fictional fixture acceptance.
+- [x] Read-only pending dashboard with explicit owned-application selection and invalid/foreign selection denials.
 - [ ] Admin approval queue.
 - [ ] Approve/reject action with validation, authorization, reason, and audit event.
 - [ ] Notification/email event for approval outcome.
 
 ### Sprint 1 tests/gate
 
-- [ ] Signup/auth redirect tests.
-- [ ] Verified-email enforcement tests.
-- [ ] Owner membership/trial transaction tests.
+- [x] Local signup/auth redirect tests; hosted/OAuth/MFA remain separate gates.
+- [x] Verified-email enforcement at account/onboarding boundaries, including live revocation; future booking/admin gates remain.
+- [x] Owner membership/trial transaction tests with quota, replay, concurrency and fault rollback.
 - [ ] Admin MFA/access tests.
-- [ ] RLS positive and negative tests.
+- [x] Positive/negative identity and bounded onboarding RLS/privilege tests; broader roles remain pending.
 - [ ] Shop approval E2E flow.
-- [ ] Database reset, generated types, lint, typecheck, tests, and build pass.
+- [x] Local identity/onboarding reset, generated types, lint, typecheck, tests and build pass with fictional fixtures; staging remains pending.
 
 ## Sprint 2 — Shop setup and public profile
 

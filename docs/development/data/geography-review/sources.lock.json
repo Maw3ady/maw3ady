@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "baseline": "bb1cda30a17cb874cc7fb966f34ca29a20713bcc",
+  "candidate_sha256": "fbb354d1530279607b58215c9cb1f0d791e635d073edef7d21795e3f068758dc",
+  "metadata_sha256": "fd3b4c58c77123f7d6d1e4a891c285401192350068e6f399c206a8f23c7750d5",
+  "sources": {
+    "geonames-LB.zip": "2ede46e61a4461ba3d147cea78df187c14e89c5c4153640517794d5f6ac03c46",
+    "geonames/LB.txt": "0062ef84bd894f13e080884c964bb3ceebefb7ca0ec1c9f396372562b42e2bfc",
+    "geonames-readme.txt": "b1957379b6c1242c700c98ac9a8aa0a09f56c3c0a50ee72175527005f48ef2c5",
+    "ocha-geojson.zip": "635d0c9ca51be5499e16f4873b99d2624da064a74dbd01f86032321ddaf049d3",
+    "ocha-metadata.json": "04b97b462cc284ccc28b99e9a0889193de9455da56a5bacdb776a4ef60a12989",
+    "ocha/lbn_admin1.geojson": "212aed4771fb9dc733db9aeb0f8606ff8060ab956a83da4bc088da0941b1bd02",
+    "ocha/lbn_admin2.geojson": "2107defa2c8d7240c54485a6ddfe0873a875a6af31d66777fcd1a2defd54bdda",
+    "ocha/lbn_admin3.geojson": "1421abbf0ea31bcb48ba2e88a474f8adf9c3d3b7a5849dae5738b3a8454caa07"
+  }
+}

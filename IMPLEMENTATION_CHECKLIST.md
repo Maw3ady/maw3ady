@@ -147,15 +147,18 @@ subset below is verified; broader business gates remain open.
 
 ### Shop onboarding and approval
 
-Proposed narrower next slice:
+Approved bounded mechanics:
 [SHOP_ONBOARDING_CONTRACT.md](docs/development/SHOP_ONBOARDING_CONTRACT.md).
 Its approved pending dashboard is read-only and grants no operational access.
-DEC-032–035 record scoped design approval only; the draft item below means
+DEC-032–038 record the scoped approvals; the draft item below means
 component-memory drafts, not persistent partial shops. Admin approval remains a
-later gate. Dataset/records, neighborhood requirements, numeric quota and
-implementation authorization are still pending.
+later gate. Real dataset/records, reviewed subdivision parents, publication
+design and nationwide coverage are still pending. Nullable neighborhoods and
+the numerical quota are approved; implementation acceptance uses fictional data.
 
 - [x] Record approved catalog structure, ASCII/URL policy, memory-only drafts and pending-only field/access subset except neighborhoods (DEC-032–035; design only).
+- [x] Add deterministic source/hash reconciliation, traceable mapping proposals, duplicate review and separate fail-closed adoption validation with targeted tests.
+- [ ] Review proposed crosswalks, all source dispositions, duplicate identities/URL choices and unsupported parent relationships; research success is not catalog approval.
 - [ ] Approve D1 dataset, reviewed national locality/parent/URL catalog and maintenance owner; reconcile the unapproved candidate's documented gaps. Nullable-neighborhood semantics are approved by DEC-036.
 - [x] Approve numeric submission policy and fictional-only implementation/runtime scope (DEC-037?038).
 - [x] Prove database enforcement under concurrent distinct-key requests and quota-exempt authorized replay.

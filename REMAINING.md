@@ -51,9 +51,13 @@ its former pending-checkpoint item has been removed from unfinished work.
 2. Complete D1's real-data gates: approve the dataset and reviewed nationwide
    locality/parent/URL manifest and maintenance owner. Nullable neighborhoods,
    three committed creations per rolling 24 hours and fictional-only isolated
-   implementation are approved in DEC-036 through DEC-038. Reconcile the
+   implementation are approved in DEC-036 through DEC-038. Review the reproducible
    [unapproved geography candidate](docs/development/GEOGRAPHY_DATA_DECISION.md),
-   including 1,692 unresolved regions and 224 duplicate slug groups. Separate
+   reconciliation: 2,030 evidence-supported mapping proposals, 1,692 unresolved
+   regions, 224 duplicate slug groups and 402 unknown subdivision parents.
+   Approve or reject explicit source dispositions, URL choices and crosswalks;
+   tooling has approved no records. Obtain independent locality coverage evidence,
+   documented parent relationships and authorized maintenance ownership. Separate
    stable locality identity from immutable versioned publications before adopting
    or revising real catalogs; no complete locality inventory is certified.
    See [onboarding acceptance status](docs/development/SHOP_ONBOARDING.md).

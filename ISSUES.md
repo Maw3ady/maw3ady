@@ -296,6 +296,14 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   This narrows only the verified-owner pending-shop subcriteria. Real catalog
   approval/publication, nationwide coverage, broader roles and production remain
   open; ISS-016?020 are not closed or waived. Earlier proposal entries are historical.
+- **Geography tooling, 2026-10-13:** Hash-verified reconciliation now reproduces
+  2,030 supported mapping proposals and 1,692 unresolved mappings from the
+  unchanged candidate. All 224 duplicate slug groups and 402 unknown subdivision
+  parents remain review gates. Adoption validation rejects missing source
+  dispositions, invalid parents/identifiers/URLs and unsupported coverage claims;
+  it grants no approval. The [geography study](docs/development/GEOGRAPHY_DATA_DECISION.md#reproducible-reconciliation-checkpoint--2026-10-13)
+  records commands, evidence and the next approval table. No maintenance owner,
+  real catalog or national completeness is approved; ISS-016–020 stay open.
 - **Related open gates:** ISS-004 source conflicts, ISS-005 empty-slot concurrency,
   ISS-006 timezone specifications and ISS-007 scheduling privacy retain their
   own resolution criteria. ISS-016/017/018 are unaffected and remain open.

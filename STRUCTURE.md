@@ -9,7 +9,8 @@ isolated application/browser harness now extend that boundary; verification is
 recorded in `docs/development/ACCOUNT_AUTH.md`. The bounded onboarding schema,
 wizard and pending-only selection/dashboard are verified locally with fictional
 fixtures in `docs/development/SHOP_ONBOARDING.md`.
-Real geography, operational/admin routes, CI and deployment remain pending.
+Geography reconciliation tooling produces separate unapproved review artifacts.
+Real catalog adoption, operational/admin routes, CI and deployment remain pending.
 
 Sprint 0.2 recovery retains the unfinished dependency additions, including the
 project-local Supabase CLI. `supabase/config.toml` enables only the local database,
@@ -64,7 +65,11 @@ Maw3ady/
 │   │   ├── SPRINT_0_2_RECOVERY.md      # Historical recovery and current verification
 │   │   └── data/                     # Review data only; no importer or runtime catalog
 │   │       ├── lebanon-localities-candidate.csv # Unapproved GeoNames records, flags
-│   │       └── lebanon-geography-candidate.metadata.json # Provenance, hashes, validation
+│   │       ├── lebanon-geography-candidate.metadata.json # Provenance, hashes, validation
+│   │       └── geography-review/        # Derived research; never a runtime catalog
+│   │           ├── sources.lock.json   # Original input/evidence SHA-256 pins
+│   │           ├── review.json         # Counts, crosswalks and duplicate proposals
+│   │           └── records.jsonl       # Every preserved identity and unresolved case
 │   └── reference/                    # Preserved implementation sources
 ├── lib/
 │   ├── auth/
@@ -89,6 +94,8 @@ Maw3ady/
 ├── scripts/
 │   ├── account-runtime-server.mjs    # IPC-configured owned loopback Next server
 │   ├── account-runtime.mjs           # App process/build ownership and stop guards
+│   ├── geography.mjs                 # Offline research/check/adoption validation CLI
+│   ├── geography/reconcile.mjs       # Pure parsing, evidence and catalog validation
 │   ├── onboarding-harness.mjs        # Scoped forward reconstruction/types
 │   └── test-identity-db.mjs           # Owned disposable Supabase lifecycle/verification
 ├── supabase/
@@ -104,6 +111,7 @@ Maw3ady/
 │   ├── database/
 │   │   └── identity-permissions.mjs   # Privileged fixtures, ordinary-role assertions
 │   ├── onboarding/acceptance.mjs     # Fictional SQL/Auth/API/concurrency checks
+│   ├── geography/reconcile.test.mjs  # Determinism, gaps and false-adoption denials
 │   ├── e2e/onboarding.mjs            # Real wizard/pending browser acceptance
 │   └── e2e/account.mjs               # Real Edge/Auth/mail/account security acceptance
 ├── types/

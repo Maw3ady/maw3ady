@@ -253,6 +253,23 @@ SQL-free with Auth/migrations/seeds disabled.
   resources preserved and zero differences. Real geography/publication approval,
   admin approval/MFA, operational dashboards and production remain unverified.
 
+## Geography research tooling — no catalog adoption
+
+- Deterministic, hash-verified reconciliation preserves the original 3,722-record
+  candidate and writes separate review data. Fifteen source-code crosswalks
+  support 2,030 proposed governorate mappings; 1,692 remain unresolved.
+- All 224 duplicate URL groups retain their 623 identities. Pair classifications
+  and source-ID URL alternatives are proposals, with no approved merges or keys.
+  All 402 subdivision parents remain unknown.
+- Separate adoption validation rejects unresolved required mappings, invalid
+  identities/parents/URLs, missing provenance and unreviewed source dispositions.
+  It cannot approve an import or establish nationwide coverage.
+- Commands, targeted test evidence and outstanding decisions are in the
+  [geography study](docs/development/GEOGRAPHY_DATA_DECISION.md#reproducible-reconciliation-checkpoint--2026-10-13).
+  Real-data adoption, publication design and maintenance ownership remain open.
+  Existing onboarding acceptance remains **onboarding mechanics verified with
+  fictional locations**; its runtime evidence is reused, not rerun here.
+
 ## Remaining capability gates
 
 | Area | Current state | Evidence required before changing status |

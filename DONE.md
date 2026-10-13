@@ -491,3 +491,24 @@ stay open. Dependency pins, persistent project configuration, the original
 identity migration and unapproved geography candidates are unchanged. The
 35-path working tree remains local on `main / f57d75b`; the index is empty.
 Nothing was staged, committed, pushed or deployed.
+
+## 2026-10-13 — Geography reconciliation and validation tooling
+
+- [x] Verified clean `main / bb1cda30a17cb874cc7fb966f34ca29a20713bcc` before
+  work. Preserved original candidate/metadata and all eight pinned source files.
+- [x] Added offline deterministic research and separate adoption validation,
+  with no import operation or dependency changes. Derived data preserves all
+  3,722 source identities and records each proposal's evidence and unresolved status.
+- [x] Reproduced 2,030 supported governorate proposals through 15 explicit code
+  rules; retained 1,692 unresolved mappings and 402 unknown subdivision parents.
+  Triaged 224 slug groups without merges and proposed 623 unapproved URL alternatives.
+- [x] Passed 13 targeted Node tests, byte-for-byte research reproduction and
+  expected adoption rejection (exit 2). The [geography study](docs/development/GEOGRAPHY_DATA_DECISION.md#reproducible-reconciliation-checkpoint--2026-10-13)
+  records exact commands, formatting/lint results, source hashes and approval gaps.
+
+No catalog, reviewer sign-off, maintenance owner or nationwide coverage is approved.
+Existing application/runtime results are reused historical evidence: **onboarding
+mechanics verified with fictional locations**. No runtime suites, Docker/WSL,
+database mutation, deployment, staging, commit or push were performed for this task.
+Historical resource-preservation comparisons are not fresh inventory observations;
+current Docker inventory remains unverified. ISS-016–020 remain open.

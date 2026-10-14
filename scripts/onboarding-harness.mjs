@@ -82,7 +82,12 @@ export async function reconstructOnboarding(state, harness) {
   const source = path.join(root, "supabase", "migrations");
   assert.deepEqual(
     (await fs.readdir(source)).filter((f) => f.endsWith(".sql")).sort(),
-    [...onboardingMigrations, "20261013164639_admin_totp_access.sql"],
+    [
+      ...onboardingMigrations,
+      "20261013164639_admin_totp_access.sql",
+      "20261014104622_shop_review_storage.sql",
+      "20261014104624_shop_review_commands.sql",
+    ],
   );
   const destination = path.join(state.workdir, "supabase", "migrations");
   const probe = await connect(state);

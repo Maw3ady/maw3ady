@@ -4,7 +4,7 @@ export const adminCopy = {
   challenge: "Confirm administrator access",
   description: "Use a six-digit code from your authenticator app to continue.",
   boundary:
-    "This page confirms access only. No shop review or business actions are available.",
+    "This page confirms administrator access. Application review requires separate owner-role authority. No operational or financial actions are available.",
   ready: "Administrator access confirmed",
   denied: "Administrator access is unavailable for this session.",
   account: "Back to account",

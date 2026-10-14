@@ -129,3 +129,20 @@ export type ShopActionState =
       code: keyof typeof shopCopy.errors;
       uncertain?: boolean;
     };
+
+export const ownerApplicationsSchema = z.array(
+  z.strictObject({
+    ...pendingSchema.element.shape,
+    status: z.enum(["pending", "active", "rejected"]),
+    trial_started_at: z.string().nullable(),
+    trial_ends_at: z.string().nullable(),
+    trial_remaining_days: z.number().int().nonnegative().nullable(),
+    decision: z
+      .strictObject({
+        outcome: z.enum(["active", "rejected"]),
+        decided_at: z.string(),
+        rejection_reason: z.string().nullable(),
+      })
+      .nullable(),
+  }),
+);

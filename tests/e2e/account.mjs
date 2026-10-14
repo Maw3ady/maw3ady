@@ -58,7 +58,7 @@ function claims(token) {
   }
 }
 
-function sessionFromCookies(cookies, kind = "session") {
+export function sessionFromCookies(cookies, kind = "session") {
   requireCondition(
     ["session", "recovery"].includes(kind),
     "unknown cookie inspection kind",

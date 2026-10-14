@@ -1,22 +1,22 @@
 import Link from "next/link";
-import { loadPendingApplications } from "@/lib/shops/server";
+import { loadOwnerApplications } from "@/lib/shops/server";
 import { selectPendingApplication } from "@/lib/shops/policy";
 import { shopCopy as copy } from "@/lib/i18n/shops";
 import { en } from "@/lib/i18n/en";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-const date = (value: string) =>
+const date = (value: string | null) =>
   new Intl.DateTimeFormat("en-LB", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Asia/Beirut",
-  }).format(new Date(value));
+  }).format(new Date(value!));
 export default async function DashboardPage({
   searchParams,
 }: {
   searchParams: Promise<{ shop?: string | string[] }>;
 }) {
-  const applications = await loadPendingApplications();
+  const applications = await loadOwnerApplications();
   const { selected, unavailable } = selectPendingApplication(
     applications ?? [],
     (await searchParams).shop,
@@ -77,9 +77,15 @@ export default async function DashboardPage({
         ) : (
           <div className="shop-applications">
             {[selected].map((shop) => (
-              <article key={shop.shop_id} className="account-card">
-                <span className="account-verified">{copy.pending}</span>
+              <article
+                key={shop.shop_id}
+                className="account-card shop-review-card"
+              >
+                <span className="account-verified">
+                  {copy.outcomes[shop.status]}
+                </span>
                 <h2>{shop.name}</h2>
+                {shop.status === "rejected" && <p>{copy.rejectedBoundary}</p>}
                 <p>{shop.description}</p>
                 <dl className="shop-summary">
                   <dt>{copy.reservedUrl}</dt>
@@ -118,18 +124,35 @@ export default async function DashboardPage({
                   <dt>{copy.created}</dt>
                   <dd>{date(shop.created_at)}</dd>
                 </dl>
+                {shop.decision && (
+                  <section>
+                    <h3>{copy.decisionRecorded}</h3>
+                    <p>{date(shop.decision.decided_at)}</p>
+                    {shop.decision.rejection_reason && (
+                      <p>{shop.decision.rejection_reason}</p>
+                    )}
+                  </section>
+                )}
                 <section className="shop-trial" aria-label={copy.trial}>
                   <h3>{copy.trial}</h3>
                   <p>
-                    {copy.trialStart}: {date(shop.trial_started_at)}
+                    {copy.trialStart}:{" "}
+                    {shop.trial_started_at
+                      ? date(shop.trial_started_at)
+                      : copy.missingTrial}
                   </p>
                   <p>
-                    {copy.trialEnd}: {date(shop.trial_ends_at)}
+                    {copy.trialEnd}:{" "}
+                    {shop.trial_ends_at
+                      ? date(shop.trial_ends_at)
+                      : copy.missingTrial}
                   </p>
                   <p>
-                    {shop.trial_remaining_days
-                      ? `${shop.trial_remaining_days} ${copy.remaining}`
-                      : copy.expired}
+                    {shop.trial_remaining_days === null
+                      ? copy.missingTrial
+                      : shop.trial_remaining_days
+                        ? `${shop.trial_remaining_days} ${copy.remaining}`
+                        : copy.expired}
                   </p>
                 </section>
               </article>

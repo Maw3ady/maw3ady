@@ -151,8 +151,7 @@ Approved bounded mechanics:
 [SHOP_ONBOARDING_CONTRACT.md](docs/development/SHOP_ONBOARDING_CONTRACT.md).
 Its approved pending dashboard is read-only and grants no operational access.
 DEC-032–038 record the scoped approvals; the draft item below means
-component-memory drafts, not persistent partial shops. Admin approval remains a
-later gate. Real dataset/records, reviewed subdivision parents, publication
+component-memory drafts, not persistent partial shops. Local owner-admin application review is authorized in DEC-040–046. Real dataset/records, reviewed subdivision parents, publication
 design and nationwide coverage are still pending. Nullable neighborhoods and
 the numerical quota are approved; implementation acceptance uses fictional data.
 
@@ -171,9 +170,15 @@ the numerical quota are approved; implementation acceptance uses fictional data.
 - [x] Atomic 30-day trial creation at shop submission.
 - [x] Onboarding submission and pending status with fictional fixture acceptance.
 - [x] Read-only pending dashboard with explicit owned-application selection and invalid/foreign selection denials.
-- [ ] Admin approval queue.
-- [ ] Approve/reject action with validation, authorization, reason, and audit event.
+- [x] Document the [shop review/decision contract](docs/development/SHOP_APPROVAL_CONTRACT.md), including separate action authority, projections, transitions and acceptance.
+- [x] Explicitly approve contract P1–P7 and authorize implementation (DEC-040–046); D2's broader gates remain open.
+- [x] Admin approval queue/detail with approved role and self-review exclusions.
+- [x] Atomic approve/reject command with validation, live authorization, owner-visible reason, exact retries, concurrency and append-only audit rollback.
+- [x] Approved narrow owner-result extension beyond DEC-035, with isolation and unchanged trial/URL/creation-limit behavior; no operational access.
 - [ ] Notification/email event for approval outcome.
+
+Local review evidence: [SHOP_APPROVAL.md](docs/development/SHOP_APPROVAL.md).
+The completed P1–P7 slice does not close G1/D2, real-catalog or production gates.
 
 ### Sprint 1 tests/gate
 
@@ -182,7 +187,7 @@ the numerical quota are approved; implementation acceptance uses fictional data.
 - [x] Owner membership/trial transaction tests with quota, replay, concurrency and fault rollback.
 - [x] Local admin MFA/access SQL/API/browser tests; production acceptance remains open.
 - [x] Positive/negative identity and bounded onboarding RLS/privilege tests; broader roles remain pending.
-- [ ] Shop approval E2E flow.
+- [x] Shop approval SQL/API/browser acceptance with genuine MFA, revocation ordering, role/self-review/field denials, rollback and owner outcomes in owned fictional fixtures.
 - [x] Local identity/onboarding reset, generated types, lint, typecheck, tests and build pass with fictional fixtures; staging remains pending.
 
 ## Sprint 2 — Shop setup and public profile

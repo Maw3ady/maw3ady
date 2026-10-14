@@ -455,9 +455,7 @@ export async function runOnboardingBrowserTests({
           .waitFor();
         await navigate(bob.page, "/dashboard");
         await bob.page
-          .getByText(
-            "You have no pending applications available to this account.",
-          )
+          .getByText("You have no applications available to this account.")
           .waitFor();
         okay(
           !(await bob.page.locator("body").innerText()).includes(
@@ -682,9 +680,7 @@ export async function runOnboardingBrowserTests({
         try {
           await navigate(bob.page, "/dashboard");
           await bob.page
-            .getByText(
-              "Trial expired. Your application is still pending; the trial has not restarted.",
-            )
+            .getByText("Trial expired. The original trial has not restarted.")
             .waitFor();
         } finally {
           await db.query(
@@ -712,9 +708,7 @@ export async function runOnboardingBrowserTests({
         ).rows[0].id;
         await navigate(page, "/dashboard");
         await page
-          .getByText(
-            "Choose one of your pending applications to view its details.",
-          )
+          .getByText("Choose one of your applications to view its details.")
           .waitFor();
         okay(
           (await page.getByRole("article").count()) === 0,

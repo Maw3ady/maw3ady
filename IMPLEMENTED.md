@@ -1,6 +1,6 @@
 # IMPLEMENTED.md — Current Capability Snapshot
 
-**Snapshot date:** 2026-10-12
+**Snapshot date:** 2026-10-14
 **Truth rule:** A capability is implemented only when working code/configuration exists and its required validation has passed.
 
 ## Implemented now
@@ -236,8 +236,10 @@ SQL-free with Auth/migrations/seeds disabled.
 - The database enforces three committed creations per actor per rolling 24 hours,
   shared across concurrent keys. Matching authorized replay consumes no allowance
   and rechecks verification, ownership and lifecycle.
-- The read-only dashboard explicitly selects among owned pending applications.
-  Foreign, malformed or duplicate selection hints expose no details or fallback.
+- The original read-only dashboard explicitly selected owned pending applications.
+  DEC-044 now extends it to approved/rejected outcomes through a separate restricted
+  projection; the pending-only RPC/RLS remain intact. Foreign, malformed or duplicate
+  selection hints expose no details or fallback.
 - Three forward migrations have closed privileges and RLS from creation; normal
   onboarding fails closed with no usable catalog. Production migrations contain
   zero locations; the unapproved real candidate is never imported.
@@ -251,8 +253,8 @@ SQL-free with Auth/migrations/seeds disabled.
   corrected independent-review findings, source hashes, formatting-only evidence
   reuse, screenshot review and successful owned cleanup with 33/59/9 original
   resources preserved and zero differences. Real geography/publication approval,
-  admin approval, operational dashboards and production remain unverified. Local
-  admin MFA is now separately verified in the fresh resume section below.
+  operational dashboards and production remain unverified. Local admin MFA and
+  bounded application decisions are separately verified in the fresh sections below.
 
 ## Geography research tooling — no catalog adoption
 
@@ -277,12 +279,12 @@ SQL-free with Auth/migrations/seeds disabled.
 |---|---|---|
 | GitHub repository controls | Local Git worktree, `main` branch, and `origin` remote are verified; delivery controls are not evidenced | Branch protection/PR workflow documented or enabled and remote CI passes |
 | Design system | Canonical palette and accessible responsive account forms/shell are implemented | Broader component library and product-screen acceptance |
-| Database schema | Identity and bounded pending-shop aggregate verified on disposable Supabase | Real geography and later slices need reviewed migrations and acceptance |
-| RLS and helper functions | Identity and pending-owner command/projection contracts verified locally | Broader roles, business lifecycle and production enforcement remain unverified |
+| Database schema | Identity, onboarding and bounded review/decision aggregate verified on disposable Supabase | Real geography and later slices need reviewed migrations and acceptance |
+| RLS and helper functions | Identity, onboarding, owner-admin review and owner-result contracts verified locally | Broader roles, business lifecycle and production enforcement remain unverified |
 | Storage buckets/policies | Not implemented | Local/remote bucket config and access tests pass |
 | Customer authentication | Local email/password application, recovery/account flows and scoped browser session acceptance pass | Google OAuth, broader token lifecycle, business verified-email rules and production acceptance |
-| Shop authentication/onboarding | Local mechanics verified with fictional locations, owner membership/trial and pending selection | Approved real catalog, immutable publication model, nationwide and production acceptance |
-| Admin authentication/approval | Local TOTP access-only foundation verified; no business approval powers | D2 provisioning/recovery decisions, approval/rejection with audit logs and production acceptance |
+| Shop authentication/onboarding | Local fictional mechanics, owner membership/trial and read-only pending/approved/rejected outcomes verified | Approved real catalog, immutable publication model, nationwide and production acceptance |
+| Admin authentication/approval | Local TOTP and bounded owner-admin application decisions verified; no publication/operations | D2 provisioning/recovery/delegation, real catalog and production acceptance |
 | Shop setup | Not implemented | Categories, services, staff, hours, photos, and public profile work |
 | Availability | Not implemented | Timezone/overlap/staff/resource logic passes unit/integration tests |
 | Transactional booking | Not implemented | Concurrent conflict tests prove no double booking |
@@ -335,3 +337,34 @@ replacement/removal, real provisioning, D2 and production remain open. See
 behavior, commands, hashes and the exact 35-file inventory. Earlier evidence stays
 historical; affected identity/account/onboarding checks above are fresh.
 Acceptance remains **onboarding mechanics verified with fictional locations**.
+
+## Shop application review — disposable local acceptance verified (2026-10-14)
+
+DEC-040–046 authorize owner-role administrators with live verified identity, session
+and exact-factor TOTP AAL2 to list, inspect, approve or reject eligible applications.
+Submitters and anyone with any recorded target membership are excluded. Four narrow
+RPCs expose exact projections; two forward migrations provide restricted roles/RLS,
+review fingerprints, immutable receipts and atomic status/receipt/audit attribution.
+No original migration, dependency pin or geography input changed.
+
+The owner dashboard now shows read-only pending, approved and rejected outcomes,
+including the owner-visible rejection reason. Approval preserves the original trial,
+URL and quota records and enables no publication, operations or paid entitlement.
+Exact decision retries require current authorization. Observed lock barriers prove
+revocation before the fresh post-lock authorization statement denies; revocation
+after it may coexist with commit and denies the next request.
+
+The final guarded run `maw3ady-identity-20261014132544-ba470c` passed seven-migration
+seed-free reconstruction, rollback, migration tracking, effective grants/RLS, live
+types, 14 identity SQL, 15 review API and five review browser groups. Fresh regressions
+passed nine onboarding API/nine browser, nine MFA API/seven browser and 12 account
+browser groups. The final 91 runtime source hashes match; production build, 30 unit
+tests, lint, typecheck, formatting and harness guards pass.
+
+One focused independent review and targeted corrections are recorded in
+[SHOP_APPROVAL.md](docs/development/SHOP_APPROVAL.md), with failures, exact commands,
+source hashes, inventory and cleanup evidence. Fresh cleanup preserved 34 containers,
+60 volumes and 10 networks, including stopped resources; no preview remains.
+G1, D2 recovery/provisioning/delegation, real geography/nationwide/production and
+ISS-016–020 remain open. Acceptance is **onboarding mechanics verified with fictional
+locations**.

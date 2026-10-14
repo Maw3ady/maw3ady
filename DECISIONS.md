@@ -98,7 +98,7 @@ implement SQL/application/runtime work. See
 - **DEC-034 (Active):** Incomplete onboarding stays in component memory. Warn
   explicitly that reload/navigation loses unsent progress. Persist only a complete
   successful submission; no database/browser-storage draft persistence.
-- **DEC-035 (Active):** The initial owner dashboard is pending-only and read-only,
+- **DEC-035 (Partially superseded by DEC-044):** The initial owner dashboard is pending-only and read-only,
   limited to the verified user's active accepted ownership of non-deleted pending
   applications. Approve the contract's application field subset except neighborhood
   requirements, which await the data decision. It grants no operational access,
@@ -162,3 +162,62 @@ now authorized, while G1 and broader production/business gates remain open.
   business administration. Disposable local runtime acceptance now passes; see
   [ADMIN_MFA.md](docs/development/ADMIN_MFA.md) and ISS-021. DEC-032–038 and all
   geography/fictional-location boundaries remain unchanged.
+
+## Shop application review proposal — 2026-10-14 (not approved)
+
+[SHOP_APPROVAL_CONTRACT.md](docs/development/SHOP_APPROVAL_CONTRACT.md) proposes
+separate list/detail/approve/reject capabilities for owner-role administrators,
+recorded-affiliation self-review exclusion, exact private projections, atomic
+decisions/audit/retries and a read-only owner outcome view. Its P1–P7 table needs
+explicit approval before implementation; no new active decision is recorded.
+DEC-035's pending-only dashboard and DEC-039's access-only admin authority remain
+the current approved boundaries. The proposal would narrowly extend them without
+granting operations, publication, billing or verification powers. D2's wider
+delegation/recovery/provisioning, geography adoption and production gates stay open.
+
+## Shop application review implementation authorization — 2026-10-14
+
+The user approved P1–P7 in [SHOP_APPROVAL_CONTRACT.md](docs/development/SHOP_APPROVAL_CONTRACT.md)
+and authorized complete implementation and owned disposable local acceptance.
+The preceding proposal remains historical. These decisions do not grant real
+provisioning, recovery, geography adoption, nationwide or production acceptance.
+
+- **DEC-040 (Active, P1):** Only current active owner-role administrators with
+  DEC-039's provider-validated identity, live verified email/session/exact TOTP
+  factor and AAL2 may list, inspect, approve or reject applications. Each boundary
+  checks independently. No partner/employee delegation, permissions-JSON grant or
+  additional per-decision MFA prompt. This adds only these business capabilities
+  to DEC-039's access foundation; its security/session contract is unchanged.
+- **DEC-041 (Active, P2):** Exclude the original submitter and every recorded
+  target-shop member, regardless of role/activity/acceptance, from all four
+  operations and retries. No override or claim to detect purged affiliations.
+- **DEC-042 (Active, P3):** Use only the contract's exact queue/detail/owner-result
+  projections. Submitted business contacts are not private account identity.
+  Rejection requires a plain-text owner-visible reason of 10–500 Unicode code
+  points; no internal notes, account/admin directory or unrelated data disclosure.
+- **DEC-043 (Active, P4):** Eligible pending applications may become active or
+  rejected with database-derived attribution. Preserve original trial dates,
+  verification, URL and unrelated records. Approval is neither publication nor
+  operational/paid entitlement; an expired trial stays expired. Preserve closed
+  active-shop access or report the concrete conflict before changing policy.
+- **DEC-044 (Active, P5):** Narrowly extend DEC-035 to read-only owner outcomes for
+  pending/active/rejected non-deleted applications through a separate projection,
+  requiring current verified identity and active accepted ownership. Decided
+  outcomes require their matching immutable receipt. Suspended/deleted applications
+  stay unavailable. Keep the old pending RPC and submission replay policies intact.
+- **DEC-045 (Active, P6):** No editing, reopening, appeals, resubmission workflow
+  or URL release. New independent applications retain existing quota/idempotency/
+  reservation rules; decisions refund no creation allowance and restart no trial.
+- **DEC-046 (Active, P7):** One transaction commits status, immutable receipt and
+  append-only audit. Exact same-actor/key/payload retries require current authority.
+  Use the specified lock order and a genuinely fresh statement after lock waits.
+  Revocation committed before that authorization snapshot denies; revocation after
+  it may coexist with an already-authorized decision, while subsequent requests
+  deny. No commit-time cancellation claim, Auth writes, provider triggers or
+  production test hook.
+
+Two necessary forward migrations, generated types, existing server-session UI,
+focused independent review/corrections and fresh guarded SQL/API/browser evidence
+are authorized. G1 and ISS-016–020 remain open; fictional geography and privileged
+administrator fixtures belong only in newly owned disposable targets after
+seed-free reconstruction. No persistent provisioning, stage, commit or push.

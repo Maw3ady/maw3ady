@@ -304,6 +304,25 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   it grants no approval. The [geography study](docs/development/GEOGRAPHY_DATA_DECISION.md#reproducible-reconciliation-checkpoint--2026-10-13)
   records commands, evidence and the next approval table. No maintenance owner,
   real catalog or national completeness is approved; ISS-016–020 stay open.
+- **Shop review proposal, 2026-10-14:** [SHOP_APPROVAL_CONTRACT.md](docs/development/SHOP_APPROVAL_CONTRACT.md)
+  specifies unapproved action/role/self-review rules, owner outcome visibility,
+  atomic decision/audit/retry behavior and an explicit revocation authorization
+  point. P1–P7 must be approved before implementation. Active shop status must
+  not enable the legacy public-read example or operational entitlement. This
+  documentation resolves no implementation subcriterion; D2 and ISS-016–020 stay open.
+- **Subsequent authorization, 2026-10-14:** The user approved P1–P7 in DEC-040–046
+  and authorized the bounded implementation and disposable fictional acceptance.
+  [SHOP_APPROVAL.md](docs/development/SHOP_APPROVAL.md) records its progress and
+  evidence; earlier proposal wording above is historical. G1, D2's wider gates,
+  production and ISS-016–020 remain open.
+- **Bounded review verified, 2026-10-14:** Final owned `maw3ady-identity-20261014132544-ba470c`
+  passes seven-migration reconstruction/rollback/types, 15 review API/five browser
+  groups, fresh identity/onboarding/MFA/account regressions and exact 91-source
+  hash comparison. [SHOP_APPROVAL.md](docs/development/SHOP_APPROVAL.md) preserves
+  failures, one focused review and corrections, including live post-lock authorization
+  barriers and their explicit post-authorization revocation limitation. Cleanup
+  preserves the fresh 34/60/10 baseline. Only this local fictional review/result
+  subcriterion is complete; no public/operational capability or wider gate is waived.
 - **Related open gates:** ISS-004 source conflicts, ISS-005 empty-slot concurrency,
   ISS-006 timezone specifications and ISS-007 scheduling privacy retain their
   own resolution criteria. ISS-016/017/018 are unaffected and remain open.

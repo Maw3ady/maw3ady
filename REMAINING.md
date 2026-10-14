@@ -86,14 +86,13 @@ its former pending-checkpoint item has been removed from unfinished work.
 4. Establish reviewed immutable geography publications and production controls;
    local fictional-catalog mechanics are verified in SHOP_ONBOARDING.md.
 5. D2 real administrator provisioning, sensitive MFA recovery and production access acceptance (local TOTP access is verified).
-6. Admin approval/rejection with audit logging.
-7. Shop category, service, staff, and hours setup.
-8. Public active-shop profile at `/[citySlug]/[shopSlug]`.
-9. Private availability endpoint using timezone-aware overlap logic.
-10. Transactional booking RPC/action with concurrency protection.
-11. Customer booking confirmation.
-12. Shop appointment dashboard with tenant isolation.
-13. Critical vertical-slice E2E test.
+6. Shop category, service, staff, and hours setup.
+7. Public active-shop profile at `/[citySlug]/[shopSlug]`.
+8. Private availability endpoint using timezone-aware overlap logic.
+9. Transactional booking RPC/action with concurrency protection.
+10. Customer booking confirmation.
+11. Shop appointment dashboard with tenant isolation.
+12. Critical vertical-slice E2E test.
 
 ## P1 — Phase 1 marketplace completeness
 
@@ -165,5 +164,8 @@ sensitive MFA-account recovery, factor replacement/removal, recovery codes, lost
 devices, break-glass access, distributed rate limiting and production acceptance.
 The provider's 401/insufficient_aal password-update refusal is not bypassed.
 
-Business admin features, shop review/approval, catalog adoption and nationwide
-completeness remain unapproved. ISS-016–020 stay open. No owned preview is running.
+Further business admin features, catalog adoption and nationwide completeness
+remain unapproved. P1–P7 local review/approval and read-only owner outcomes are
+verified in [SHOP_APPROVAL.md](docs/development/SHOP_APPROVAL.md); that completed
+bounded work is removed from unfinished implementation above. Approval grants no
+publication or operations. G1 and ISS-016–020 stay open. No owned preview is running.

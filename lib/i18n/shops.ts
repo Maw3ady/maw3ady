@@ -49,19 +49,27 @@ export const shopCopy = {
   success: "Application received. Your shop is awaiting review.",
   dashboardTitle: "Your shop applications",
   dashboardDescription:
-    "A private view of your pending applications. Shop operations become available in a later milestone.",
-  empty: "You have no pending applications available to this account.",
+    "A private view of your applications and decisions. Approval does not publish your shop or enable operations.",
+  empty: "You have no applications available to this account.",
   selectApplication: "Choose an application",
   viewApplication: "View application",
-  selectionHint: "Choose one of your pending applications to view its details.",
+  selectionHint: "Choose one of your applications to view its details.",
   selectionUnavailable: "This application is not available to this account.",
   pending: "Awaiting review",
+  outcomes: {
+    pending: "Awaiting review",
+    active: "Application approved",
+    rejected: "Application rejected",
+  },
+  rejectedBoundary:
+    "Editing, reopening, appeals and resubmission are not available here. The original URL remains reserved.",
+  decisionRecorded: "Decision recorded",
+  missingTrial: "Original trial information is unavailable.",
   reservedUrl: "Reserved URL (not published)",
   trial: "30-day trial",
   trialStart: "Started",
   trialEnd: "Ends",
-  expired:
-    "Trial expired. Your application is still pending; the trial has not restarted.",
+  expired: "Trial expired. The original trial has not restarted.",
   remaining: "days remaining",
   created: "Submitted",
   errors: {

@@ -11,7 +11,8 @@ wizard and pending-only selection/dashboard are verified locally with fictional
 fixtures in `docs/development/SHOP_ONBOARDING.md`.
 Geography reconciliation tooling produces separate unapproved review artifacts.
 Minimal admin TOTP routes/tooling now pass genuine disposable local acceptance.
-Real catalog adoption, business admin/operational routes, CI and deployment remain pending.
+Bounded application-review routes are now implemented; acceptance is recorded in
+SHOP_APPROVAL.md. Real catalog adoption, operational routes, CI and deployment remain pending.
 
 Sprint 0.2 recovery retains the unfinished dependency additions, including the
 project-local Supabase CLI. `supabase/config.toml` enables only the local database,
@@ -38,7 +39,7 @@ Maw3ady/
 │   ├── (marketing)/
 │   │   └── page.tsx                  # Minimal home page at /
 │   ├── account/page.tsx              # Provider-validated own profile only
-│   ├── dashboard/page.tsx            # Read-only owned pending selection/details
+│   ├── dashboard/page.tsx            # Read-only owned application/outcome selection
 │   ├── onboarding/page.tsx           # Verified memory wizard / unavailable catalog
 │   ├── api/
 │   │   └── health/
@@ -63,6 +64,7 @@ Maw3ady/
 │   │   ├── SCHEMA_SECURITY_REVIEW.md  # Design findings, access matrix, future gates
 │   │   ├── SHOP_ONBOARDING_CONTRACT.md # Approved mechanics; remaining data gate
 │   │   ├── SHOP_ONBOARDING.md         # Fictional-catalog implementation and evidence
+│   │   ├── SHOP_APPROVAL_CONTRACT.md  # Approved P1–P7 review/decision contract
 │   │   ├── SPRINT_0_2_RECOVERY.md      # Historical recovery and current verification
 │   │   └── data/                     # Review data only; no importer or runtime catalog
 │   │       ├── lebanon-localities-candidate.csv # Unapproved GeoNames records, flags
@@ -199,3 +201,26 @@ engine and source guards remain in force. No new production seed/config switch.
 The successful run and ownership-verified cleanup are recorded in ADMIN_MFA.md.
 Runtime evidence stays under ignored .supabase/identity-tests directories. No MFA
 screenshots or secret-bearing evidence are committed. No application preview remains.
+
+## Shop application review and decisions — 2026-10-14
+
+- `app/admin/shops/page.tsx`, `[id]/page.tsx`: private queue and detail.
+- `components/admin/shop-decision-form.tsx`: explicit confirmation and owner-visible reason; frozen component-memory retries.
+- `lib/admin/shop-review/{policy,server,actions}.ts` and focused policy/action tests: exact projections, live capability checks and protected command.
+- `lib/i18n/shop-review.ts`: review copy; existing owner copy/dashboard now expose read-only outcomes.
+- `supabase/migrations/20261014104622_shop_review_storage.sql`: immutable private receipts and compatible audit attribution.
+- `supabase/migrations/20261014104624_shop_review_commands.sql`: restricted roles, grants/RLS, four RPCs and forward timed-session helper correction.
+- `scripts/shop-review-harness.mjs`: guarded seven-migration reconstruction, rollback, grants and live types.
+- `tests/shop-review/acceptance.mjs`, `browser.mjs`: ordinary Auth/TOTP assertions, concurrency/revocation barriers and browser journeys.
+- `docs/development/SHOP_APPROVAL.md`: review, commands/results, hashes and cleanup evidence.
+
+The existing guarded runner dispatches `shop-review-db` and `shop-review-all`.
+Runtime evidence remains ignored under the owned project's `.supabase` directory.
+The existing pending-only RPC and onboarding policies are preserved; no real catalog,
+dependency, persistent configuration or previous migration is changed.
+
+The seven-migration generated public types add nullable audit admin attribution
+and the four review/result RPCs. `tests/e2e/account.mjs` exports its existing
+cookie decoder for transient browser-session assertions; its account flow is unchanged.
+The full guarded review run and scoped cleanup pass; exact inventory and evidence
+are recorded in `docs/development/SHOP_APPROVAL.md`.

@@ -563,3 +563,59 @@ open. No real catalog was adopted: **onboarding mechanics verified with fictiona
 locations**. The report contains exact commands, current hashes, all failed
 attempts and the final 35-file inventory (31 inherited plus four added to scope).
 Nothing was staged, committed, pushed or deployed.
+
+## 2026-10-14 — Shop application review implementation contract (proposal only)
+
+- [x] Verified clean main at 71cf6830c3b8226cb6a085b6f430eb6c923ad2b2, empty index,
+      repository identity and expected GitHub origin before documentation edits.
+- [x] Added [SHOP_APPROVAL_CONTRACT.md](docs/development/SHOP_APPROVAL_CONTRACT.md):
+      separate role/action permissions, self-review exclusion, exact projections,
+      lifecycle/owner outcomes, immutable trial/URL rules, atomic decision/audit,
+      retry/concurrency/revocation contract and later isolated acceptance plan.
+- [x] Surfaced the unapproved owner-only role policy, narrow DEC-035 extension,
+      owner-visible reason, deferred rejected edits and authorization-point timing
+      in one P1–P7 approval table. No new business authority is approved.
+- [x] Reviewed source references and local links/anchors; pinned Prettier check
+      for the new contract and Git whitespace checks pass. Historical evidence
+      and completed MFA review were preserved; no runtime suite was repeated.
+
+Validation commands: pinned Node 20.20.2 with
+`node_modules/prettier/bin/prettier.cjs --check docs/development/SHOP_APPROVAL_CONTRACT.md`;
+`git -c core.safecrlf=false diff --check`; local Node filesystem/heading validation
+of Markdown links in all seven changed documents; final Git inventory/index checks.
+Only documentation changed: DECISIONS.md, DONE.md, IMPLEMENTATION_CHECKLIST.md,
+ISSUES.md, REMAINING.md, STRUCTURE.md and the new contract. Existing trackers retain
+historical entries and unchecked implementation/acceptance gates.
+
+No application, migration, dependency, geography input or runtime evidence change.
+No database/Docker/WSL operation, preview, staging, commit, push or deployment.
+The 34-container/60-volume/10-network cleanup comparison is historical evidence,
+not a fresh inventory. D2 recovery/provisioning/delegation, real catalog and
+production gates and ISS-016–020 remain open. Acceptance remains **onboarding
+mechanics verified with fictional locations**; shop decisions are proposed only.
+
+## 2026-10-14 — Bounded shop application review and decisions
+
+- [x] Recorded the user-approved P1–P7 rules in DEC-040–046; inherited proposal
+  documentation and all real-data/recovery/provisioning gates remain preserved.
+- [x] Added two forward migrations, four restricted RPCs, exact projections, review
+  fingerprints, immutable decision receipts and atomic status/audit attribution.
+- [x] Implemented owner-admin queue/detail/decision UI and narrow read-only owner
+  outcomes with unchanged trials, URLs, submission quotas and pending replay rules.
+- [x] Corrected one focused independent review and concrete runtime findings;
+  failures and qualified diagnostic inferences remain in the acceptance report.
+- [x] Completed guarded `shop-review-all` on `maw3ady-identity-20261014132544-ba470c`:
+  14 identity SQL, 15 review API/five browser, nine onboarding API/nine browser,
+  nine MFA API/seven browser and 12 account browser groups. Seven-migration
+  seed-free reset, rollback probes, tracking/no-pending apply, grants/RLS/advisors
+  and live generated types passed. All 91 final runtime hashes match.
+- [x] Production build and 30 unit tests pass on unchanged final application
+  inputs; final lint, strict TypeScript, formatting and harness guards pass.
+- [x] Ownership-verified cleanup preserved the fresh 34-container/60-volume/10-network
+  baseline, including stopped resources; zero differences and no preview remain.
+
+[SHOP_APPROVAL.md](docs/development/SHOP_APPROVAL.md) records exact commands,
+results, source/configuration hashes, focused review corrections, cleanup and the
+35-file inventory. Acceptance is **onboarding mechanics verified with fictional
+locations**. No publication, operations, paid entitlement or sensitive MFA recovery
+is enabled; G1, D2 and ISS-016–020 remain open. Nothing staged, committed or pushed.

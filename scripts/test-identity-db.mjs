@@ -1,7 +1,11 @@
 // Identity-only modes preserve the immutable identity type shapes. Explicit
 // onboarding modes generate the expanded catalog only on their owned target.
 import assert from "node:assert/strict";
-import { allMigrations, reconstructAdmin } from "./admin-harness.mjs";
+import {
+  reviewMigrations,
+  reconstructShopReview,
+} from "./shop-review-harness.mjs";
+import { reconstructAdmin } from "./admin-harness.mjs";
 import {
   assertIdentityTypes,
   identityMigration,
@@ -176,6 +180,10 @@ async function sourceHashes(application = false) {
     "types/database.types.ts",
     "scripts/onboarding-harness.mjs",
     "scripts/admin-harness.mjs",
+    "scripts/shop-review-harness.mjs",
+    "tests/shop-review/acceptance.mjs",
+    "tests/shop-review/browser.mjs",
+    ...reviewMigrations.slice(-2).map((f) => `supabase/migrations/${f}`),
     "tests/admin/acceptance.mjs",
     "tests/admin/browser.mjs",
     "tests/admin/totp.mjs",
@@ -1568,7 +1576,7 @@ async function verify(state) {
     .sort();
   assert.deepEqual(
     available,
-    allMigrations,
+    reviewMigrations,
     "Review the harness scope before adding other migrations",
   );
   const files = [identityMigration];
@@ -1945,6 +1953,34 @@ async function applicationAcceptance(state) {
             sourceHashes: state.sourceHashes,
           },
         );
+        if (state.shopReview) {
+          const { runShopReviewApiTests } =
+            await import("../tests/shop-review/acceptance.mjs");
+          const { runShopReviewBrowserTests } =
+            await import("../tests/shop-review/browser.mjs");
+          const options = {
+            appUrl: runtime.appUrl,
+            apiUrl,
+            mailUrl,
+            anonKey,
+            connect: () => connect(state),
+            assertCleanDiagnostics: (values) =>
+              runtime.assertCleanDiagnostics(values),
+          };
+          const api = await runShopReviewApiTests(options);
+          await json(
+            path.join(directory(state.project), "shop-review-api-results.json"),
+            { ...api, sourceHashes: state.sourceHashes },
+          );
+          const browser = await runShopReviewBrowserTests(options);
+          await json(
+            path.join(
+              directory(state.project),
+              "shop-review-browser-results.json",
+            ),
+            { ...browser, sourceHashes: state.sourceHashes },
+          );
+        }
         const { runOnboardingBrowserTests } =
           await import("../tests/e2e/onboarding.mjs");
         const browserAcceptance = await runOnboardingBrowserTests({
@@ -1997,6 +2033,7 @@ async function applicationAcceptance(state) {
           { ...browser, sourceHashes: state.sourceHashes },
         );
       }
+
       const { runAccountBrowserTests } =
         await import("../tests/e2e/account.mjs");
       results = await runAccountBrowserTests({
@@ -2468,6 +2505,8 @@ try {
       "onboarding-db",
       "admin-all",
       "admin-db",
+      "shop-review-all",
+      "shop-review-db",
       "abort-interrupted",
     ].includes(mode),
     "Use all, app-all, app-preview, app-stop <project>, abort-interrupted <project>, prepare, inspect <project>, verify <project>, assert <project>, cleanup <project>, compare <project>, or selftest",
@@ -2502,6 +2541,8 @@ try {
       "onboarding-db",
       "admin-all",
       "admin-db",
+      "shop-review-all",
+      "shop-review-db",
     ].includes(mode)
   ) {
     assert(
@@ -2512,11 +2553,16 @@ try {
     const state = await prepare(
       mode.startsWith("app-") ||
         mode.startsWith("onboarding-") ||
-        mode.startsWith("admin-"),
+        mode.startsWith("admin-") ||
+        mode.startsWith("shop-review-"),
       mode === "app-preview",
-      mode.startsWith("onboarding-") || mode.startsWith("admin-"),
-      mode.startsWith("admin-"),
+      mode.startsWith("onboarding-") ||
+        mode.startsWith("admin-") ||
+        mode.startsWith("shop-review-"),
+      mode.startsWith("admin-") || mode.startsWith("shop-review-"),
     );
+    state.shopReview = mode.startsWith("shop-review-");
+    await saveState(state);
     if (mode !== "prepare") {
       let failure;
       try {
@@ -2547,7 +2593,23 @@ try {
             inventory,
             json,
           });
-        if (state.application && !["onboarding-db", "admin-db"].includes(mode))
+        if (state.shopReview)
+          await reconstructShopReview(state, {
+            root,
+            directory,
+            owned,
+            connect,
+            saveState,
+            supabase,
+            creationOperation,
+            sourceHashes,
+            inventory,
+            json,
+          });
+        if (
+          state.application &&
+          !["onboarding-db", "admin-db", "shop-review-db"].includes(mode)
+        )
           await applicationAcceptance(state);
       } catch (error) {
         failure = error;

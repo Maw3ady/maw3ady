@@ -50,6 +50,7 @@ export type Database = {
       audit_log: {
         Row: {
           action: string;
+          actor_admin_id: string | null;
           actor_type: string;
           actor_user_id: string;
           created_at: string;
@@ -60,6 +61,7 @@ export type Database = {
         };
         Insert: {
           action: string;
+          actor_admin_id?: string | null;
           actor_type: string;
           actor_user_id: string;
           created_at?: string;
@@ -70,6 +72,7 @@ export type Database = {
         };
         Update: {
           action?: string;
+          actor_admin_id?: string | null;
           actor_type?: string;
           actor_user_id?: string;
           created_at?: string;
@@ -605,7 +608,26 @@ export type Database = {
     Functions: {
       admin_access_state: { Args: never; Returns: string };
       admin_landing: { Args: never; Returns: Json };
+      admin_shop_application_detail: {
+        Args: { shop_id: string };
+        Returns: Json;
+      };
+      admin_shop_application_queue: {
+        Args: { cursor?: Json; page_size?: number };
+        Returns: Json;
+      };
+      decide_shop_application: {
+        Args: {
+          decision: string;
+          expected_review_token: string;
+          rejection_reason: string;
+          request_id: string;
+          shop_id: string;
+        };
+        Returns: Json;
+      };
       onboarding_catalog: { Args: never; Returns: Json };
+      owner_shop_applications: { Args: never; Returns: Json };
       pending_shop_applications: { Args: never; Returns: Json };
       submit_shop_application: {
         Args: { application: Json; request_id: string };

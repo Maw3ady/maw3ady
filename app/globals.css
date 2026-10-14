@@ -604,3 +604,10 @@ body {
     transition: none;
   }
 }
+
+.shop-review-card {
+  overflow-wrap: anywhere;
+}
+.shop-review-card fieldset {
+  min-inline-size: 0;
+}

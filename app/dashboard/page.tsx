@@ -3,6 +3,8 @@ import { loadOwnerApplications } from "@/lib/shops/server";
 import { selectPendingApplication } from "@/lib/shops/policy";
 import { shopCopy as copy } from "@/lib/i18n/shops";
 import { en } from "@/lib/i18n/en";
+import { serviceCopy } from "@/lib/i18n/services";
+import { loadServiceCatalog } from "@/lib/services/server";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 const date = (value: string | null) =>
@@ -21,6 +23,10 @@ export default async function DashboardPage({
     applications ?? [],
     (await searchParams).shop,
   );
+  const serviceAccess =
+    selected?.status === "active"
+      ? await loadServiceCatalog({ shop_id: selected.shop_id, page_size: 1 })
+      : null;
   return (
     <div className="account-shell">
       <header className="account-navigation">
@@ -85,6 +91,11 @@ export default async function DashboardPage({
                   {copy.outcomes[shop.status]}
                 </span>
                 <h2>{shop.name}</h2>
+                {serviceAccess && (
+                  <Link href={`/dashboard/services?shop=${shop.shop_id}`}>
+                    {serviceCopy.title}
+                  </Link>
+                )}
                 {shop.status === "rejected" && <p>{copy.rejectedBoundary}</p>}
                 <p>{shop.description}</p>
                 <dl className="shop-summary">

@@ -619,3 +619,79 @@ results, source/configuration hashes, focused review corrections, cleanup and th
 35-file inventory. Acceptance is **onboarding mechanics verified with fictional
 locations**. No publication, operations, paid entitlement or sensitive MFA recovery
 is enabled; G1, D2 and ISS-016–020 remain open. Nothing staged, committed or pushed.
+
+## 2026-10-14 — Owner service-management contract and documentation reconciliation
+
+- [x] Verified clean `main`, empty index, expected origin and HEAD
+  `27aa5ab15ae5e9a61f555c12371cac5f8bc62d30` before editing. Read mandatory
+  governance sources in order and inspected actual migrations, subscriptions,
+  authorization helpers, owner projections/routes and nearby tests.
+- [x] Added [OWNER_SERVICE_MANAGEMENT_CONTRACT.md](docs/development/OWNER_SERVICE_MANAGEMENT_CONTRACT.md):
+  exact owner/capability and trial matrices, field/projection constraints, private
+  activation/archive, versioned retries, atomic audit/history, fresh authorization
+  timing and one bounded future implementation/acceptance/review task. S1–S6 are
+  unapproved; no capability or new product decision is marked implemented.
+- [x] Reconciled README with the current local identity/onboarding/MFA/review
+  checkpoint. Added supersession pointers beside historical proposal status in
+  DECISIONS, ISSUES and the schema/security review. Original decisions, historical
+  evidence and this log's earlier entries are preserved.
+- [x] Explicitly surfaced the seven-day billing grace versus free-trial access
+  choice, late-approval/no-renewal consequence, legacy broad role/public grants,
+  online-bookable defaults, form/SQL limit differences and mutable/cascading
+  history examples. Recommended resolutions remain proposals.
+
+Validation performed with pinned Node 20.20.2 and repository Prettier 3.9.6:
+`node_modules/prettier/bin/prettier.cjs --check README.md docs/development/OWNER_SERVICE_MANAGEMENT_CONTRACT.md`
+passes. Existing tracker formatting is retained to avoid unrelated reflow. Local
+Node filesystem/Markdown-heading checks cover links/anchors in all ten changed
+documents; whitespace checks cover tracked diffs and the new contract.
+`git -c core.safecrlf=false diff --check` passes (exit 0). The explicit new-file
+`git diff --no-index --check -- NUL docs/development/OWNER_SERVICE_MANAGEMENT_CONTRACT.md`
+returns the expected diff exit 1 with no whitespace diagnostics; the local
+new-content whitespace/fence check also has zero findings. Final inventory/index
+checks confirm documentation-only scope. No application/runtime suite was repeated.
+
+Read-only SHA-256 comparison: all 91 runtime inputs in SHOP_APPROVAL.md still
+match its successful historical evidence; no mismatch. Eight original acceptance/
+study reports and approved contracts checked before/after remain byte-identical.
+This is fresh source-preservation evidence, not fresh runtime acceptance. Docker
+34/60/10 cleanup comparisons remain historical; no engine inventory was queried.
+
+Exact task inventory (nine modified tracked files and one new contract):
+`README.md`, `DECISIONS.md`, `DONE.md`, `IMPLEMENTED.md`, `REMAINING.md`,
+`ISSUES.md`, `IMPLEMENTATION_CHECKLIST.md`, `STRUCTURE.md`,
+`docs/development/SCHEMA_SECURITY_REVIEW.md`,
+`docs/development/OWNER_SERVICE_MANAGEMENT_CONTRACT.md` (new). No application,
+migration, type, dependency, geography input or runtime-artifact change. No
+database/Docker/WSL/remote/deployment operation, preview, stage, commit or push.
+
+DEC-001–046 remain unchanged. Geography adoption/maintenance/nationwide coverage,
+publication/booking/billing, delegation, D2 provisioning/recovery, production and
+ISS-016–020 remain open. Existing acceptance remains **onboarding mechanics
+verified with fictional locations**; owner service management is proposed only.
+
+## 2026-10-14 — Private owner service management, isolated acceptance
+
+- Completed approved S1–S6 / DEC-047–052 with two forward migrations, four
+  restricted RPCs, exact private projections and owner list/detail/create/edit/
+  activation/archive UI. Existing seven migrations and dependency pins are unchanged.
+- Original consistent trial controls new writes; authorized reads and exact
+  immutable receipt recovery survive expiry/unavailable entitlement. Receipt,
+  audit and required price/duration/buffer history commit atomically.
+- Fresh evidence: 14 service API groups, 12 observed authorization/expiry barriers,
+  nine browser groups at 320/390/1440 widths, reconstruction/rollback/grants/RLS/
+  generated types and no advisor issues. Affected onboarding/review evidence is
+  reused only with the exact input comparisons in the report.
+- One focused independent review and targeted corrections completed, including
+  positive password AMR for provider OTP recovery/confirmation separation.
+  Normal AAL1/AAL2 sessions work; OTP-only sessions require separate password login.
+- Unit tests: 36/36; lint, typecheck, formatting and production build passed.
+  Failed attempts and harness corrections are preserved, not relabeled as passes.
+- Fresh cleanup preserved all 34 containers, 60 volumes and 10 networks, including
+  27 non-running containers. Stable metadata matches the original fresh baseline;
+  no owned preview remains. No staging, commit, push, deployment or shared maintenance.
+- Acceptance: **isolated service mechanics with fictional locations**. Onboarding
+  remains **onboarding mechanics verified with fictional locations**. Geography,
+  billing, publication/booking, delegation, D2 provisioning/recovery, legal retention,
+  production and ISS-016–020 stay open. Exact files, commands, failures, source
+  hashes and cleanup: [OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).

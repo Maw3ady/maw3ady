@@ -86,7 +86,11 @@ its former pending-checkpoint item has been removed from unfinished work.
 4. Establish reviewed immutable geography publications and production controls;
    local fictional-catalog mechanics are verified in SHOP_ONBOARDING.md.
 5. D2 real administrator provisioning, sensitive MFA recovery and production access acceptance (local TOTP access is verified).
-6. Shop category, service, staff, and hours setup.
+6. Define and separately authorize the next shop-setup capability: category
+   editing, staff, hours and public profiles remain unfinished. Private service
+   mechanics are locally verified in [OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).
+   Billing/renewal and production acceptance remain separate gates; late-approved
+   shops can have no write window under the original-trial-only service rule.
 7. Public active-shop profile at `/[citySlug]/[shopSlug]`.
 8. Private availability endpoint using timezone-aware overlap logic.
 9. Transactional booking RPC/action with concurrency protection.

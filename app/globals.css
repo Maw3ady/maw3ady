@@ -611,3 +611,44 @@ body {
 .shop-review-card fieldset {
   min-inline-size: 0;
 }
+
+.service-fields {
+  border: 0;
+  padding: 0;
+  min-inline-size: 0;
+  display: grid;
+  gap: 1rem;
+}
+.service-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.service-lifecycle {
+  margin-block: 1.5rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--border, #d8ded9);
+}
+.service-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+.service-confirm input {
+  flex: 0 0 auto;
+  margin-block-start: 0.3rem;
+}
+.service-list {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.service-fields:disabled {
+  opacity: 0.75;
+}
+@media (max-width: 400px) {
+  .service-numbers {
+    grid-template-columns: 1fr;
+  }
+}

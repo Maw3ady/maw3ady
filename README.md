@@ -1,27 +1,51 @@
 # Maw3ady
 
-**Maw3ady** is Lebanon's booking marketplace and shop-management SaaS for personal-care services. Customers discover shops and book appointments; shops manage services, staff, schedules, deposits, customers, and appointments; Maw3ady administrators approve shops, oversee subscriptions, handle fraud and disputes, and audit sensitive operations.
+**Maw3ady** is being built as Lebanon's booking marketplace and shop-management SaaS for personal-care services. The intended product supports customer booking, shop operations and restricted platform administration. The implemented local subset is listed below; this description is not a claim that the full marketplace works.
 
 > Canonical implementation name: **Maw3ady**. `Mawaedi` appears only in historical source documents.
 
 ## Current status
 
-**Sprint 0.1 is implemented and committed** as `65db96c`: a minimal Next.js 15
-application, health route, and development tooling. Sprint 0.2 dependency
-recovery and verified local Supabase runtime are recorded in
-[the recovery report](docs/development/SPRINT_0_2_RECOVERY.md). The local foundation
-passes startup, loopback, endpoint, and volume-preserving stop/start checks;
-`ISS-015` is resolved. This does not complete the broader Sprint 0 release gate.
-Targeted dependency remediation patches Next.js to `15.5.27`. Fresh application
-checks and the production dependency audit pass; the full audit still reports
-7 high and 2 moderate entries from 2 advisories (`ISS-017` remains open).
-Successful application checks do not establish dependency safety.
+Current local work builds on checkpoint `27aa5ab15ae5e9a61f555c12371cac5f8bc62d30`:
 
-The identity foundation and local Auth/API checkpoint are committed. The local
-email/password account milestone now adds genuine browser signup/confirmation,
-login/logout, password recovery/reset and permitted profile editing. See
-[account evidence and preview commands](docs/development/ACCOUNT_AUTH.md).
-This creates no business membership and is not production authorization.
+- Identity permissions and server-only HttpOnly email/password account flows have
+  isolated SQL/Auth/API/browser evidence: signup, confirmation, login/logout,
+  ordinary account recovery/reset and permitted own-profile editing. See
+  [account acceptance](docs/development/ACCOUNT_AUTH.md).
+- [Shop onboarding](docs/development/SHOP_ONBOARDING.md) creates a pending shop,
+  accepted owner, original 30-day trial and audit atomically, with creation limits
+  and authorized idempotent retries. **Onboarding mechanics verified with
+  fictional locations**; no real catalog is adopted and normal onboarding fails
+  closed without usable approved geography.
+- [Geography tooling](docs/development/GEOGRAPHY_DATA_DECISION.md) reproduces
+  evidence-backed proposals and rejects the current candidate for adoption.
+  Real mappings, URL choices, maintenance ownership and nationwide completeness
+  remain unapproved/unresolved.
+- [Admin TOTP](docs/development/ADMIN_MFA.md) and
+  [shop application review](docs/development/SHOP_APPROVAL.md) have isolated local
+  acceptance: live owner-role admin authorization, conflict exclusions, atomic
+  approval/rejection and read-only owner outcomes. Approval preserves trial dates
+  and does not enable publication, booking, operations or paid entitlement.
+
+[Owner service management](docs/development/OWNER_SERVICE_MANAGEMENT_CONTRACT.md)
+S1–S6 is implemented under DEC-047–052 with
+[isolated service mechanics verified with fictional locations](docs/development/OWNER_SERVICES.md):
+verified accepted owners can read approved shops’ private catalogs, make
+versioned changes during the original trial, activate privately and archive
+terminally. Receipts, audit and required history are atomic. Authorized reads and
+exact receipt recovery survive lost write entitlement; trials never restart.
+OTP-only confirmation/recovery sessions require a separate password login.
+Staff/hours, public shop profiles, availability, booking and the billing lifecycle
+remain unimplemented. D2 provisioning/recovery/delegation and production gates
+stay open; MFA-account password recovery remains blocked by the recorded provider
+`401 / insufficient_aal` behavior, with no bypass.
+
+The [Sprint 0.2 recovery report](docs/development/SPRINT_0_2_RECOVERY.md) and later
+acceptance reports preserve their dated checks. Dependency audit figures there
+are historical, not a fresh audit or safety claim. ISS-016–020 and the broader
+release gates remain open. The earlier documentation-only task made no runtime
+claims. Fresh service checks and ownership baselines are recorded separately in
+[OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).
 
 No application feature, database migration, authentication flow, Supabase environment, or Vercel deployment should be considered implemented until it appears in `IMPLEMENTED.md` with test evidence.
 
@@ -31,7 +55,7 @@ The first release focuses on the complete marketplace loop:
 
 > A shop can onboard, an administrator can approve it, a customer can book an appointment, and the shop can see that appointment.
 
-Phase 1 then adds service/staff management, deposits and receipt review, Whish subscription billing, transactional email, dashboards, audit logging, monitoring, backup, and production hardening.
+Remaining Phase 1 work includes staff/hours, public service catalogs, deposits and receipt review, Whish subscription billing, transactional email, operational dashboards, wider audit coverage, monitoring, backup, and production hardening.
 
 ## Canonical stack
 
@@ -79,12 +103,12 @@ Start with:
 
 ## Planned environments
 
-| Environment | Application | Supabase | Purpose |
-|---|---|---|---|
-| Local | `http://localhost:3000` | Local Supabase CLI stack | Development and integration tests |
-| Preview | Vercel preview URL | Staging project with isolated test data where safe | Pull-request review |
-| Staging | `https://staging.maw3ady.com` | `maw3ady-staging` | Release validation |
-| Production | `https://maw3ady.com` | `maw3ady-production` | Live service |
+| Environment | Application                   | Supabase                                           | Purpose                           |
+| ----------- | ----------------------------- | -------------------------------------------------- | --------------------------------- |
+| Local       | `http://localhost:3000`       | Local Supabase CLI stack                           | Development and integration tests |
+| Preview     | Vercel preview URL            | Staging project with isolated test data where safe | Pull-request review               |
+| Staging     | `https://staging.maw3ady.com` | `maw3ady-staging`                                  | Release validation                |
+| Production  | `https://maw3ady.com`         | `maw3ady-production`                               | Live service                      |
 
 Preview environments must never use production secrets or production data.
 
@@ -138,6 +162,13 @@ onboarding fails closed without reviewed catalog data; the unapproved geography
 candidate is never imported. A pending application grants no operational dashboard
 or admin approval capability.
 
+DEC-044's later [owner-result extension](docs/development/SHOP_APPROVAL_CONTRACT.md#owner-result-and-rejected-applications)
+supersedes the onboarding milestone's pending-only **dashboard** scope: the
+current read-only dashboard also shows approved/rejected outcomes. The original
+pending RPC and submission replay restrictions remain unchanged. Admin review
+commands and their separate authorization are documented in
+[SHOP_APPROVAL.md](docs/development/SHOP_APPROVAL.md).
+
 ## Local Supabase status
 
 The project-local Supabase CLI is pinned to `2.110.0`. Use
@@ -145,15 +176,16 @@ The project-local Supabase CLI is pinned to `2.110.0`. Use
 guide's global npm installation example is superseded by the current official
 project-local installation guidance linked in the recovery report.
 
-Project `maw3ady-local-65db96c` is verified on the dedicated loopback network:
+Project `maw3ady-local-65db96c` has recorded verification on the dedicated loopback network:
 API `http://127.0.0.1:55321`, PostgreSQL `127.0.0.1:55322`, and Studio
 `http://127.0.0.1:55323`. Use the exact scoped commands and ownership checks in
 [the local runbook](docs/development/LOCAL_SUPABASE.md), including `--network-id`
 on every start. Normal scoped stop preserves the named database volume.
 
-Application migrations/seeds and optional services are disabled. Unrelated
-ERP/MSP and image-delivery resources remain untouched. `ISS-016` and `ISS-017`
-remain open; `ISS-018` separately records shared Docker Desktop maintenance.
+In that persistent configuration, application migrations/seeds and optional
+services are disabled; the later application migrations were accepted only on
+owned disposable targets. Resource-preservation comparisons in those reports are
+historical. `ISS-016` and `ISS-017` remain open; `ISS-018` separately records shared Docker Desktop maintenance.
 Persistent-project reset, remote Supabase operations, and deployment remain out
 of scope; the documented disposable acceptance modes have separate reset authority.
 

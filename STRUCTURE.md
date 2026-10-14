@@ -224,3 +224,25 @@ and the four review/result RPCs. `tests/e2e/account.mjs` exports its existing
 cookie decoder for transient browser-session assertions; its account flow is unchanged.
 The full guarded review run and scoped cleanup pass; exact inventory and evidence
 are recorded in `docs/development/SHOP_APPROVAL.md`.
+
+## Owner service contract — approved scope, 2026-10-14
+
+- `docs/development/OWNER_SERVICE_MANAGEMENT_CONTRACT.md`: approved S1–S6
+  capabilities, exact subscription/field/projection rules, command/transaction
+  design, approval table and bounded future implementation/acceptance task.
+- README and current trackers distinguish verified local review/outcomes from
+  approved private service access; historical proposal pointers identify later
+  approved scope without replacing original evidence.
+
+The preceding documentation task added no executable changes. The separately
+authorized implementation below extends that work; existing acceptance reports
+and reference/source inputs remain preserved.
+
+## Private owner service implementation
+
+- `supabase/migrations/20261014160502_owner_service_storage.sql`: private service aggregate, immutable receipts/history and exact audit extension.
+- `supabase/migrations/20261014160503_owner_service_commands.sql`: restricted identity/read/command roles, RLS, exact four RPCs and fresh post-lock authorization.
+- `lib/services/{policy,server,actions}.ts`, `lib/i18n/services.ts`: strict schemas, protected provider-validated reads/actions and English copy.
+- `components/services/{catalog-shell,service-form}.tsx`, `app/dashboard/services/{page,new/page,[id]/page}.tsx`: explicit-shop private catalog, versioned forms and memory-only exact retry.
+- `scripts/service-harness.mjs`, `tests/services/{acceptance,api,browser}.mjs`, `tests/services/policy.test.ts`: guarded reconstruction, permission/boundary/rollback/barrier/API/browser acceptance and field-policy tests.
+- `docs/development/OWNER_SERVICES.md`: actual checks, failures/corrections, review, source hashes, inherited inventory and resource preservation.

@@ -203,6 +203,128 @@ export type Database = {
         };
         Relationships: [];
       };
+      service_price_history: {
+        Row: {
+          buffer_minutes: number;
+          changed_by: string;
+          created_at: string;
+          duration_minutes: number;
+          effective_from: string;
+          id: string;
+          price_usd: number;
+          service_id: string;
+          shop_id: string;
+          version: number;
+        };
+        Insert: {
+          buffer_minutes: number;
+          changed_by: string;
+          created_at: string;
+          duration_minutes: number;
+          effective_from: string;
+          id?: string;
+          price_usd: number;
+          service_id: string;
+          shop_id: string;
+          version: number;
+        };
+        Update: {
+          buffer_minutes?: number;
+          changed_by?: string;
+          created_at?: string;
+          duration_minutes?: number;
+          effective_from?: string;
+          id?: string;
+          price_usd?: number;
+          service_id?: string;
+          shop_id?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "service_price_history_service_id_shop_id_fkey";
+            columns: ["service_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "services";
+            referencedColumns: ["id", "shop_id"];
+          },
+        ];
+      };
+      services: {
+        Row: {
+          buffer_minutes: number;
+          category: Database["public"]["Enums"]["shop_category"];
+          created_at: string;
+          created_by: string;
+          deleted_at: string | null;
+          deleted_by: string | null;
+          description: string | null;
+          display_order: number;
+          duration_minutes: number;
+          id: string;
+          is_active: boolean;
+          name: string;
+          price_usd: number;
+          shop_id: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Insert: {
+          buffer_minutes?: number;
+          category: Database["public"]["Enums"]["shop_category"];
+          created_at?: string;
+          created_by: string;
+          deleted_at?: string | null;
+          deleted_by?: string | null;
+          description?: string | null;
+          display_order?: number;
+          duration_minutes: number;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          price_usd: number;
+          shop_id: string;
+          updated_at?: string;
+          updated_by: string;
+          version?: number;
+        };
+        Update: {
+          buffer_minutes?: number;
+          category?: Database["public"]["Enums"]["shop_category"];
+          created_at?: string;
+          created_by?: string;
+          deleted_at?: string | null;
+          deleted_by?: string | null;
+          description?: string | null;
+          display_order?: number;
+          duration_minutes?: number;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          price_usd?: number;
+          shop_id?: string;
+          updated_at?: string;
+          updated_by?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "services_shop_id_category_fkey";
+            columns: ["shop_id", "category"];
+            isOneToOne: false;
+            referencedRelation: "shop_categories";
+            referencedColumns: ["shop_id", "category"];
+          },
+          {
+            foreignKeyName: "services_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       shop_categories: {
         Row: {
           category: Database["public"]["Enums"]["shop_category"];
@@ -616,6 +738,20 @@ export type Database = {
         Args: { cursor?: Json; page_size?: number };
         Returns: Json;
       };
+      change_owner_service: {
+        Args: {
+          change: Json;
+          expected_version: number;
+          request_id: string;
+          service_id: string;
+          shop_id: string;
+        };
+        Returns: Json;
+      };
+      create_owner_service: {
+        Args: { fields: Json; request_id: string; shop_id: string };
+        Returns: Json;
+      };
       decide_shop_application: {
         Args: {
           decision: string;
@@ -627,6 +763,19 @@ export type Database = {
         Returns: Json;
       };
       onboarding_catalog: { Args: never; Returns: Json };
+      owner_service_catalog: {
+        Args: {
+          cursor?: Json;
+          filter?: string;
+          page_size?: number;
+          shop_id: string;
+        };
+        Returns: Json;
+      };
+      owner_service_detail: {
+        Args: { service_id: string; shop_id: string };
+        Returns: Json;
+      };
       owner_shop_applications: { Args: never; Returns: Json };
       pending_shop_applications: { Args: never; Returns: Json };
       submit_shop_application: {

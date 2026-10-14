@@ -6,38 +6,38 @@
 
 This file gives Codex a compact list of durable decisions. Add new decisions at the end. To change one, mark it superseded and add a replacement; do not erase decision history.
 
-| ID | Decision | Status | Source/rationale |
-|---|---|---|---|
-| DEC-001 | The canonical product name is **Maw3ady**. Legacy `Mawaedi` text is not used in new implementation. | Locked | Readiness §§2–4 |
-| DEC-002 | Production is `maw3ady.com`; staging is `staging.maw3ady.com`; local is `localhost:3000`. | Locked | Readiness §3 |
-| DEC-003 | Use one Next.js 15 App Router application with strict TypeScript. | Locked | Readiness §28; frontend architecture |
-| DEC-004 | Use Supabase for PostgreSQL, Auth, RLS, Storage, Realtime, RPCs, Edge Functions, and scheduled database work. | Locked | Supabase setup and architecture sources |
-| DEC-005 | Use Vercel for the Next.js application and previews, with compute in Frankfurt where supported. | Locked | Deployment source |
-| DEC-006 | Use GitHub for source control, pull requests, CI, migration history, and releases. | Locked | Deployment/testing sources |
-| DEC-007 | Use Node.js 20.x and npm unless an explicit later decision changes package management before scaffolding. | Active | Deployment examples consistently use npm and Node 20 |
-| DEC-008 | Phase 1 auth is email/password and Google OAuth with secure Supabase sessions. | Locked | Readiness §5 |
-| DEC-009 | Email verification is required before a customer's first booking and full shop-dashboard access. | Locked | Readiness §6 |
-| DEC-010 | Administrators require verified email and TOTP MFA. | Locked | Readiness §§5–6 |
-| DEC-011 | User capabilities are derived from `customers`, `shop_members`, and `admin_users`; one auth user may have multiple contexts. | Locked | Readiness §7 |
-| DEC-012 | Phase 1 public shop routes use `/[citySlug]/[shopSlug]`; shop uniqueness is `(city_slug, slug)`. | Locked | Readiness §§8–9 |
-| DEC-013 | Store all timestamps in UTC and calculate business rules in the shop timezone; default `Asia/Beirut`. | Locked | Readiness §14 |
-| DEC-014 | Default availability slot interval is 15 minutes. | Locked | Readiness §15 |
-| DEC-015 | Every time conflict uses `existing.start < requested.end AND existing.end > requested.start`. | Locked | Readiness §§12–13, 17 |
-| DEC-016 | “Any available” is represented by a null requested staff ID; assign a real eligible staff member transactionally. | Locked | Readiness §16 |
-| DEC-017 | Public availability never exposes raw appointments, staff hours, staff time off, resource unavailability, or appointment resources. | Locked | Readiness §§18–19 |
-| DEC-018 | Booking creation uses a transaction or transactional RPC and repeats every availability and authorization check. | Locked | Readiness §§22–23 |
-| DEC-019 | Deposit-required appointments begin `pending_deposit` and hold the slot; other bookings begin `confirmed`. | Locked | Readiness §24 |
-| DEC-020 | Customer service payments and deposits are offline in Phase 1. | Locked | Readiness §25 |
-| DEC-021 | Whish payment links are used for shop subscription invoices, with no automatic recurrence in Phase 1. | Locked | Readiness §§25–26 |
-| DEC-022 | Trial is 30 days; subscription pricing is $35 monthly or $357 annually. | Locked | Vision/revenue model |
-| DEC-023 | Phase 1 UI is English-only, with externalized strings and logical CSS properties for future Arabic RTL and French. | Locked | Readiness §29 |
-| DEC-024 | Brand palette is `#204a43`, `#76957e`, `#ba3531`, and `#e0ab93`; style is “modern editorial meets Levantine warmth.” | Locked | Readiness §30; design sources |
-| DEC-025 | Public images are limited to JPEG/PNG/WebP; receipt and verification rules follow the readiness addendum. | Locked | Readiness §31 |
-| DEC-026 | Migrations are ordered, clean-reset safe, and applied once per tracked environment. | Locked | Readiness §§10–11 |
-| DEC-027 | Every schema change must pass local `supabase db reset`; staging is verified before production. | Locked | Readiness §10 |
-| DEC-028 | Testing prioritizes availability, booking, timezone/DST, RLS, deposits, subscription lifecycle, file validation, and webhook idempotency. | Locked | Readiness §33; testing strategy |
-| DEC-029 | Monitoring and backup are launch requirements, not post-launch enhancements. | Locked | Readiness §§34–35 |
-| DEC-030 | The first implementation milestone is the shop-onboard → admin-approve → customer-book → shop-see loop. | Locked | Readiness §39 |
+| ID      | Decision                                                                                                                                  | Status | Source/rationale                                     |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------- |
+| DEC-001 | The canonical product name is **Maw3ady**. Legacy `Mawaedi` text is not used in new implementation.                                       | Locked | Readiness §§2–4                                      |
+| DEC-002 | Production is `maw3ady.com`; staging is `staging.maw3ady.com`; local is `localhost:3000`.                                                 | Locked | Readiness §3                                         |
+| DEC-003 | Use one Next.js 15 App Router application with strict TypeScript.                                                                         | Locked | Readiness §28; frontend architecture                 |
+| DEC-004 | Use Supabase for PostgreSQL, Auth, RLS, Storage, Realtime, RPCs, Edge Functions, and scheduled database work.                             | Locked | Supabase setup and architecture sources              |
+| DEC-005 | Use Vercel for the Next.js application and previews, with compute in Frankfurt where supported.                                           | Locked | Deployment source                                    |
+| DEC-006 | Use GitHub for source control, pull requests, CI, migration history, and releases.                                                        | Locked | Deployment/testing sources                           |
+| DEC-007 | Use Node.js 20.x and npm unless an explicit later decision changes package management before scaffolding.                                 | Active | Deployment examples consistently use npm and Node 20 |
+| DEC-008 | Phase 1 auth is email/password and Google OAuth with secure Supabase sessions.                                                            | Locked | Readiness §5                                         |
+| DEC-009 | Email verification is required before a customer's first booking and full shop-dashboard access.                                          | Locked | Readiness §6                                         |
+| DEC-010 | Administrators require verified email and TOTP MFA.                                                                                       | Locked | Readiness §§5–6                                      |
+| DEC-011 | User capabilities are derived from `customers`, `shop_members`, and `admin_users`; one auth user may have multiple contexts.              | Locked | Readiness §7                                         |
+| DEC-012 | Phase 1 public shop routes use `/[citySlug]/[shopSlug]`; shop uniqueness is `(city_slug, slug)`.                                          | Locked | Readiness §§8–9                                      |
+| DEC-013 | Store all timestamps in UTC and calculate business rules in the shop timezone; default `Asia/Beirut`.                                     | Locked | Readiness §14                                        |
+| DEC-014 | Default availability slot interval is 15 minutes.                                                                                         | Locked | Readiness §15                                        |
+| DEC-015 | Every time conflict uses `existing.start < requested.end AND existing.end > requested.start`.                                             | Locked | Readiness §§12–13, 17                                |
+| DEC-016 | “Any available” is represented by a null requested staff ID; assign a real eligible staff member transactionally.                         | Locked | Readiness §16                                        |
+| DEC-017 | Public availability never exposes raw appointments, staff hours, staff time off, resource unavailability, or appointment resources.       | Locked | Readiness §§18–19                                    |
+| DEC-018 | Booking creation uses a transaction or transactional RPC and repeats every availability and authorization check.                          | Locked | Readiness §§22–23                                    |
+| DEC-019 | Deposit-required appointments begin `pending_deposit` and hold the slot; other bookings begin `confirmed`.                                | Locked | Readiness §24                                        |
+| DEC-020 | Customer service payments and deposits are offline in Phase 1.                                                                            | Locked | Readiness §25                                        |
+| DEC-021 | Whish payment links are used for shop subscription invoices, with no automatic recurrence in Phase 1.                                     | Locked | Readiness §§25–26                                    |
+| DEC-022 | Trial is 30 days; subscription pricing is $35 monthly or $357 annually.                                                                   | Locked | Vision/revenue model                                 |
+| DEC-023 | Phase 1 UI is English-only, with externalized strings and logical CSS properties for future Arabic RTL and French.                        | Locked | Readiness §29                                        |
+| DEC-024 | Brand palette is `#204a43`, `#76957e`, `#ba3531`, and `#e0ab93`; style is “modern editorial meets Levantine warmth.”                      | Locked | Readiness §30; design sources                        |
+| DEC-025 | Public images are limited to JPEG/PNG/WebP; receipt and verification rules follow the readiness addendum.                                 | Locked | Readiness §31                                        |
+| DEC-026 | Migrations are ordered, clean-reset safe, and applied once per tracked environment.                                                       | Locked | Readiness §§10–11                                    |
+| DEC-027 | Every schema change must pass local `supabase db reset`; staging is verified before production.                                           | Locked | Readiness §10                                        |
+| DEC-028 | Testing prioritizes availability, booking, timezone/DST, RLS, deposits, subscription lifecycle, file validation, and webhook idempotency. | Locked | Readiness §33; testing strategy                      |
+| DEC-029 | Monitoring and backup are launch requirements, not post-launch enhancements.                                                              | Locked | Readiness §§34–35                                    |
+| DEC-030 | The first implementation milestone is the shop-onboard → admin-approve → customer-book → shop-see loop.                                   | Locked | Readiness §39                                        |
 
 ## Deferred decisions/features
 
@@ -77,6 +77,12 @@ ordinary development port. Distributed rate/recovery state and deployment remain
 later gates; see [ACCOUNT_AUTH.md](docs/development/ACCOUNT_AUTH.md).
 
 ## Scoped onboarding design approvals — 2026-10-10
+
+**Historical scope notice:** the design-only authorization and open-neighborhood/
+quota wording in this section describe that checkpoint. DEC-036–038 below later
+approve those mechanics and local fictional implementation; DEC-044 later extends
+owner outcomes. Real geography adoption remains unapproved. Preserve the original
+decision text and read these later decisions for current scope.
 
 These decisions record the user's explicit design approval, not authorization to
 implement SQL/application/runtime work. See
@@ -165,6 +171,12 @@ now authorized, while G1 and broader production/business gates remain open.
 
 ## Shop application review proposal — 2026-10-14 (not approved)
 
+**Superseded proposal status:** P1–P7 were subsequently approved by DEC-040–046
+in the next section and implemented with [isolated evidence](docs/development/SHOP_APPROVAL.md).
+The paragraph below is the original proposal record, not the current approval
+status. Publication and unrelated operations stay closed; DEC-047–052 below
+separately extend only private owner-service access.
+
 [SHOP_APPROVAL_CONTRACT.md](docs/development/SHOP_APPROVAL_CONTRACT.md) proposes
 separate list/detail/approve/reject capabilities for owner-role administrators,
 recorded-affiliation self-review exclusion, exact private projections, atomic
@@ -200,6 +212,8 @@ provisioning, recovery, geography adoption, nationwide or production acceptance.
   verification, URL and unrelated records. Approval is neither publication nor
   operational/paid entitlement; an expired trial stays expired. Preserve closed
   active-shop access or report the concrete conflict before changing policy.
+  **Narrow extension:** DEC-047–052 separately authorize private owner catalogs;
+  publication, booking and other operational/paid capabilities remain closed.
 - **DEC-044 (Active, P5):** Narrowly extend DEC-035 to read-only owner outcomes for
   pending/active/rejected non-deleted applications through a separate projection,
   requiring current verified identity and active accepted ownership. Decided
@@ -221,3 +235,58 @@ focused independent review/corrections and fresh guarded SQL/API/browser evidenc
 are authorized. G1 and ISS-016–020 remain open; fictional geography and privileged
 administrator fixtures belong only in newly owned disposable targets after
 seed-free reconstruction. No persistent provisioning, stage, commit or push.
+
+## Owner service-management proposal — 2026-10-14 (historical; superseded by DEC-047–052)
+
+[OWNER_SERVICE_MANAGEMENT_CONTRACT.md](docs/development/OWNER_SERVICE_MANAGEMENT_CONTRACT.md)
+contains S1–S6 recommendations and the bounded implementation task to use after
+explicit approval. It proposes only private catalog access for current verified,
+accepted active owners of approved shops, with an exact trial-write boundary,
+read-only retention, constrained fields and atomic retry/audit/history behavior.
+This is not an active decision or implementation authorization. DEC-043/044
+continue to grant no service-management authority. The canonical seven-day billing
+grace rule remains unchanged; S2 asks whether it extends this free-trial slice.
+All provisioning/recovery, geography, publication/booking/billing and production
+gates remain separate. No DEC identifier is reserved before approval.
+
+## Private owner service-management authorization — 2026-10-14
+
+The user approved S1–S6, including detailed limitations, and authorized local
+implementation plus isolated fictional acceptance. The preceding proposal is
+historical. DEC-043's operational closure is narrowly extended by DEC-047;
+DEC-044's application-result projection remains read-only and unchanged.
+
+- **DEC-047 (Active, S1):** Current verified normal live sessions and active accepted
+  owner membership authorize only private catalogs of approved undeleted shops
+  with consistent immutable approval attribution. No manager/staff delegation,
+  admin override or new owner MFA requirement. Separate service identity checks
+  do not broaden onboarding or admin helpers.
+- **DEC-048 (Active, S2):** New writes require the original consistent trial and
+  database time strictly before expiry. Authorized reads survive expired or
+  unavailable entitlement. No inferred paid/grace entitlement, trial repair/reset
+  or renewal workflow; late-approved shops may be unable to create services.
+  Canonical seven-day billing grace remains a separate billing rule.
+- **DEC-049 (Active, S3):** Adopt the contract's exact fields, normalization,
+  projections and shared server/database constraints: USD 0–10000 inclusive,
+  duration 5–720, trailing buffer 0–60, order 0–9999; exact decimals, Unicode
+  code points and current shop-category membership. No excluded controls.
+- **DEC-050 (Active, S4):** Create inactive; explicit activation remains private.
+  Confirmed archive is terminal, retaining records/history with no restore,
+  hard delete, publication or booking capability.
+- **DEC-051 (Active, S5):** Versioned mutations, immutable receipts and atomic
+  audit/price-duration-buffer history. Exact same-actor/key/payload replay requires
+  current DEC-047 authority but not renewed write entitlement, returns only its
+  original receipt and writes nothing. Memory-only drafts/retry keys may be lost
+  on reload; a new key cannot promise deduplication.
+- **DEC-052 (Active, S6):** Actor/request advisory lock then shop, membership,
+  subscription, service locks; five-second waits and READ COMMITTED only. A fresh
+  post-lock statement checks live authority and clock. Earlier committed
+  revocation denies; later Auth revocation/expiry may coexist with an authorized
+  commit. Locked business-row changes serialize; no commit-time cancellation
+  promise, Auth writes, provider triggers or production test hooks.
+
+The two forward migrations, four scoped RPCs, private UI, generated types,
+focused independent review/corrections and fresh guarded acceptance are authorized.
+Geography/publication/booking/billing/delegation, D2 recovery/provisioning, legal
+retention, production and ISS-016–020 remain separate open gates. No stage, commit
+or push is authorized.

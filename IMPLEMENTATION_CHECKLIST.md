@@ -194,10 +194,19 @@ The completed P1–P7 slice does not close G1/D2, real-catalog or production gat
 
 ### Schema and management
 
+Private service preparation: [OWNER_SERVICE_MANAGEMENT_CONTRACT.md](docs/development/OWNER_SERVICE_MANAGEMENT_CONTRACT.md).
+S1–S6 are approved in DEC-047–052. Current acceptance is tracked in
+[OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).
+
+- [x] Approve owner-only access, exact trial/grace boundary, service fields/lifecycle, retry/history and authorization timing (S1–S6 / DEC-047–052).
+- [x] Implement and verify S1–S6 private owner services, including one focused review, targeted corrections and isolated fictional acceptance.
+- [x] Preserve public/booking closure and prove affected owner/session/onboarding/review regressions with explicit fresh/reused hash coverage.
+
 - [ ] Shop profile/contact/location details.
 - [ ] Shop categories.
 - [ ] Shop weekly hours and closure periods.
-- [ ] Services, durations, prices, buffers, online-bookable state, and price history.
+- [x] Private owner services, exact durations/prices/buffers/order, activation/archive, immutable receipts/audit/history and original-trial write boundary.
+- [ ] Public service visibility and online-bookable state.
 - [ ] Staff profiles, bookability, display order, hours, time off, and history.
 - [ ] Staff-service qualifications.
 - [ ] Add-ons and add-on history.
@@ -208,7 +217,7 @@ The completed P1–P7 slice does not close G1/D2, real-catalog or production gat
 ### UI and public data
 
 - [ ] Shop profile editor.
-- [ ] Service management.
+- [x] Bounded private owner service management; publication/booking and wider operations remain excluded.
 - [ ] Staff management.
 - [ ] Hours/closures management.
 - [ ] Photo upload and cleanup.

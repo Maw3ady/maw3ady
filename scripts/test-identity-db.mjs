@@ -1,3 +1,7 @@
+import {
+  serviceMigrations,
+  reconstructOwnerServices,
+} from "./service-harness.mjs";
 // Identity-only modes preserve the immutable identity type shapes. Explicit
 // onboarding modes generate the expanded catalog only on their owned target.
 import assert from "node:assert/strict";
@@ -181,6 +185,12 @@ async function sourceHashes(application = false) {
     "scripts/onboarding-harness.mjs",
     "scripts/admin-harness.mjs",
     "scripts/shop-review-harness.mjs",
+    "scripts/service-harness.mjs",
+    "tests/services/acceptance.mjs",
+    "tests/services/browser.mjs",
+    "tests/services/api.mjs",
+    "tests/services/policy.test.ts",
+    ...serviceMigrations.slice(-2).map((f) => `supabase/migrations/${f}`),
     "tests/shop-review/acceptance.mjs",
     "tests/shop-review/browser.mjs",
     ...reviewMigrations.slice(-2).map((f) => `supabase/migrations/${f}`),
@@ -1576,7 +1586,7 @@ async function verify(state) {
     .sort();
   assert.deepEqual(
     available,
-    reviewMigrations,
+    serviceMigrations,
     "Review the harness scope before adding other migrations",
   );
   const files = [identityMigration];
@@ -1934,7 +1944,13 @@ async function applicationAcceptance(state) {
         });
       });
     } else {
-      if (state.onboarding) {
+      if (state.serviceFocused) {
+        const { installFictionalCatalog } =
+          await import("../tests/onboarding/acceptance.mjs");
+        await owned(state);
+        await installFictionalCatalog(() => connect(state));
+      }
+      if (state.onboarding && !state.serviceFocused) {
         const { runOnboardingApiTests } =
           await import("../tests/onboarding/acceptance.mjs");
         const apiAcceptance = await runOnboardingApiTests({
@@ -1959,6 +1975,7 @@ async function applicationAcceptance(state) {
           const { runShopReviewBrowserTests } =
             await import("../tests/shop-review/browser.mjs");
           const options = {
+            ownerServices: state.ownerServices,
             appUrl: runtime.appUrl,
             apiUrl,
             mailUrl,
@@ -2001,7 +2018,49 @@ async function applicationAcceptance(state) {
           { ...browserAcceptance, sourceHashes: state.sourceHashes },
         );
       }
-      if (state.admin) {
+      if (state.ownerServices) {
+        const options = {
+          appUrl: runtime.appUrl,
+          apiUrl,
+          mailUrl,
+          anonKey,
+          connect: () => connect(state),
+          assertCleanDiagnostics: (values) =>
+            runtime.assertCleanDiagnostics(values),
+        };
+        const { runOwnerServiceApiTests } =
+          await import("../tests/services/api.mjs");
+        const api = state.serviceBrowserOnly
+          ? null
+          : await runOwnerServiceApiTests(options);
+        if (api)
+          await json(
+            path.join(
+              directory(state.project),
+              "owner-service-api-results.json",
+            ),
+            { ...api, sourceHashes: state.sourceHashes },
+          );
+        const { runOwnerServiceBrowserTests } =
+          await import("../tests/services/browser.mjs");
+        const browser = await runOwnerServiceBrowserTests(options);
+        await json(
+          path.join(
+            directory(state.project),
+            "owner-service-browser-results.json",
+          ),
+          { ...browser, sourceHashes: state.sourceHashes },
+        );
+        results = {
+          checks: [...(api?.checks ?? []), ...browser.checks],
+          reusedServiceApi: state.serviceBrowserOnly
+            ? "See exact successful API source hashes in OWNER_SERVICES.md; only the browser harness changed."
+            : null,
+          unaffectedAccountAndMfa:
+            "Reused only with the separate input-hash comparison in OWNER_SERVICES.md; new service session behavior tested above.",
+        };
+      }
+      if (state.admin && !state.ownerServices) {
         const { runAdminApiTests } =
           await import("../tests/admin/acceptance.mjs");
         const api = await runAdminApiTests({
@@ -2034,27 +2093,29 @@ async function applicationAcceptance(state) {
         );
       }
 
-      const { runAccountBrowserTests } =
-        await import("../tests/e2e/account.mjs");
-      results = await runAccountBrowserTests({
-        appUrl: runtime.appUrl,
-        apiUrl,
-        mailUrl,
-        anonKey,
-        artifactDir: directory(state.project),
-        assertCleanDiagnostics: (values) =>
-          runtime.assertCleanDiagnostics(values),
-        connect: async () => {
-          const client = await connect(state);
-          try {
-            await client.query("set default_transaction_read_only = on");
-            return client;
-          } catch (error) {
-            await client.end();
-            throw error;
-          }
-        },
-      });
+      if (!state.ownerServices) {
+        const { runAccountBrowserTests } =
+          await import("../tests/e2e/account.mjs");
+        results = await runAccountBrowserTests({
+          appUrl: runtime.appUrl,
+          apiUrl,
+          mailUrl,
+          anonKey,
+          artifactDir: directory(state.project),
+          assertCleanDiagnostics: (values) =>
+            runtime.assertCleanDiagnostics(values),
+          connect: async () => {
+            const client = await connect(state);
+            try {
+              await client.query("set default_transaction_read_only = on");
+              return client;
+            } catch (error) {
+              await client.end();
+              throw error;
+            }
+          },
+        });
+      }
     }
     diagnostics = runtime.assertCleanDiagnostics();
     assertNoDatabaseErrors();
@@ -2507,6 +2568,10 @@ try {
       "admin-db",
       "shop-review-all",
       "shop-review-db",
+      "service-all",
+      "service-db",
+      "service-focused",
+      "service-browser",
       "abort-interrupted",
     ].includes(mode),
     "Use all, app-all, app-preview, app-stop <project>, abort-interrupted <project>, prepare, inspect <project>, verify <project>, assert <project>, cleanup <project>, compare <project>, or selftest",
@@ -2543,6 +2608,10 @@ try {
       "admin-db",
       "shop-review-all",
       "shop-review-db",
+      "service-all",
+      "service-db",
+      "service-focused",
+      "service-browser",
     ].includes(mode)
   ) {
     assert(
@@ -2554,14 +2623,24 @@ try {
       mode.startsWith("app-") ||
         mode.startsWith("onboarding-") ||
         mode.startsWith("admin-") ||
-        mode.startsWith("shop-review-"),
+        mode.startsWith("shop-review-") ||
+        mode.startsWith("service-"),
       mode === "app-preview",
       mode.startsWith("onboarding-") ||
         mode.startsWith("admin-") ||
-        mode.startsWith("shop-review-"),
-      mode.startsWith("admin-") || mode.startsWith("shop-review-"),
+        mode.startsWith("shop-review-") ||
+        mode.startsWith("service-"),
+      mode.startsWith("admin-") ||
+        mode.startsWith("shop-review-") ||
+        mode.startsWith("service-"),
     );
-    state.shopReview = mode.startsWith("shop-review-");
+    state.shopReview =
+      mode.startsWith("shop-review-") || mode.startsWith("service-");
+    state.ownerServices = mode.startsWith("service-");
+    state.serviceFocused = ["service-focused", "service-browser"].includes(
+      mode,
+    );
+    state.serviceBrowserOnly = mode === "service-browser";
     await saveState(state);
     if (mode !== "prepare") {
       let failure;
@@ -2606,9 +2685,27 @@ try {
             inventory,
             json,
           });
+        if (state.ownerServices)
+          await reconstructOwnerServices(state, {
+            root,
+            directory,
+            owned,
+            connect,
+            saveState,
+            supabase,
+            creationOperation,
+            sourceHashes,
+            inventory,
+            json,
+          });
         if (
           state.application &&
-          !["onboarding-db", "admin-db", "shop-review-db"].includes(mode)
+          ![
+            "onboarding-db",
+            "admin-db",
+            "shop-review-db",
+            "service-db",
+          ].includes(mode)
         )
           await applicationAcceptance(state);
       } catch (error) {

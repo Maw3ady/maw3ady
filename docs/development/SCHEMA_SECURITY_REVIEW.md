@@ -8,6 +8,15 @@ The review sections below preserve their original pre-implementation snapshot.
 The subsequent identity implementation status at the end records the later,
 separately authorized subset; original absence statements are historical.
 
+**Current-scope pointer (2026-10-14):** later [implemented capabilities](../../IMPLEMENTED.md)
+and [DEC-032–046](../../DECISIONS.md) supersede historical absence/proposal status
+for bounded onboarding, admin MFA and application review. Original findings and
+evidence below are retained. The actor matrix is a design inventory, not a grant
+of manager/staff/admin service powers. The new
+[owner service contract](OWNER_SERVICE_MANAGEMENT_CONTRACT.md) now has approved
+S1–S6 / DEC-047–052 for only a private owner catalog. Implementation/evidence is
+tracked in [OWNER_SERVICES.md](OWNER_SERVICES.md); broader gates remain open.
+
 Starting state verified: `main`, HEAD
 `342e3fbf8c69d093bfc806b3279269027a53eb23`, clean working tree, empty index.
 Three independent read-only streams reviewed schema/migrations,
@@ -629,7 +638,6 @@ datasets and supplies an unapproved candidate with measured mapping/slug/coverag
 gaps. F09–F11 have clearer design requirements, **not** migration/catalog/tenant
 acceptance. No finding is closed by candidate preparation. D2–D6 and ISS-016–020
 remain open; all prior implementation and failure evidence is retained.
-
 
 ## Verified fictional-catalog onboarding mechanics ? 2026-10-11
 

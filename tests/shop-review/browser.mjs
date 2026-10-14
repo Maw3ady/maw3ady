@@ -380,7 +380,19 @@ export async function runShopReviewBrowserTests(options) {
       !(await fp.locator("body").innerText()).includes(reason),
       "foreign reason excluded",
     );
-    for (const url of ["/dashboard/services", "/dashboard/bookings"])
+    if (options.ownerServices) {
+      await op.goto(options.appUrl + "/dashboard/services?shop=" + approved.id);
+      await op
+        .getByText(/The original trial has ended|Changes are available/)
+        .waitFor();
+      await op.goto(options.appUrl + "/dashboard/services?shop=" + rejected.id);
+      await op.getByRole("alert").filter({ hasText: "unavailable" }).waitFor();
+      await fp.goto(options.appUrl + "/dashboard/services?shop=" + approved.id);
+      await fp.getByRole("alert").filter({ hasText: "unavailable" }).waitFor();
+    }
+    for (const url of options.ownerServices
+      ? ["/dashboard/bookings"]
+      : ["/dashboard/services", "/dashboard/bookings"])
       ensure(
         (await op.request.get(options.appUrl + url)).status() === 404,
         "owner operations unavailable",

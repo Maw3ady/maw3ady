@@ -33,6 +33,26 @@
   Complete isolated onboarding SQL/API/browser and account-browser acceptance
   now passes with fictional fixtures; real-catalog and production gates remain open.
 
+### Private owner service management — isolated local acceptance verified
+
+DEC-047–052 implement the approved S1–S6 contract. Verified active accepted
+owners of consistently approved shops can list/read private catalogs, create
+inactive services, edit with version checks, activate privately and archive
+terminally. New writes require the original consistent unexpired trial; retained
+reads and authorized exact receipt replay survive expired/unavailable entitlement.
+No paid/grace entitlement, repair, publication, booking or admin override exists.
+
+Two forward migrations, four restricted RPCs, caller-only live session checks,
+exact projections and atomic audit/immutable receipts/price-duration-buffer history
+have fresh isolated evidence: 14 service API groups, 12 observed timing barriers
+and nine browser groups at 320/390/1440 widths. Recovery/confirmation OTP-only
+sessions require separate password login; AAL1/AAL2 normal sessions work.
+One focused independent review and targeted corrections are complete. See
+[OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md) for commands, failures,
+107 source hashes, precise reused regression coverage and fresh cleanup.
+Acceptance is **isolated service mechanics with fictional locations**; all wider
+gates remain open. Historical account/onboarding/admin/review evidence is intact.
+
 ### Safe local application foundation
 
 - Node.js `20.x` and npm `10.x` are declared in `.nvmrc`, `.node-version`,
@@ -275,29 +295,29 @@ SQL-free with Auth/migrations/seeds disabled.
 
 ## Remaining capability gates
 
-| Area | Current state | Evidence required before changing status |
-|---|---|---|
-| GitHub repository controls | Local Git worktree, `main` branch, and `origin` remote are verified; delivery controls are not evidenced | Branch protection/PR workflow documented or enabled and remote CI passes |
-| Design system | Canonical palette and accessible responsive account forms/shell are implemented | Broader component library and product-screen acceptance |
-| Database schema | Identity, onboarding and bounded review/decision aggregate verified on disposable Supabase | Real geography and later slices need reviewed migrations and acceptance |
-| RLS and helper functions | Identity, onboarding, owner-admin review and owner-result contracts verified locally | Broader roles, business lifecycle and production enforcement remain unverified |
-| Storage buckets/policies | Not implemented | Local/remote bucket config and access tests pass |
-| Customer authentication | Local email/password application, recovery/account flows and scoped browser session acceptance pass | Google OAuth, broader token lifecycle, business verified-email rules and production acceptance |
-| Shop authentication/onboarding | Local fictional mechanics, owner membership/trial and read-only pending/approved/rejected outcomes verified | Approved real catalog, immutable publication model, nationwide and production acceptance |
-| Admin authentication/approval | Local TOTP and bounded owner-admin application decisions verified; no publication/operations | D2 provisioning/recovery/delegation, real catalog and production acceptance |
-| Shop setup | Not implemented | Categories, services, staff, hours, photos, and public profile work |
-| Availability | Not implemented | Timezone/overlap/staff/resource logic passes unit/integration tests |
-| Transactional booking | Not implemented | Concurrent conflict tests prove no double booking |
-| Appointment dashboard | Not implemented | Authorized shop member sees and manages only own-shop appointments |
-| Deposits/receipts | Not implemented | Private upload, review, deadline cancellation, and access tests pass |
-| Whish subscription billing | Not implemented | Sandbox payment link and verified idempotent webhook update billing state |
-| Transactional email | Not implemented | Templates and queue/dispatch paths work in staging |
-| Background jobs | Not implemented | Authenticated/idempotent lifecycle jobs run and are monitored |
-| Monitoring/analytics | Not implemented | Sentry/PostHog/Vercel/uptime checks receive validated events without PII |
-| Backup/recovery | Not implemented | Encrypted off-site backup and test restore succeed |
-| Legal launch pages | Not implemented | Reviewed final policies are published |
-| Staging deployment | Not implemented | Vercel/Supabase staging deploy and smoke tests pass |
-| Production release | Not implemented | All launch gates pass and rollback/restore plans are verified |
+| Area                           | Current state                                                                                               | Evidence required before changing status                                                       |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| GitHub repository controls     | Local Git worktree, `main` branch, and `origin` remote are verified; delivery controls are not evidenced    | Branch protection/PR workflow documented or enabled and remote CI passes                       |
+| Design system                  | Canonical palette and accessible responsive account forms/shell are implemented                             | Broader component library and product-screen acceptance                                        |
+| Database schema                | Identity, onboarding and bounded review/decision aggregate verified on disposable Supabase                  | Real geography and later slices need reviewed migrations and acceptance                        |
+| RLS and helper functions       | Identity, onboarding, owner-admin review and owner-result contracts verified locally                        | Broader roles, business lifecycle and production enforcement remain unverified                 |
+| Storage buckets/policies       | Not implemented                                                                                             | Local/remote bucket config and access tests pass                                               |
+| Customer authentication        | Local email/password application, recovery/account flows and scoped browser session acceptance pass         | Google OAuth, broader token lifecycle, business verified-email rules and production acceptance |
+| Shop authentication/onboarding | Local fictional mechanics, owner membership/trial and read-only pending/approved/rejected outcomes verified | Approved real catalog, immutable publication model, nationwide and production acceptance       |
+| Admin authentication/approval  | Local TOTP and bounded owner-admin application decisions verified; no publication/operations                | D2 provisioning/recovery/delegation, real catalog and production acceptance                    |
+| Shop setup                     | Private owner catalog locally verified with fictional locations                                             | Staff/hours/photos/public profile and production remain separate                               |
+| Availability                   | Not implemented                                                                                             | Timezone/overlap/staff/resource logic passes unit/integration tests                            |
+| Transactional booking          | Not implemented                                                                                             | Concurrent conflict tests prove no double booking                                              |
+| Appointment dashboard          | Not implemented                                                                                             | Authorized shop member sees and manages only own-shop appointments                             |
+| Deposits/receipts              | Not implemented                                                                                             | Private upload, review, deadline cancellation, and access tests pass                           |
+| Whish subscription billing     | Not implemented                                                                                             | Sandbox payment link and verified idempotent webhook update billing state                      |
+| Transactional email            | Not implemented                                                                                             | Templates and queue/dispatch paths work in staging                                             |
+| Background jobs                | Not implemented                                                                                             | Authenticated/idempotent lifecycle jobs run and are monitored                                  |
+| Monitoring/analytics           | Not implemented                                                                                             | Sentry/PostHog/Vercel/uptime checks receive validated events without PII                       |
+| Backup/recovery                | Not implemented                                                                                             | Encrypted off-site backup and test restore succeed                                             |
+| Legal launch pages             | Not implemented                                                                                             | Reviewed final policies are published                                                          |
+| Staging deployment             | Not implemented                                                                                             | Vercel/Supabase staging deploy and smoke tests pass                                            |
+| Production release             | Not implemented                                                                                             | All launch gates pass and rollback/restore plans are verified                                  |
 
 ## Update rule
 

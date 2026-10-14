@@ -142,7 +142,7 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   and reproduce all five `extraneous` labels. Lockfile origins are
   `vite@8.1.5 -> rolldown@1.1.5 -> @rolldown/binding-wasm32-wasi@1.1.5` and
   `eslint-config-next@15.5.22 -> eslint-import-resolver-typescript@3.10.1 ->
-  unrs-resolver@1.12.2 -> @unrs/resolver-binding-wasm32-wasi@1.12.2`.
+unrs-resolver@1.12.2 -> @unrs/resolver-binding-wasm32-wasi@1.12.2`.
   Those bindings require `@napi-rs/wasm-runtime` with ranges `^1.1.6` and
   `^1.1.4`, respectively; the lock resolves `1.2.0`. Its peers require
   `@emnapi/core` and `@emnapi/runtime` at `^2.0.0-alpha.3`; core depends on
@@ -235,6 +235,12 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
 
 ### ISS-019 — Pre-implementation schema and authorization gates remain unresolved
 
+**Current-status reading guide:** the chronological proposal entries below are
+historical. DEC-036–038 supersede the early neighborhood/quota/implementation
+gaps; DEC-039 and DEC-040–046 plus their acceptance reports supersede the local
+MFA/review gaps. Broader business/production gates remain open. DEC-047–052 approve only the private owner-service extension; fresh acceptance
+is tracked in [OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).
+
 - **Type:** Design/security gate; reference findings, not demonstrated application vulnerabilities
 - **Priority:** P0 before the affected business implementation; P1/P2 sub-gates are identified in the review
 - **Status:** Open; documentation review complete, identity-only database subset
@@ -323,6 +329,19 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   barriers and their explicit post-authorization revocation limitation. Cleanup
   preserves the fresh 34/60/10 baseline. Only this local fictional review/result
   subcriterion is complete; no public/operational capability or wider gate is waived.
+- **Owner service contract, 2026-10-14 (approved S1–S6 / DEC-047–052):**
+  [OWNER_SERVICE_MANAGEMENT_CONTRACT.md](docs/development/OWNER_SERVICE_MANAGEMENT_CONTRACT.md)
+  specifies verified owner-only private catalog capabilities, exact trial expiry/read-only
+  behavior, source-derived field limits with explicit additions, immutable history/
+  retries and a fresh post-lock authorization point. The seven-day billing rule
+  is preserved and does not extend this private trial-only write entitlement.
+  Late-approved shops may have no write window or renewal path. Local SQL/API/browser
+  acceptance is complete in [OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md),
+  including live session checks, genuine OTP recovery denial, observed revocation/
+  expiry barriers and exact receipt/history behavior. OTP-only confirmation and
+  recovery require a separate password login for services. Only this fictional
+  private-service subcriterion is complete; billing, legal retention, delegation,
+  publication/booking and the wider gates remain open.
 - **Related open gates:** ISS-004 source conflicts, ISS-005 empty-slot concurrency,
   ISS-006 timezone specifications and ISS-007 scheduling privacy retain their
   own resolution criteria. ISS-016/017/018 are unaffected and remain open.

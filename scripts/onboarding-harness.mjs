@@ -87,6 +87,8 @@ export async function reconstructOnboarding(state, harness) {
       "20261013164639_admin_totp_access.sql",
       "20261014104622_shop_review_storage.sql",
       "20261014104624_shop_review_commands.sql",
+      "20261014160502_owner_service_storage.sql",
+      "20261014160503_owner_service_commands.sql",
     ],
   );
   const destination = path.join(state.workdir, "supabase", "migrations");

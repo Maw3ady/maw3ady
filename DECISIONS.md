@@ -138,3 +138,27 @@ server-session wizard/pending dashboard; isolated SQL/API/browser acceptance,
 generated types, affected regressions, independent review/corrections and evidence.
 Earlier unapproved-decision entries remain historical; G2/L1 and narrower I1 are
 now authorized, while G1 and broader production/business gates remain open.
+
+## Local admin TOTP foundation authorization — 2026-10-13
+
+- **DEC-039 (Active):** The explicitly authorized local admin access foundation
+  requires provider-validated identity, live confirmed email, active membership
+  in the closed admin table, and current TOTP-backed AAL2. A no-argument,
+  caller-specific state helper may expose only denied/setup/challenge/ready;
+  AAL1 grants no landing or business access. Current session and verified TOTP
+  factor state must invalidate access after revocation/removal even while an old
+  JWT still claims AAL2. Reuse DEC-031's server-only HttpOnly sessions and POST
+  CSRF/Origin boundary. No metadata-based authority or application provisioning.
+- Abandoned unverified factors remain at the provider. Explicit additional setup
+  is bounded by a three-factor preflight cap and provider limits. This is not an
+  atomic application quota. At capacity, fail closed; do not remove/reset factors.
+  A snapshot-based pending-factor removal can race verification, so no application
+  unenroll command is authorized by this implementation.
+- QR/manual keys are private transient enrollment output only; no application
+  persistence, URL, logging or screenshot evidence. Real membership provisioning,
+  verified-factor replacement/removal, lost-device recovery, recovery codes,
+  break-glass and D2 delegated/sensitive authority remain open decisions.
+- This authorizes code and disposable local verification, not production or any
+  business administration. Disposable local runtime acceptance now passes; see
+  [ADMIN_MFA.md](docs/development/ADMIN_MFA.md) and ISS-021. DEC-032–038 and all
+  geography/fictional-location boundaries remain unchanged.

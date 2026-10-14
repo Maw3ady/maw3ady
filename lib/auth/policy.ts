@@ -34,7 +34,7 @@ export function localReturnPath(input: unknown): string | null {
   // Explicit implemented destinations only. Do not accept encoded paths,
   // protocol-relative URLs, backslashes, query strings or arbitrary callbacks.
   return typeof input === "string" &&
-    ["/account", "/", "/onboarding", "/dashboard"].includes(input)
+    ["/account", "/", "/onboarding", "/dashboard", "/admin"].includes(input)
     ? input
     : null;
 }

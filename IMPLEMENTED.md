@@ -251,7 +251,8 @@ SQL-free with Auth/migrations/seeds disabled.
   corrected independent-review findings, source hashes, formatting-only evidence
   reuse, screenshot review and successful owned cleanup with 33/59/9 original
   resources preserved and zero differences. Real geography/publication approval,
-  admin approval/MFA, operational dashboards and production remain unverified.
+  admin approval, operational dashboards and production remain unverified. Local
+  admin MFA is now separately verified in the fresh resume section below.
 
 ## Geography research tooling — no catalog adoption
 
@@ -281,7 +282,7 @@ SQL-free with Auth/migrations/seeds disabled.
 | Storage buckets/policies | Not implemented | Local/remote bucket config and access tests pass |
 | Customer authentication | Local email/password application, recovery/account flows and scoped browser session acceptance pass | Google OAuth, broader token lifecycle, business verified-email rules and production acceptance |
 | Shop authentication/onboarding | Local mechanics verified with fictional locations, owner membership/trial and pending selection | Approved real catalog, immutable publication model, nationwide and production acceptance |
-| Admin authentication/approval | Not implemented | TOTP-protected admin can approve/reject shops with audit logs |
+| Admin authentication/approval | Local TOTP access-only foundation verified; no business approval powers | D2 provisioning/recovery decisions, approval/rejection with audit logs and production acceptance |
 | Shop setup | Not implemented | Categories, services, staff, hours, photos, and public profile work |
 | Availability | Not implemented | Timezone/overlap/staff/resource logic passes unit/integration tests |
 | Transactional booking | Not implemented | Concurrent conflict tests prove no double booking |
@@ -308,3 +309,29 @@ When a capability becomes implemented, record:
 - Commit hash or pull request, when available
 
 Design documents, mocked screenshots, TODO comments, and unexecuted SQL are not implementation evidence.
+
+## Admin TOTP foundation — disposable local acceptance verified (2026-10-13)
+
+Existing-login admin setup/challenge and the minimal access-only landing/API pass
+genuine Auth/PostgREST/browser acceptance. Every protected boundary checks live
+verified identity, active membership and current TOTP-backed AAL2, including the
+current session and exact verified factor. Removed factors deny old AAL2 tokens.
+The closed admin table and narrowly owned caller-state functions grant no business
+powers. QR/manual keys remain transient; no browser Supabase client, application
+service role, second session system or ordinary-account MFA requirement was added.
+
+Guarded admin-all completed 14 identity SQL groups, three admin catalog groups,
+nine onboarding API and nine browser groups, nine admin API and seven browser
+groups, and 12 account browser groups. Five-migration seed-free reconstruction,
+atomic rollback, no-pending apply, security advisors and live public types passed.
+The login return path and CLI migration parsing were corrected; targeted review
+followups preserved the original focused review. All 77 runtime source hashes match.
+
+Fresh cleanup preserved 34 containers, 60 volumes and 10 networks; the owned app
+exited and its port is free. ISS-021 is resolved. The provider refuses an AAL1 MFA
+account password update (401/insufficient_aal); sensitive recovery, factor
+replacement/removal, real provisioning, D2 and production remain open. See
+[ADMIN_MFA.md](docs/development/ADMIN_MFA.md) for failed attempts, precise provider
+behavior, commands, hashes and the exact 35-file inventory. Earlier evidence stays
+historical; affected identity/account/onboarding checks above are fresh.
+Acceptance remains **onboarding mechanics verified with fictional locations**.

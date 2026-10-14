@@ -603,6 +603,8 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_access_state: { Args: never; Returns: string };
+      admin_landing: { Args: never; Returns: Json };
       onboarding_catalog: { Args: never; Returns: Json };
       pending_shop_applications: { Args: never; Returns: Json };
       submit_shop_application: {

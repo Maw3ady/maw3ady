@@ -403,6 +403,29 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   `main`. The earlier untracked-state observation is historical. Sprint 0.2
   package changes remain unstaged; this recovery does not commit or push.
 
+### ISS-021 — Admin TOTP runtime acceptance blocked
+
+- **Status:** Resolved locally, 2026-10-13; production and D2 recovery remain open.
+- **Historical problem:** The original read-only Docker probe reported a missing
+  dockerDesktopLinuxEngine pipe; no runtime acceptance existed at that checkpoint.
+- **Fresh diagnosis:** Default executor setup failed before process creation; the
+  sandbox identity was denied Docker config access. Native Windows PowerShell as
+  USER reached the explicit local desktop-linux pipe and engine 28.0.4. No access
+  controls, engine settings, Docker/WSL lifecycle or remote endpoint were changed.
+- **Resolution evidence:** Final-source guarded admin-all passed fresh migration
+  reset/rollback/ownership/permissions/tracking, live generated types, genuine
+  TOTP SQL/API/browser acceptance and affected identity/account/onboarding tests.
+  All 77 runtime input hashes match the completed run. Concrete migration, login
+  and test-capture findings were corrected with targeted review followups.
+- **Cleanup:** All owned targets removed; fresh baseline 34 containers / 60 volumes
+  / 10 networks preserved, including stopped resources. Zero comparison
+  differences/autonomous changes; app stopped, port free. Historical comparisons
+  remain historical.
+- **Remaining boundary:** Provider MFA-account password update returned
+  401/insufficient_aal; no recovery/factor-removal bypass. D2 and ISS-016–020 remain
+  open, with no persistent administrator provisioning or real geography adoption.
+- **Evidence:** [ADMIN_MFA.md](docs/development/ADMIN_MFA.md).
+
 ## Issue template
 
 ```markdown

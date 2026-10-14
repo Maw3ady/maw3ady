@@ -10,7 +10,8 @@ recorded in `docs/development/ACCOUNT_AUTH.md`. The bounded onboarding schema,
 wizard and pending-only selection/dashboard are verified locally with fictional
 fixtures in `docs/development/SHOP_ONBOARDING.md`.
 Geography reconciliation tooling produces separate unapproved review artifacts.
-Real catalog adoption, operational/admin routes, CI and deployment remain pending.
+Minimal admin TOTP routes/tooling now pass genuine disposable local acceptance.
+Real catalog adoption, business admin/operational routes, CI and deployment remain pending.
 
 Sprint 0.2 recovery retains the unfinished dependency additions, including the
 project-local Supabase CLI. `supabase/config.toml` enables only the local database,
@@ -168,3 +169,33 @@ Mawaedi_Vision.md
   be added only with their first bounded use case.
 - Original source documents remain under `docs/reference/` and are not
   implementation evidence.
+
+## Admin access additions (disposable local acceptance verified)
+
+- app/admin/page.tsx — live authorization and minimal landing.
+- app/admin/mfa/page.tsx — own setup/challenge page, no GET enrollment secrets.
+- app/admin/access/route.ts — independently checked private GET access probe.
+- components/admin/mfa-form.tsx — memory-only enrollment and labeled code form.
+- lib/admin/policy.ts, server.ts, actions.ts — strict input, live self state and
+  provider actions through the existing session; policy.test.ts/actions.test.ts.
+- lib/i18n/admin.ts — externalized admin strings.
+- supabase/migrations/20261013164639_admin_totp_access.sql — forward
+  access helper/role/policies, reconstructed locally; no provisioning/business powers.
+- scripts/admin-harness.mjs — guarded reconstruction and live type generation.
+- tests/admin/acceptance.mjs, browser.mjs — genuine SQL/API/browser acceptance,
+  including live revocation, factor-removal race and sensitive-output exclusions.
+- tests/admin/totp.mjs, selftest.mjs — test-only TOTP generator and RFC vectors.
+- docs/development/ADMIN_MFA.md — scope, fresh/historical evidence, hashes, review and exact inventory.
+
+The existing identity harness dispatches admin-all/admin-db; its ownership,
+engine and source guards remain in force. No new production seed/config switch.
+
+- app/(auth)/login/page.tsx and components/auth/account-forms.tsx — pass the
+  existing bounded return destination through the login form.
+- app/icon.svg — static Maw3ady icon; resolves the observed browser favicon 404.
+- types/database.types.ts — regenerated from the five-migration disposable
+  catalog, adding only the two public admin RPC signatures.
+
+The successful run and ownership-verified cleanup are recorded in ADMIN_MFA.md.
+Runtime evidence stays under ignored .supabase/identity-tests directories. No MFA
+screenshots or secret-bearing evidence are committed. No application preview remains.

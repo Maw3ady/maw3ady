@@ -225,7 +225,13 @@ export function SignupForm({ csrfToken }: { csrfToken: string }) {
   );
 }
 
-export function LoginForm({ csrfToken }: { csrfToken: string }) {
+export function LoginForm({
+  csrfToken,
+  returnTo,
+}: {
+  csrfToken: string;
+  returnTo: string;
+}) {
   return (
     <ActionForm
       action={loginAction}
@@ -235,7 +241,7 @@ export function LoginForm({ csrfToken }: { csrfToken: string }) {
     >
       {(state) => (
         <>
-          <input type="hidden" name="returnTo" value="/account" />
+          <input type="hidden" name="returnTo" value={returnTo} />
           <Field
             form="login"
             name="email"

@@ -40,7 +40,7 @@ and ISS-019. The separately authorized Sprint 0.2 local checkpoint is `342e3fb`;
 its former pending-checkpoint item has been removed from unfinished work.
 
 1. Scope the remaining token lifecycle/race/reuse cases, distributed session/rate/
-   recovery state, Google OAuth and genuine MFA acceptance. Local browser signup,
+   recovery state, Google OAuth and production MFA acceptance. Local browser signup,
    confirmation, password login/reset, profile editing, refresh and current-session
    logout now pass. Verified pending-shop ownership is also proven locally;
    broader business verification and tenant roles remain pending.
@@ -65,8 +65,9 @@ its former pending-checkpoint item has been removed from unfinished work.
 3. Implement ordered, applied-once migrations by slice with RLS and explicit
    privileges at table creation; hardened helper ownership/execution grants;
    tenant-consistent relationships and field-level mutation/read contracts.
-4. Apply canonical `city_slug` / `(city_slug, slug)`, final auth scope, private
-   schedules, verified email and admin MFA; do not copy superseded examples.
+4. Apply canonical `city_slug` / `(city_slug, slug)`, final auth scope and private
+   schedules to later slices; preserve verified local email/TOTP boundaries and
+   do not copy superseded examples.
 5. Add positive/negative actor, field and cross-shop tests, then actual independent-
    connection concurrency tests for booking. Resolve ISS-005/006/007 with evidence.
 6. Extend generated types and isolated migration/permission acceptance for each
@@ -84,7 +85,7 @@ its former pending-checkpoint item has been removed from unfinished work.
    30-day trial; fictional mechanics evidence does not approve real locations.
 4. Establish reviewed immutable geography publications and production controls;
    local fictional-catalog mechanics are verified in SHOP_ONBOARDING.md.
-5. TOTP-protected admin access.
+5. D2 real administrator provisioning, sensitive MFA recovery and production access acceptance (local TOTP access is verified).
 6. Admin approval/rejection with audit logging.
 7. Shop category, service, staff, and hours setup.
 8. Public active-shop profile at `/[citySlug]/[shopSlug]`.
@@ -154,3 +155,15 @@ its former pending-checkpoint item has been removed from unfinished work.
 - Online customer deposit processing
 - Product sales/e-commerce
 - Tattoo shops
+
+## Admin gates after local access acceptance
+
+The bounded local admin access foundation and affected runtime regressions pass;
+ISS-021 is resolved. See [ADMIN_MFA.md](docs/development/ADMIN_MFA.md). Remaining
+work requires separate scope/decisions: D2 delegated authority, real provisioning,
+sensitive MFA-account recovery, factor replacement/removal, recovery codes, lost
+devices, break-glass access, distributed rate limiting and production acceptance.
+The provider's 401/insufficient_aal password-update refusal is not bypassed.
+
+Business admin features, shop review/approval, catalog adoption and nationwide
+completeness remain unapproved. ISS-016–020 stay open. No owned preview is running.

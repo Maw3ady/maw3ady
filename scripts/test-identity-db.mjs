@@ -1,6 +1,7 @@
 // Identity-only modes preserve the immutable identity type shapes. Explicit
 // onboarding modes generate the expanded catalog only on their owned target.
 import assert from "node:assert/strict";
+import { allMigrations, reconstructAdmin } from "./admin-harness.mjs";
 import {
   assertIdentityTypes,
   identityMigration,
@@ -174,6 +175,12 @@ async function sourceHashes(application = false) {
     "supabase/migrations/20261009000001_identity_foundation.sql",
     "types/database.types.ts",
     "scripts/onboarding-harness.mjs",
+    "scripts/admin-harness.mjs",
+    "tests/admin/acceptance.mjs",
+    "tests/admin/browser.mjs",
+    "tests/admin/totp.mjs",
+    "tests/admin/selftest.mjs",
+    "supabase/migrations/20261013164639_admin_totp_access.sql",
     "tests/onboarding/acceptance.mjs",
     "tests/e2e/onboarding.mjs",
     ...onboardingMigrations
@@ -1019,6 +1026,7 @@ async function prepare(
   application = false,
   preview = false,
   onboarding = false,
+  admin = false,
 ) {
   const hashes = await sourceHashes(application);
   assertCommittedIdentitySources(hashes);
@@ -1063,6 +1071,7 @@ async function prepare(
     application,
     preview,
     onboarding,
+    admin,
     migrations: [identityMigration],
   };
   assert(
@@ -1127,6 +1136,14 @@ async function prepare(
     for (const [name, content] of Object.entries(state.templates))
       await fs.writeFile(path.join(templateDir, name), content);
   }
+  if (admin)
+    config += `
+[auth.mfa]
+max_enrolled_factors = 5
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+`;
   state.config = config;
   // Bootstrap platform-only first; migration inputs are copied only during verify.
   await fs.writeFile(
@@ -1551,7 +1568,7 @@ async function verify(state) {
     .sort();
   assert.deepEqual(
     available,
-    onboardingMigrations,
+    allMigrations,
     "Review the harness scope before adding other migrations",
   );
   const files = [identityMigration];
@@ -1946,6 +1963,38 @@ async function applicationAcceptance(state) {
             "onboarding-browser-results.json",
           ),
           { ...browserAcceptance, sourceHashes: state.sourceHashes },
+        );
+      }
+      if (state.admin) {
+        const { runAdminApiTests } =
+          await import("../tests/admin/acceptance.mjs");
+        const api = await runAdminApiTests({
+          appUrl: runtime.appUrl,
+          apiUrl,
+          mailUrl,
+          anonKey,
+          connect: () => connect(state),
+          assertCleanDiagnostics: (values) =>
+            runtime.assertCleanDiagnostics(values),
+        });
+        await json(
+          path.join(directory(state.project), "admin-api-results.json"),
+          { ...api, sourceHashes: state.sourceHashes },
+        );
+        const { runAdminBrowserTests } =
+          await import("../tests/admin/browser.mjs");
+        const browser = await runAdminBrowserTests({
+          appUrl: runtime.appUrl,
+          apiUrl,
+          mailUrl,
+          anonKey,
+          connect: () => connect(state),
+          assertCleanDiagnostics: (values) =>
+            runtime.assertCleanDiagnostics(values),
+        });
+        await json(
+          path.join(directory(state.project), "admin-browser-results.json"),
+          { ...browser, sourceHashes: state.sourceHashes },
         );
       }
       const { runAccountBrowserTests } =
@@ -2417,6 +2466,8 @@ try {
       "app-stop",
       "onboarding-all",
       "onboarding-db",
+      "admin-all",
+      "admin-db",
       "abort-interrupted",
     ].includes(mode),
     "Use all, app-all, app-preview, app-stop <project>, abort-interrupted <project>, prepare, inspect <project>, verify <project>, assert <project>, cleanup <project>, compare <project>, or selftest",
@@ -2449,6 +2500,8 @@ try {
       "app-preview",
       "onboarding-all",
       "onboarding-db",
+      "admin-all",
+      "admin-db",
     ].includes(mode)
   ) {
     assert(
@@ -2457,9 +2510,12 @@ try {
     );
     await toolchain();
     const state = await prepare(
-      mode.startsWith("app-") || mode.startsWith("onboarding-"),
+      mode.startsWith("app-") ||
+        mode.startsWith("onboarding-") ||
+        mode.startsWith("admin-"),
       mode === "app-preview",
-      mode.startsWith("onboarding-"),
+      mode.startsWith("onboarding-") || mode.startsWith("admin-"),
+      mode.startsWith("admin-"),
     );
     if (mode !== "prepare") {
       let failure;
@@ -2478,7 +2534,20 @@ try {
             inventory,
             json,
           });
-        if (state.application && mode !== "onboarding-db")
+        if (state.admin)
+          await reconstructAdmin(state, {
+            root,
+            directory,
+            owned,
+            connect,
+            saveState,
+            supabase,
+            creationOperation,
+            sourceHashes,
+            inventory,
+            json,
+          });
+        if (state.application && !["onboarding-db", "admin-db"].includes(mode))
           await applicationAcceptance(state);
       } catch (error) {
         failure = error;

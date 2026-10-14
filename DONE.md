@@ -512,3 +512,54 @@ mechanics verified with fictional locations**. No runtime suites, Docker/WSL,
 database mutation, deployment, staging, commit or push were performed for this task.
 Historical resource-preservation comparisons are not fresh inventory observations;
 current Docker inventory remains unverified. ISS-016–020 remain open.
+
+## 2026-10-13 — Admin TOTP code and offline checkpoint; runtime blocked
+
+- [x] Captured clean main at 69ad83ebbb3698472aadbc9afd65e21cdc5816d0 before edits.
+- [x] Added protected admin entry, transient provider enrollment/confirmation,
+      subsequent challenge, minimal landing/API and one unapplied forward migration.
+- [x] Extended the owned disposable harness with SQL/Auth/PostgREST/browser
+      acceptance and live type-generation steps. No target was created or started.
+- [x] Passed 23 unit tests, typecheck, lint, offline harness guards, six RFC TOTP
+      vectors and local-endpoint rejection checks. Final commands/hashes are in
+      [ADMIN_MFA.md](docs/development/ADMIN_MFA.md).
+- [x] Completed one independent focused review. Removed the pending-factor
+      unenroll race; added sensitive-screen layout, genuine action CSRF and admin
+      password-recovery acceptance coverage. These runtime tests are unexecuted.
+- [ ] Apply/reset/test migration, regenerate types and pass genuine admin
+      SQL/API/browser plus affected identity/account/onboarding regressions.
+
+Read-only Docker discovery returned the missing dockerDesktopLinuxEngine pipe.
+No Docker/WSL maintenance, database changes, provisioning, preview or cleanup
+mutation occurred. Historical resource comparisons remain historical; current
+inventory is unverified. D2 and ISS-016–020 stay open; ISS-021 records the new
+runtime blocker. No real geography is approved. Prior acceptance remains
+**onboarding mechanics verified with fictional locations**.
+Nothing was staged, committed, pushed or deployed.
+
+## 2026-10-13 — Admin TOTP runtime acceptance and scoped cleanup
+
+- [x] Resumed main/69ad83ebbb3698472aadbc9afd65e21cdc5816d0, empty index; verified
+      the inherited 31-file inventory and all 38 recorded hashes before edits.
+- [x] Diagnosed execution identity/access separately from daemon availability;
+      reached explicit local desktop-linux with native PowerShell, without repair
+      or shared-engine changes. Captured a fresh 34/60/10 resource baseline.
+- [x] Completed guarded admin-all on maw3ady-identity-20261013203043-b5df13:
+      14 identity SQL groups, three admin catalog groups, nine onboarding API and
+      nine browser groups, nine admin API and seven browser groups, and 12 account
+      browser groups. Genuine provider AAL2, revocation, old-token factor removal,
+      forbidden-removal race, recovery/no-bypass and sensitive-output checks pass.
+- [x] Seed-free five-migration reset, atomic rollback, no-pending apply, security
+      advisors (zero issues) and live generated types pass. All 77 runtime source
+      hashes match the successful run. Login return and CLI parsing corrected;
+      precise failures and targeted review corrections retained in ADMIN_MFA.md.
+- [x] Owned cleanup and fresh final inventory preserve all 34 containers, 60
+      volumes and 10 networks, including stopped resources. No owned app process
+      or listener remains. Historical evidence is labeled separately.
+
+ISS-021 is resolved locally. D2, sensitive MFA recovery (provider 401/insufficient_aal),
+real provisioning, factor replacement/removal, production and ISS-016–020 remain
+open. No real catalog was adopted: **onboarding mechanics verified with fictional
+locations**. The report contains exact commands, current hashes, all failed
+attempts and the final 35-file inventory (31 inherited plus four added to scope).
+Nothing was staged, committed, pushed or deployed.

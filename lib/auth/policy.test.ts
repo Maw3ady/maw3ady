@@ -29,6 +29,7 @@ describe("account request boundaries", () => {
   it("allows only implemented local return paths", () => {
     expect(localReturnPath(undefined)).toBe("/account");
     expect(localReturnPath("/")).toBe("/");
+    expect(localReturnPath("/admin")).toBe("/admin");
     for (const value of [
       "https://evil.invalid",
       "//evil.invalid",
@@ -37,8 +38,9 @@ describe("account request boundaries", () => {
       "/account?token=example",
       "/account#code",
       "/account\n",
-      "/admin",
+      "/admin/team",
       { path: "/account" },
+      ["/admin", "https://evil.invalid"],
     ])
       expect(localReturnPath(value)).toBeNull();
   });

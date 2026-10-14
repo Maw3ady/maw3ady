@@ -118,13 +118,13 @@ subset below is verified; broader business gates remain open.
 - [x] Verify local email/password signup, code confirmation/resend, login, recovery/reset and own-profile account UI through real Edge/Auth/mail.
 - [x] Verify HttpOnly sessions, genuine refresh, current-session logout, same-user session isolation, CSRF, strict redirects/fields and recovery POST replay denial.
 - [x] Independently review the session implementation; correct findings and rerun affected real-browser/application checks.
-- [ ] Complete broader lifecycle/race/reuse, distributed rate/recovery state, OAuth/MFA and business/production acceptance.
+- [ ] Complete broader lifecycle/race/reuse, distributed rate/recovery state, OAuth, sensitive MFA recovery and business/production acceptance.
 - [ ] Enforce denied access from creation, tenant-consistent relationships and actor-specific field contracts.
 - [ ] Add extensions and application schemas.
 - [ ] Add remaining canonical enums (`user_language` / `admin_role` complete).
 - [x] Add `user_profiles` with the limited self-profile contract.
 - [x] Add closed `admin_users` table, constraints and database-controlled creation timestamp.
-- [ ] Implement the admin role/permission model, provisioning, verified email and MFA boundaries.
+- [ ] Implement remaining admin role/delegation/provisioning decisions; local verified-email/TOTP access boundaries are complete.
 - [x] Add bounded pending `shops` with canonical city fields and unique `(city_slug, slug)`; fictional-catalog acceptance only.
 - [x] Add accepted owner membership and multi-shop ownership for the bounded pending slice; delegation remains pending.
 - [x] Add shop categories and pending onboarding/status fields.
@@ -142,7 +142,7 @@ subset below is verified; broader business gates remain open.
 - [ ] Configure Google OAuth and callback handling.
 - [ ] Enforce verified email for full shop dashboard.
 - [x] Implement the authorized server-only clients and middleware refresh boundary with HttpOnly cookies; no browser token client is needed for this milestone.
-- [ ] Add administrator TOTP MFA enforcement.
+- [x] Add locally verified administrator TOTP MFA enforcement; hosted/provisioning gates remain.
 - [x] Add bounded local Auth/application rates and sanitized eligibility messages; distributed production abuse controls remain pending.
 
 ### Shop onboarding and approval
@@ -177,10 +177,10 @@ the numerical quota are approved; implementation acceptance uses fictional data.
 
 ### Sprint 1 tests/gate
 
-- [x] Local signup/auth redirect tests; hosted/OAuth/MFA remain separate gates.
-- [x] Verified-email enforcement at account/onboarding boundaries, including live revocation; future booking/admin gates remain.
+- [x] Local signup/auth redirect tests; hosted/OAuth/production MFA remain separate gates.
+- [x] Verified-email enforcement at account/onboarding boundaries, including live revocation; future booking and business-admin gates remain.
 - [x] Owner membership/trial transaction tests with quota, replay, concurrency and fault rollback.
-- [ ] Admin MFA/access tests.
+- [x] Local admin MFA/access SQL/API/browser tests; production acceptance remains open.
 - [x] Positive/negative identity and bounded onboarding RLS/privilege tests; broader roles remain pending.
 - [ ] Shop approval E2E flow.
 - [x] Local identity/onboarding reset, generated types, lint, typecheck, tests and build pass with fictional fixtures; staging remains pending.
@@ -370,3 +370,25 @@ the numerical quota are approved; implementation acceptance uses fictional data.
 - [ ] Performance and accessibility targets are acceptable.
 - [ ] Rollback procedure is documented and executable.
 - [ ] `IMPLEMENTED.md`, `DONE.md`, `REMAINING.md`, and `ISSUES.md` are current.
+
+## Local admin TOTP foundation — 2026-10-13
+
+- [x] Code for existing-login admin entry, provider TOTP setup/challenge and
+      minimal access-only landing/API; POST Origin/CSRF and transient private keys.
+- [x] Forward migration for no-argument caller state and live TOTP session/factor
+      checks; closed admin table; no business/provisioning privileges.
+- [x] Offline policy/action tests and guarded acceptance tooling.
+- [x] One focused independent review and corrections documented in ADMIN_MFA.md.
+- [x] Apply/reset forward migration, catalog privilege tests and live generated types.
+- [x] Genuine signup/confirmation/password/TOTP AAL2 and independent sessions.
+- [x] Ordinary/shop-owner/metadata denial, revocation and old-token factor removal.
+- [x] Provider wrong/expired/reused/cross-user behavior and persisted-state checks.
+- [x] Actual browser setup/challenge accessibility, narrow/wide layouts, reload,
+      refresh, logout, same-origin CSRF, private output and admin recovery outcome.
+- [x] Affected identity/account/onboarding runtime regressions and scoped cleanup.
+
+These bounded local checks passed on fresh owned resources; ISS-021 is resolved.
+All 77 runtime hashes match; 34/60/10 baseline resources are preserved and no preview
+remains. Admin business powers, D2 recovery/delegation/provisioning, factor
+replacement/removal and production remain out of scope. Ordinary recovery still
+passes; MFA-account password update is refused with 401/insufficient_aal.

@@ -41,7 +41,7 @@ export async function middleware(request: NextRequest) {
   // submitted by POST; GET URLs never carry session or recovery authority.
   if (
     [...request.nextUrl.searchParams.keys()].some((key) =>
-      /token|code|password|session|recovery/i.test(key),
+      /token|code|password|session|recovery|secret|factor|challenge/i.test(key),
     )
   ) {
     const safe = NextResponse.redirect(new URL("/login", settings.origin), 303);
@@ -123,5 +123,6 @@ export const config = {
     "/onboarding/:path*",
     "/dashboard/:path*",
     "/auth/:path*",
+    "/admin/:path*",
   ],
 };

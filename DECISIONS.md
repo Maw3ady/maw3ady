@@ -384,3 +384,41 @@ privileged fixtures around genuine disposable sessions may set and restore
 and provider triggers remain prohibited. Preserve fictional geography, historical
 evidence and all contract exclusions. No dependency installation, shared
 infrastructure modification, staging, commit, push or deployment is authorized.
+
+## 2026-10-23 — Approved private owner staff schedules (SS1–SS7)
+
+The user explicitly approved SS1–SS7 and every detailed rule in
+[OWNER_STAFF_SCHEDULES_CONTRACT.md](docs/development/OWNER_STAFF_SCHEDULES_CONTRACT.md).
+
+- **DEC-067 (Active, SS1):** Current verified live password-backed accepted owners
+  only. Original-trial new writes; retained authorized reads and exact replay.
+  No cancellation exception after expiry and no staff account access.
+- **DEC-068 (Active, SS2):** Independent whole weeks, initially unconfigured,
+  with explicit non-working/working days, at most three intervals per day,
+  minute precision and explicitly split overnight periods. No copying/inheritance.
+- **DEC-069 (Active, SS3):** Retain intervals outside shop hours without clipping
+  or automatic rewrites. Future availability must intersect shop and staff hours
+  and subtract closures/time off; this milestone produces no slots.
+- **DEC-070 (Active, SS4):** Future-only all-day/timed time off with the documented
+  31-day/168-hour/366-day bounds. Allow overlaps; deny exact uncancelled duplicate
+  bounds per staff. Private optional reasons; terminal cancellation. No correction
+  or cancellation once the stored period starts at the authorization point.
+- **DEC-071 (Active, SS5):** Inactive staff may be configured. Deactivation and
+  reactivation preserve configuration. Terminal archive allows retained reads and
+  exact replay only; no schedule deletion, cancellation or rewriting on archive.
+- **DEC-072 (Active, SS6):** Asia/Beirut wall weeks, validated timed offsets,
+  explicit fold selection, gap rejection and calendar-day all-day boundaries.
+  Preserve committed UTC/resolution facts across timezone-data changes.
+- **DEC-073 (Active, SS7):** Separate catalog/week/period versions; atomic state,
+  complete immutable history, audit and receipts. Current authority precedes exact
+  replay; replay precedes new-write checks. Compatible shop-first locks, READ
+  COMMITTED, bounded waits and fresh post-lock authorization retain the documented
+  later-revocation, expiry and start-cutoff limitations. Retry payloads stay in memory.
+
+Implementation, focused isolated acceptance, one independent review with necessary
+corrections, affected regressions, documentation and ownership-verified cleanup are
+authorized. Narrow privileged fixtures around genuine disposable sessions may set
+and restore `not_after` and email confirmation exactly as specified. Application
+Auth writes/locks and provider triggers remain prohibited. Preserve all historical
+evidence, fictional geography and exclusions. No dependency installation, shared
+infrastructure modification, staging, commit, push or deployment is authorized.

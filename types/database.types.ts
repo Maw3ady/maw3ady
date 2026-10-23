@@ -742,6 +742,112 @@ export type Database = {
           },
         ];
       };
+      staff_time_off: {
+        Row: {
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          created_at: string;
+          created_by: string;
+          ends_at: string;
+          fields: Json;
+          id: string;
+          resolution_version: number;
+          resolved_end_offset: string;
+          resolved_start_offset: string;
+          shop_id: string;
+          staff_id: string;
+          starts_at: string;
+          timezone: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Insert: {
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          created_at: string;
+          created_by: string;
+          ends_at: string;
+          fields: Json;
+          id: string;
+          resolution_version?: number;
+          resolved_end_offset: string;
+          resolved_start_offset: string;
+          shop_id: string;
+          staff_id: string;
+          starts_at: string;
+          timezone: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Update: {
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          created_at?: string;
+          created_by?: string;
+          ends_at?: string;
+          fields?: Json;
+          id?: string;
+          resolution_version?: number;
+          resolved_end_offset?: string;
+          resolved_start_offset?: string;
+          shop_id?: string;
+          staff_id?: string;
+          starts_at?: string;
+          timezone?: string;
+          updated_at?: string;
+          updated_by?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_time_off_staff_id_shop_id_fkey";
+            columns: ["staff_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id", "shop_id"];
+          },
+        ];
+      };
+      staff_weekly_hours: {
+        Row: {
+          days: Json;
+          shop_id: string;
+          staff_id: string;
+          timezone: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Insert: {
+          days: Json;
+          shop_id: string;
+          staff_id: string;
+          timezone: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Update: {
+          days?: Json;
+          shop_id?: string;
+          staff_id?: string;
+          timezone?: string;
+          updated_at?: string;
+          updated_by?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_weekly_hours_staff_id_shop_id_fkey";
+            columns: ["staff_id", "shop_id"];
+            isOneToOne: true;
+            referencedRelation: "staff";
+            referencedColumns: ["id", "shop_id"];
+          },
+        ];
+      };
       subscription_history: {
         Row: {
           created_at: string;
@@ -981,6 +1087,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      mutate_owner_staff_schedule: { Args: { input: Json }; Returns: Json };
       onboarding_catalog: { Args: never; Returns: Json };
       owner_service_catalog: {
         Args: {
@@ -1027,6 +1134,26 @@ export type Database = {
       };
       owner_staff_service_options: {
         Args: { cursor?: Json; page_size?: number; shop_id: string };
+        Returns: Json;
+      };
+      owner_staff_time_off: {
+        Args: {
+          cursor?: Json;
+          filter?: string;
+          from_date: string;
+          page_size?: number;
+          shop_id: string;
+          staff_id: string;
+          through_date: string;
+        };
+        Returns: Json;
+      };
+      owner_staff_time_off_detail: {
+        Args: { shop_id: string; staff_id: string; time_off_id: string };
+        Returns: Json;
+      };
+      owner_staff_weekly_hours: {
+        Args: { shop_id: string; staff_id: string };
         Returns: Json;
       };
       pending_shop_applications: { Args: never; Returns: Json };

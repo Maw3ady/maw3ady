@@ -297,3 +297,32 @@ above is historical; current acceptance is tracked in `docs/development/OWNER_ST
 - `types/database.types.ts`: generated from the reconstructed disposable database.
   `vitest.config.ts` enables the already-installed React transform for page tests;
   no dependency or package-lock change.
+
+## Private owner staff schedules - historical proposal, 2026-10-23
+
+- `docs/development/OWNER_STAFF_SCHEDULES_CONTRACT.md`: unapproved SS1-SS7,
+  source reconciliation, independent week/time-off semantics, lifecycle/entitlement,
+  strict projections/commands, calendar/replay/history/locking rules, focused
+  acceptance, approval alternatives and a complete task for after approval.
+- Only status-document pointers and an append-only DONE entry accompany it.
+  No runtime modules, routes, migrations, grants, dependencies or acceptance
+  artifacts for new staff-schedule behavior are added by this proposal.
+
+### Approved private implementation and isolated acceptance
+
+- `docs/development/OWNER_STAFF_SCHEDULES_CONTRACT.md`: SS1–SS7 approved as
+  DEC-067–073; `OWNER_STAFF_SCHEDULES.md` records current acceptance and limits.
+- `supabase/migrations/20261023191308_owner_staff_schedules_storage.sql` and
+  `20261023191316_owner_staff_schedules_commands.sql`: independent state,
+  immutable histories/receipts, restricted owner reads/commands and audit.
+- `lib/owner-staff-schedules/`, `components/owner-staff-schedules/` and
+  `lib/i18n/owner-staff-schedules.ts`: strict policies, protected reads/actions,
+  weekly/time-off forms, exact retries and English copy.
+- `app/dashboard/staff/[id]/hours/` and `time-off/` (list/new/detail): explicit
+  shop/staff routes; existing catalog detail links and archive warning updated.
+- `scripts/staff-schedules-harness.mjs`, `scripts/staff-schedules-evidence.mjs`, explicit staff-schedules runner modes
+  and `tests/owner-staff-schedules/`: guarded SQL/API/browser/barrier acceptance,
+  first-failure capture, pure tests and ownership cleanup. Capture helpers and a
+  bounded installed-browser redaction check are under the same test directory.
+  Accepted component hashes, historical failures and reuse/capture qualifications
+  are recorded in `OWNER_STAFF_SCHEDULES.md`.

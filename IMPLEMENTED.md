@@ -75,6 +75,21 @@ Staff hours/time off remain separate; eligibility establishes no available slot.
 Historical service/hours evidence, ISS-023 disposition, fictional geography and
 wider capability gates are unchanged.
 
+### Staff working hours and time off - verified isolated private slice
+
+[OWNER_STAFF_SCHEDULES_CONTRACT.md](docs/development/OWNER_STAFF_SCHEDULES_CONTRACT.md)
+records approved SS1-SS7 (DEC-067–073). Two forward migrations, five forced-RLS
+tables, four restricted RPCs, generated types and protected forms implement
+independent weeks and future time off with separate versions, retained reads/replay
+and atomic immutable history/receipts/audit. [Acceptance](docs/development/OWNER_STAFF_SCHEDULES.md)
+records 43 focused tests, ten API groups, eight boundary groups / 50 observed
+barriers and six functional browser groups. One independent review and targeted
+corrections are complete; capture-helper verification is separate from Run03's
+functional browser evidence and historical unmasked images. All owned resources
+were cleaned up. Original-trial writes, archive/start/expiry restrictions and the
+later-authorization limitation remain; no slots, account powers or production
+capability is implied.
+
 ### Safe local application foundation
 
 - Node.js `20.x` and npm `10.x` are declared in `.nvmrc`, `.node-version`,
@@ -327,7 +342,7 @@ SQL-free with Auth/migrations/seeds disabled.
 | Customer authentication        | Local email/password application, recovery/account flows and scoped browser session acceptance pass                      | Google OAuth, broader token lifecycle, business verified-email rules and production acceptance |
 | Shop authentication/onboarding | Local fictional mechanics, owner membership/trial and read-only pending/approved/rejected outcomes verified              | Approved real catalog, immutable publication model, nationwide and production acceptance       |
 | Admin authentication/approval  | Local TOTP and bounded decisions verified; private owner services are separate; no publication/booking                   | D2 provisioning/recovery/delegation, real catalog and production acceptance                    |
-| Shop setup | Private owner services, hours/closures and staff catalog/assignments locally verified with fictional fixtures and bounded evidence | Staff schedules/time off, photos, public profiles and production remain separate; historical hours causes unknown |
+| Shop setup | Private owner services, shop hours/closures, staff catalog/assignments and staff schedules/time off locally verified with fictional fixtures and bounded evidence | Photos, public profiles, availability/booking and production remain separate; historical hours causes unknown |
 | Availability                   | Not implemented                                                                                                          | Timezone/overlap/staff/resource logic passes unit/integration tests                            |
 | Transactional booking          | Not implemented                                                                                                          | Concurrent conflict tests prove no double booking                                              |
 | Appointment dashboard          | Not implemented                                                                                                          | Authorized shop member sees and manages only own-shop appointments                             |

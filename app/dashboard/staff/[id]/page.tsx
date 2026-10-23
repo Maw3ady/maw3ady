@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { CatalogShell } from "@/components/owner-staff/catalog-shell";
+import { schedulesCopy } from "@/lib/i18n/owner-staff-schedules";
 import { StaffForm } from "@/components/owner-staff/staff-form";
 import { getFormContext } from "@/lib/auth/server";
 import {
@@ -34,6 +36,18 @@ export default async function StaffDetailPage({
   const options = await loadStaffOptions({ shop_id: detail.context.shop_id });
   return (
     <CatalogShell context={detail.context}>
+      <nav className="shop-links">
+        <Link
+          href={`/dashboard/staff/${detail.staff.staff_id}/hours?shop=${detail.context.shop_id}`}
+        >
+          {schedulesCopy.weekly}
+        </Link>
+        <Link
+          href={`/dashboard/staff/${detail.staff.staff_id}/time-off?shop=${detail.context.shop_id}`}
+        >
+          {schedulesCopy.timeOff}
+        </Link>
+      </nav>
       <StaffForm
         key={`${detail.staff.staff_id}:${detail.staff.version}`}
         context={detail.context}

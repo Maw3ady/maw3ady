@@ -400,6 +400,23 @@ is tracked in [OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).
   historical causes and exact evidence reuse. Original-trial-only writes and the
   later-authorization-change limitation remain; staff schedules, delegated access,
   public/booking, real geography and production gates are not closed.
+- **Staff schedules proposal, 2026-10-23:**
+  [OWNER_STAFF_SCHEDULES_CONTRACT.md](docs/development/OWNER_STAFF_SCHEDULES_CONTRACT.md)
+  proposes SS1-SS7 for private owner weekly hours/time off. Independent whole-week
+  snapshots are an explicit alternative to F17's per-shift identity proposal;
+  retained outside-shop intervals, future-only exceptions, terminal archive,
+  post-trial cancellation denial and fresh authorization require approval.
+  Public/delegated legacy RLS and payroll fields are excluded. No DEC approval,
+  fixed storage/RPC counts, implementation or acceptance is recorded; broader
+  F05/F12/F15/F17, D4 and ISS-006/007 gates remain open.
+- **Staff schedules execution, 2026-10-23:** The preceding proposal is historical.
+  SS1–SS7 / DEC-067–073 now have [isolated private acceptance](docs/development/OWNER_STAFF_SCHEDULES.md):
+  ten API groups, eight boundary groups / 50 observed barriers, six functional
+  browser groups, focused review corrections and verified ownership cleanup.
+  Migration/test/capture findings are corrected with explicit affected evidence;
+  prior failures and Run03's historical image-redaction limitation are preserved.
+  All thirteen prior migrations and inherited history remain. No availability,
+  booking, real-geography, delegated-access or production gate closes here.
 - **Related open gates:** ISS-004 source conflicts, ISS-005 empty-slot concurrency,
   ISS-006 timezone specifications and ISS-007 scheduling privacy retain their
   own resolution criteria. ISS-016/017/018 are unaffected and remain open.

@@ -88,11 +88,11 @@ its former pending-checkpoint item has been removed from unfinished work.
 4. Establish reviewed immutable geography publications and production controls;
    local fictional-catalog mechanics are verified in SHOP_ONBOARDING.md.
 5. D2 real administrator provisioning, sensitive MFA recovery and production access acceptance (local TOTP access is verified).
-6. Define and approve the separate staff working-hours/time-off milestone, using
-   the [accepted private catalog](docs/development/OWNER_STAFF.md) as its identity
-   and service-assignment foundation. Catalog eligibility supplies no booking
-   slots or account access. Category editing, public profiles, billing/renewal,
-   real geography and production retain their separate gates.
+6. Private shop profile/contact/category editing with explicit entitlement and
+   lifecycle contracts. Private staff schedules/time off now have
+   [isolated acceptance](docs/development/OWNER_STAFF_SCHEDULES.md), separate from
+   catalog eligibility and future availability. Billing/renewal, public profiles,
+   real geography and production still require their own bounded work and approvals.
 7. Public active-shop profile at `/[citySlug]/[shopSlug]`.
 8. Private availability endpoint using timezone-aware overlap logic.
 9. Transactional booking RPC/action with concurrency protection.

@@ -1,5 +1,9 @@
 import { staffMigrations, reconstructOwnerStaff } from "./staff-harness.mjs";
 import {
+  staffScheduleMigrations,
+  reconstructStaffSchedules,
+} from "./staff-schedules-harness.mjs";
+import {
   staffApiEvidenceReuse,
   staffBoundaryEvidenceReuse,
 } from "./staff-evidence.mjs";
@@ -223,6 +227,10 @@ async function sourceHashes(application = false) {
     "scripts/service-harness.mjs",
     "scripts/hours-harness.mjs",
     "scripts/staff-harness.mjs",
+    "scripts/staff-schedules-harness.mjs",
+    "scripts/staff-schedules-evidence.mjs",
+    "tests/owner-staff-schedules/acceptance.mjs",
+    ...staffScheduleMigrations.slice(-2).map((f) => `supabase/migrations/${f}`),
     "scripts/staff-evidence.mjs",
     "tests/owner-staff/acceptance.mjs",
     ...staffMigrations.slice(-2).map((f) => `supabase/migrations/${f}`),
@@ -281,6 +289,7 @@ async function sourceHashes(application = false) {
       "components",
       "tests/owner-hours",
       "tests/owner-staff",
+      "tests/owner-staff-schedules",
     ])
       await collect(folder);
   }
@@ -871,6 +880,7 @@ function assertAbandonableReset(state, timedOut) {
         "owner-service-reset",
         "owner-hours-reset",
         "owner-staff-reset",
+        "owner-staff-schedules-reset",
       ].includes(state.uncertainCompletion?.operation),
       "Timed-out abandonment requires a recorded reconstruction reset timeout",
     );
@@ -1690,7 +1700,7 @@ async function verify(state) {
     .sort();
   assert.deepEqual(
     available,
-    staffMigrations,
+    staffScheduleMigrations,
     "Review the harness scope before adding other migrations",
   );
   const files = [identityMigration];
@@ -2234,7 +2244,35 @@ async function applicationAcceptance(state) {
             );
           },
         };
-        if (state.ownerStaff) {
+        if (state.ownerStaffSchedules) {
+          const groups = [];
+          for (const [part, enabled] of [
+            ["api", !state.staffSchedulesBrowserOnly],
+            [
+              "boundaries",
+              !state.staffSchedulesBrowserOnly && !state.staffSchedulesApiOnly,
+            ],
+            ["browser", !state.staffSchedulesApiOnly],
+          ]) {
+            if (!enabled) continue;
+            const result = await (
+              await import(`../tests/owner-staff-schedules/${part}.mjs`)
+            ).run(options);
+            await json(
+              path.join(
+                directory(state.project),
+                `owner-staff-schedules-${part}-results.json`,
+              ),
+              { ...result, sourceHashes: state.sourceHashes },
+            );
+            groups.push(...result.checks);
+          }
+          results = {
+            checks: groups,
+            scope:
+              "Fresh private staff schedule acceptance for explicitly selected groups; omitted groups are not passes or implicitly reused evidence.",
+          };
+        } else if (state.ownerStaff) {
           const api =
             (await staffApiEvidenceReuse(state.sourceHashes, root)) ??
             (await (
@@ -2902,6 +2940,10 @@ try {
       "service-browser",
       "staff-all",
       "staff-db",
+      "staff-schedules-all",
+      "staff-schedules-db",
+      "staff-schedules-api",
+      "staff-schedules-browser",
       "hours-all",
       "hours-db",
       "hours-focused",
@@ -2953,6 +2995,10 @@ try {
       "service-browser",
       "staff-all",
       "staff-db",
+      "staff-schedules-all",
+      "staff-schedules-db",
+      "staff-schedules-api",
+      "staff-schedules-browser",
       "hours-all",
       "hours-db",
       "hours-focused",
@@ -2999,6 +3045,9 @@ try {
       mode.startsWith("hours-") ||
       mode.startsWith("staff-");
     state.ownerStaff = mode.startsWith("staff-");
+    state.ownerStaffSchedules = mode.startsWith("staff-schedules-");
+    state.staffSchedulesApiOnly = mode === "staff-schedules-api";
+    state.staffSchedulesBrowserOnly = mode === "staff-schedules-browser";
     state.ownerHours = mode.startsWith("hours-") || mode.startsWith("staff-");
     state.hoursApiOnly = ["hours-api", "hours-auth-boundaries"].includes(mode);
     state.hoursBrowserOnly = mode === "hours-browser";
@@ -3093,7 +3142,20 @@ try {
             inventory,
             json,
           });
-        if (state.ownerStaff)
+        if (state.ownerStaffSchedules)
+          await reconstructStaffSchedules(state, {
+            root,
+            directory,
+            owned,
+            connect,
+            saveState,
+            supabase,
+            creationOperation,
+            sourceHashes,
+            inventory,
+            json,
+          });
+        else if (state.ownerStaff)
           await reconstructOwnerStaff(state, {
             root,
             directory,
@@ -3115,6 +3177,7 @@ try {
             "service-db",
             "hours-db",
             "staff-db",
+            "staff-schedules-db",
           ].includes(mode)
         ) {
           if (state.ownerHours && !state.staffBuildReused) {

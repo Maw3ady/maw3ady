@@ -46,7 +46,7 @@ export const staffCopy = {
   deactivate: "Deactivate",
   archive: "Archive staff profile",
   archiveConfirm:
-    "I understand that archiving is permanent in this version. The record is retained and cannot be restored.",
+    "I understand that archiving is permanent in this version. The record is retained and cannot be restored. Saved working hours and time off become read-only, including future periods; archiving does not cancel them.",
   filter: "Show staff profiles",
   filters: {
     current: "Current",

@@ -215,7 +215,8 @@ S1–S6 are approved in DEC-047–052. Current acceptance is tracked in
 - [ ] Public service visibility and online-bookable state.
 - [x] Approve ST1–ST7 and detailed rules in [OWNER_STAFF_CONTRACT.md](docs/development/OWNER_STAFF_CONTRACT.md); DEC-060–066, 2026-10-23. Approval alone is not acceptance.
 - [x] Verify isolated private staff identities, name/order/lifecycle, same-shop assignments and aggregate versions/receipts/audit/history; [source-bound acceptance](docs/development/OWNER_STAFF.md), with fictional fixtures and ownership cleanup.
-- [ ] Staff working hours, time off and schedule history — separate subsequent milestone.
+- [x] Approve SS1-SS7 and detailed rules in [OWNER_STAFF_SCHEDULES_CONTRACT.md](docs/development/OWNER_STAFF_SCHEDULES_CONTRACT.md): DEC-067–073, 2026-10-23. Approval is separate from runtime acceptance.
+- [x] Implement and verify approved private staff weekly hours/time off/history with focused isolated acceptance, one review/corrections and ownership cleanup; [evidence](docs/development/OWNER_STAFF_SCHEDULES.md) distinguishes fresh schedule checks, exact component reuse and corrected capture-helper verification from historical images.
 - [ ] Public/booking staff eligibility and schedule intersection; private catalog assignments alone establish no available slots.
 - [ ] Add-ons and add-on history.
 - [ ] Resources, requirements, and unavailability.

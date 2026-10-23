@@ -31,6 +31,17 @@ SQL/API/browser evidence, 27 observed authorization/concurrency barriers, focuse
 review corrections and ownership cleanup. D2 delegation, staff schedules/time
 off, public availability/booking and broader review gates remain separate.
 
+The [staff schedules contract](OWNER_STAFF_SCHEDULES_CONTRACT.md), 2026-10-23,
+maps F02/F05/F12/F15/F17 to SS1-SS7, now explicitly approved as DEC-067–073. It reconciles public
+schedule/delegated policies, paid-leave fields and destructive weekday history
+with approved owner-only independent week snapshots and versioned future time off.
+Whole-week identity/history is the approved alternative to F17's per-shift approach.
+The private implementation has [source-bound isolated acceptance](OWNER_STAFF_SCHEDULES.md):
+restricted RPCs/RLS, retained history/replay, ten API groups, 50 observed barriers,
+functional browser evidence, focused capture correction and ownership cleanup.
+These results close only the approved private slice; broader
+scheduling/booking/D4 and privacy gates retain their own criteria.
+
 Starting state verified: `main`, HEAD
 `342e3fbf8c69d093bfc806b3279269027a53eb23`, clean working tree, empty index.
 Three independent read-only streams reviewed schema/migrations,

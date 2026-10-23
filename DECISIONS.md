@@ -345,3 +345,42 @@ provider triggers remain prohibited. The user explicitly authorizes narrowly
 scoped privileged `not_after` and email-unconfirmation fixtures around genuine
 sessions on newly owned disposable targets, with exact restoration and ordinary
 unchanged-token assertions. This clarifies acceptance setup, not production power.
+
+## 2026-10-23 — private owner staff approval
+
+The user explicitly approved ST1–ST7 and the detailed rules in
+[OWNER_STAFF_CONTRACT.md](docs/development/OWNER_STAFF_CONTRACT.md).
+
+- **DEC-060 (Active, ST1):** Staff catalog authority requires a verified live
+  password-backed accepted owner of an actively approved shop. No delegated or
+  administrator override; current authority also gates reads and exact recovery.
+- **DEC-061 (Active, ST2):** New writes require the intact original 720-hour
+  trial. Authorized private reads and exact receipt replay survive expiry or
+  unavailable entitlement. No paid/grace inference or safety-write exception.
+- **DEC-062 (Active, ST3):** Staff profiles are independent private identities,
+  with only validated name and display order. No Auth user, membership, account
+  access or invitation is created. Assignment sets contain at most 100 services.
+- **DEC-063 (Active, ST4):** Assignments are same-shop and retain inactive or
+  archived service links. New archived links are forbidden. Catalog eligibility
+  follows both current active states and returns automatically on reactivation;
+  it does not establish available booking slots.
+- **DEC-064 (Active, ST5):** Creation is inactive; activation/deactivation is
+  reversible, archive terminal. Preserve UUID identity, full version history and
+  assignments; no profile deletion or restoration.
+- **DEC-065 (Active, ST6):** Use one aggregate version, exact scoped projections,
+  strict mutations, immutable actor/request receipts, atomic audit and complete
+  relational association history. Current authority precedes replay, and exact
+  replay precedes new-write entitlement, lifecycle, version and assignment checks.
+- **DEC-066 (Active, ST7):** Use READ COMMITTED, bounded waits, the documented
+  shop-first lock order and fresh post-lock authorization. Later Auth/time changes
+  can coexist with an already-authorized commit; no commit-time cancellation
+  guarantee. Reuse the established identical-bearer read boundary and keep drafts
+  and exact retry payloads in component memory.
+
+Implementation, focused isolated acceptance, one independent review with
+corrections, documentation and ownership-verified cleanup are authorized. Narrow
+privileged fixtures around genuine disposable sessions may set and restore
+`not_after` and email confirmation for timing assertions. Application Auth writes
+and provider triggers remain prohibited. Preserve fictional geography, historical
+evidence and all contract exclusions. No dependency installation, shared
+infrastructure modification, staging, commit, push or deployment is authorized.

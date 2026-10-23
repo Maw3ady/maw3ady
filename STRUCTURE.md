@@ -260,3 +260,40 @@ and reference/source inputs remain preserved.
 - `app/dashboard/hours/{page,closures/page,closures/new/page,closures/[id]/page}.tsx`: protected weekly/list/create/detail routes.
 - `scripts/hours-harness.mjs`, hours dispatch in `scripts/test-identity-db.mjs`, and `tests/owner-hours/{acceptance,api,auth-boundaries,read-refresh,browser}.mjs`: guarded eleven-migration reconstruction, SQL/API/browser matrix and focused genuine-session boundary fixtures.
 - `tests/owner-hours/{policy,actions,format-failure,read-identity}.test.ts`: calendar, action and retained-format failure checks.
+
+## Private owner staff catalog — historical proposal checkpoint, 2026-10-23
+
+- `docs/development/OWNER_STAFF_CONTRACT.md`: unapproved ST1–ST7, independent
+  private staff identity, same-shop service-assignment semantics, exact logical
+  read/command boundaries, history/retries/authorization timing, source-conflict
+  reconciliation and the bounded implementation task to use after approval.
+- Current trackers distinguish this documentation from implemented service/hours
+  behavior. No staff route, module, table, RPC, dependency or runtime evidence was
+  added. Physical migration/table/RPC counts are not fixed by the proposal.
+- Staff working hours/time off remain a separate subsequent milestone; catalog
+  eligibility does not produce slots, public access or account/delegated powers.
+
+## Private owner staff catalog — verified isolated implementation, 2026-10-23
+
+The user subsequently approved ST1–ST7 as DEC-060–066. The proposal checkpoint
+above is historical; current acceptance is tracked in `docs/development/OWNER_STAFF.md`.
+
+- `supabase/migrations/20261023131304_owner_staff_storage.sql` and
+  `20261023131321_owner_staff_commands.sql`: five private/forced-RLS data tables,
+  two restricted roles and five RPCs; all eleven earlier migrations are preserved.
+- `lib/owner-staff/{policy,server,actions,navigation}.ts`: strict projections and
+  requests, protected reads/actions and editor guard; no new Auth/provider powers.
+- `components/owner-staff/{catalog-shell,staff-form,use-staff-mutation}.tsx`:
+  scoped private catalog, complete paged assignments and memory-only retry/drafts.
+- `app/dashboard/staff/{page.tsx,new/page.tsx,[id]/page.tsx}`: owner catalog,
+  create and detail; dashboard capability link and scoped long-name CSS.
+- `lib/i18n/owner-staff.ts`: English copy and capability/eligibility limitations.
+- `scripts/staff-harness.mjs` and staff modes in `scripts/test-identity-db.mjs`:
+  guarded reconstruction, generated types, acceptance and ownership cleanup.
+- `scripts/staff-evidence.mjs`: component-specific SQL/type/build/API/boundary
+  reuse with matching inputs, exact reviewed runner pins and retained provenance.
+- `tests/owner-staff/`: policy and actual page-transition tests plus SQL, API,
+  observed-boundary and browser acceptance with first-failure diagnostics.
+- `types/database.types.ts`: generated from the reconstructed disposable database.
+  `vitest.config.ts` enables the already-installed React transform for page tests;
+  no dependency or package-lock change.

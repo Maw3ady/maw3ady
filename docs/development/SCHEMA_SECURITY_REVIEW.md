@@ -22,6 +22,15 @@ history and concrete DST conversion. Code and the two exact libraries now exist;
 fresh acceptance is tracked in [OWNER_HOURS_AND_CLOSURES.md](OWNER_HOURS_AND_CLOSURES.md).
 This bounded slice does not close broader D4/ISS-006 or booking/availability gates.
 
+The [staff catalog contract](OWNER_STAFF_CONTRACT.md), dated 2026-10-23, maps
+F01–F04/F12/F16/F17 to the approved DEC-060–066 / ST1–ST7 private owner roster
+and same-shop service assignments. Independent identities grant no Auth/membership
+access. Exact projections, restricted owners, tenant/version FKs and complete
+aggregate history have [source-bound isolated acceptance](OWNER_STAFF.md):
+SQL/API/browser evidence, 27 observed authorization/concurrency barriers, focused
+review corrections and ownership cleanup. D2 delegation, staff schedules/time
+off, public availability/booking and broader review gates remain separate.
+
 Starting state verified: `main`, HEAD
 `342e3fbf8c69d093bfc806b3279269027a53eb23`, clean working tree, empty index.
 Three independent read-only streams reviewed schema/migrations,

@@ -698,3 +698,22 @@ body {
     grid-template-columns: 1fr;
   }
 }
+/* Private staff names and retained service labels may be long unbroken Unicode. */
+.staff-list,
+.staff-editor {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.staff-list {
+  display: grid;
+  gap: 1rem;
+}
+.staff-editor .service-confirm > span {
+  min-inline-size: 0;
+}
+
+/* The private staff primary link must retain button contrast inside shop nav. */
+.shop-links a.auth-button[href^="/dashboard/staff/"] {
+  color: #fff;
+  text-decoration: none;
+}

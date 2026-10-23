@@ -375,6 +375,31 @@ is tracked in [OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).
   is authorized. Unchanged broad suites remain historical, with focused current
   assertions and exact restoration. No persistent
   resources were changed. Wider gates and historical evidence remain intact.
+- **Staff catalog proposal, 2026-10-23:**
+  [OWNER_STAFF_CONTRACT.md](docs/development/OWNER_STAFF_CONTRACT.md) proposes
+  ST1–ST7 for owner-only private profiles independent of Auth/memberships,
+  tenant-constrained service assignments and atomic full staff history/retries.
+  It reconciles broad legacy public/delegated access, active/bookable defaults,
+  overrides and cascading identity deletion. Approval is still required; no DEC
+  identifier, fixed table/RPC count or staff implementation is approved. D2 account
+  delegation is excluded; staff hours/time off are a later milestone. The accepted
+  service foundation is sufficient for this smaller catalog slice, but eligibility
+  does not establish slots. No implementation finding or wider gate is closed.
+- **Staff approval/execution, 2026-10-23:** The preceding proposal entry is
+  historical. The user approved ST1–ST7 and detailed rules as DEC-060–066;
+  implementation and focused isolated acceptance are now in progress in
+  [OWNER_STAFF.md](docs/development/OWNER_STAFF.md). Independent review corrections
+  are applied; final acceptance is pending. No broader D2/F12, scheduling,
+  booking, geography or production gate is closed by approval or code alone.
+- **Staff isolated acceptance, 2026-10-23:** The preceding execution checkpoint is
+  historical. DEC-060–066's private catalog slice is now verified with two forward
+  migrations, restricted RLS/RPCs, full aggregate history, eight API groups,
+  27 observed barriers and final browser/contrast evidence. One independent review
+  and targeted corrections are complete; all owned resources are cleaned up.
+  [OWNER_STAFF.md](docs/development/OWNER_STAFF.md) preserves failures, unknown
+  historical causes and exact evidence reuse. Original-trial-only writes and the
+  later-authorization-change limitation remain; staff schedules, delegated access,
+  public/booking, real geography and production gates are not closed.
 - **Related open gates:** ISS-004 source conflicts, ISS-005 empty-slot concurrency,
   ISS-006 timezone specifications and ISS-007 scheduling privacy retain their
   own resolution criteria. ISS-016/017/018 are unaffected and remain open.

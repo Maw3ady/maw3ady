@@ -1,3 +1,8 @@
+import { staffMigrations, reconstructOwnerStaff } from "./staff-harness.mjs";
+import {
+  staffApiEvidenceReuse,
+  staffBoundaryEvidenceReuse,
+} from "./staff-evidence.mjs";
 import {
   serviceMigrations,
   reconstructOwnerServices,
@@ -101,9 +106,38 @@ async function command(file, args, options = {}) {
       ...execOptions,
     });
   } catch (error) {
+    // Start may put failures on stdout alongside credentials. Preserve only
+    // fixed diagnostic flags, never stdout values, for owned-start failures.
+    const startFacts =
+      suppressStdout && args[0] === "start"
+        ? JSON.stringify({
+            stdoutBytes: Buffer.byteLength(String(error.stdout ?? "")),
+            dockerConnection:
+              /cannot connect|daemon.*(?:unavailable|not running)|docker.*(?:connection|pipe)/i.test(
+                error.stdout ?? "",
+              ),
+            portBusy: /port.*(?:allocated|in use)|address already in use/i.test(
+              error.stdout ?? "",
+            ),
+            healthFailure: /unhealthy|health.*(?:fail|timeout)/i.test(
+              error.stdout ?? "",
+            ),
+            timeout: /timed? ?out|deadline exceeded/i.test(error.stdout ?? ""),
+            network:
+              /network.*(?:unreachable|unavailable)|dns|resolve.*host/i.test(
+                error.stdout ?? "",
+              ),
+            permission: /access denied|permission denied/i.test(
+              error.stdout ?? "",
+            ),
+            configuration: /invalid.*config|config.*(?:error|invalid)/i.test(
+              error.stdout ?? "",
+            ),
+          })
+        : null;
     const failure = new Error(
       sanitize(
-        `${path.basename(file)} failed (${error.code}; signal=${error.signal || "none"}; killed=${Boolean(error.killed)}):\n${error.stderr || ""}\n${suppressStdout ? "[stdout suppressed]" : error.stdout || ""}\n${error.stderr ? "" : error.message}`,
+        `${path.basename(file)} failed (${error.code}; signal=${error.signal || "none"}; killed=${Boolean(error.killed)}):\n${error.stderr || ""}\n${suppressStdout ? "[stdout suppressed]" : error.stdout || ""}\n${startFacts ? "Owned startup diagnostic flags: " + startFacts : ""}\n${error.stderr ? "" : error.message}`,
       ),
     );
     failure.uncertainCompletion = Boolean(error.killed || error.signal);
@@ -188,6 +222,10 @@ async function sourceHashes(application = false) {
     "scripts/shop-review-harness.mjs",
     "scripts/service-harness.mjs",
     "scripts/hours-harness.mjs",
+    "scripts/staff-harness.mjs",
+    "scripts/staff-evidence.mjs",
+    "tests/owner-staff/acceptance.mjs",
+    ...staffMigrations.slice(-2).map((f) => `supabase/migrations/${f}`),
     "tests/owner-hours/acceptance.mjs",
     ...hoursMigrations.slice(-2).map((f) => `supabase/migrations/${f}`),
     "tests/services/acceptance.mjs",
@@ -237,7 +275,13 @@ async function sourceHashes(application = false) {
         else files.push(file);
       }
     }
-    for (const folder of ["app", "lib", "components", "tests/owner-hours"])
+    for (const folder of [
+      "app",
+      "lib",
+      "components",
+      "tests/owner-hours",
+      "tests/owner-staff",
+    ])
       await collect(folder);
   }
   return Object.fromEntries(
@@ -826,6 +870,7 @@ function assertAbandonableReset(state, timedOut) {
         "shop-review-reset",
         "owner-service-reset",
         "owner-hours-reset",
+        "owner-staff-reset",
       ].includes(state.uncertainCompletion?.operation),
       "Timed-out abandonment requires a recorded reconstruction reset timeout",
     );
@@ -1645,7 +1690,7 @@ async function verify(state) {
     .sort();
   assert.deepEqual(
     available,
-    hoursMigrations,
+    staffMigrations,
     "Review the harness scope before adding other migrations",
   );
   const files = [identityMigration];
@@ -2189,68 +2234,110 @@ async function applicationAcceptance(state) {
             );
           },
         };
-        const authBoundaries = state.hoursAuthBoundaries
-          ? await (
-              await import("../tests/owner-hours/auth-boundaries.mjs")
-            ).runOwnerHoursAuthBoundaryTests(options)
-          : null;
-        if (authBoundaries)
+        if (state.ownerStaff) {
+          const api =
+            (await staffApiEvidenceReuse(state.sourceHashes, root)) ??
+            (await (
+              await import("../tests/owner-staff/api.mjs")
+            ).runOwnerStaffApiTests(options));
           await json(
-            path.join(
-              directory(state.project),
-              "owner-hours-auth-boundary-results.json",
-            ),
-            { ...authBoundaries, sourceHashes: state.sourceHashes },
-          );
-        const readRefresh = state.hoursReadRefresh
-          ? await (
-              await import("../tests/owner-hours/read-refresh.mjs")
-            ).runOwnerHoursReadRefreshTests(options)
-          : null;
-        if (readRefresh)
-          await json(
-            path.join(
-              directory(state.project),
-              "owner-hours-read-refresh-results.json",
-            ),
-            { ...readRefresh, sourceHashes: state.sourceHashes },
-          );
-        const api =
-          state.hoursBrowserOnly ||
-          state.hoursBoundaryFocused ||
-          state.hoursReadFocused
-            ? null
-            : await (
-                await import("../tests/owner-hours/api.mjs")
-              ).runOwnerHoursApiTests(options);
-        if (api)
-          await json(
-            path.join(directory(state.project), "owner-hours-api-results.json"),
+            path.join(directory(state.project), "owner-staff-api-results.json"),
             { ...api, sourceHashes: state.sourceHashes },
           );
-        const browser = state.hoursApiOnly
-          ? null
-          : await (
-              await import("../tests/owner-hours/browser.mjs")
-            ).runOwnerHoursBrowserTests(options);
-        if (browser)
+          const boundaries =
+            (await staffBoundaryEvidenceReuse(state.sourceHashes, root)) ??
+            (await (
+              await import("../tests/owner-staff/boundaries.mjs")
+            ).runOwnerStaffBoundaryTests(options));
           await json(
             path.join(
               directory(state.project),
-              "owner-hours-browser-results.json",
+              "owner-staff-boundary-results.json",
+            ),
+            { ...boundaries, sourceHashes: state.sourceHashes },
+          );
+          const browser = await (
+            await import("../tests/owner-staff/browser.mjs")
+          ).runOwnerStaffBrowserTests(options);
+          await json(
+            path.join(
+              directory(state.project),
+              "owner-staff-browser-results.json",
             ),
             { ...browser, sourceHashes: state.sourceHashes },
           );
-        results = {
-          checks: [
-            ...(api?.checks ?? []),
-            ...(authBoundaries?.checks ?? []),
-            ...(readRefresh?.checks ?? []),
-            ...(browser?.checks ?? []),
-          ],
-          scope:
-            "Private owner hours; any excluded regression evidence is identified separately by matching source hashes in the acceptance report.",
-        };
+          results = {
+            checks: [...api.checks, ...boundaries.checks, ...browser.checks],
+            scope:
+              "Private staff with fresh affected behavior; unchanged historical coverage requires the dedicated report input map.",
+          };
+        } else {
+          const authBoundaries = state.hoursAuthBoundaries
+            ? await (
+                await import("../tests/owner-hours/auth-boundaries.mjs")
+              ).runOwnerHoursAuthBoundaryTests(options)
+            : null;
+          if (authBoundaries)
+            await json(
+              path.join(
+                directory(state.project),
+                "owner-hours-auth-boundary-results.json",
+              ),
+              { ...authBoundaries, sourceHashes: state.sourceHashes },
+            );
+          const readRefresh = state.hoursReadRefresh
+            ? await (
+                await import("../tests/owner-hours/read-refresh.mjs")
+              ).runOwnerHoursReadRefreshTests(options)
+            : null;
+          if (readRefresh)
+            await json(
+              path.join(
+                directory(state.project),
+                "owner-hours-read-refresh-results.json",
+              ),
+              { ...readRefresh, sourceHashes: state.sourceHashes },
+            );
+          const api =
+            state.hoursBrowserOnly ||
+            state.hoursBoundaryFocused ||
+            state.hoursReadFocused
+              ? null
+              : await (
+                  await import("../tests/owner-hours/api.mjs")
+                ).runOwnerHoursApiTests(options);
+          if (api)
+            await json(
+              path.join(
+                directory(state.project),
+                "owner-hours-api-results.json",
+              ),
+              { ...api, sourceHashes: state.sourceHashes },
+            );
+          const browser = state.hoursApiOnly
+            ? null
+            : await (
+                await import("../tests/owner-hours/browser.mjs")
+              ).runOwnerHoursBrowserTests(options);
+          if (browser)
+            await json(
+              path.join(
+                directory(state.project),
+                "owner-hours-browser-results.json",
+              ),
+              { ...browser, sourceHashes: state.sourceHashes },
+            );
+          results = {
+            checks: [
+              ...(api?.checks ?? []),
+              ...(authBoundaries?.checks ?? []),
+              ...(readRefresh?.checks ?? []),
+              ...(browser?.checks ?? []),
+            ],
+            scope:
+              "Private owner hours; any excluded regression evidence is identified separately by matching source hashes in the acceptance report.",
+          };
+        }
       }
       if (state.admin && !state.ownerServices) {
         const { runAdminApiTests } =
@@ -2813,6 +2900,8 @@ try {
       "service-db",
       "service-focused",
       "service-browser",
+      "staff-all",
+      "staff-db",
       "hours-all",
       "hours-db",
       "hours-focused",
@@ -2862,6 +2951,8 @@ try {
       "service-db",
       "service-focused",
       "service-browser",
+      "staff-all",
+      "staff-db",
       "hours-all",
       "hours-db",
       "hours-focused",
@@ -2883,25 +2974,32 @@ try {
         mode.startsWith("admin-") ||
         mode.startsWith("shop-review-") ||
         mode.startsWith("service-") ||
-        mode.startsWith("hours-"),
+        mode.startsWith("hours-") ||
+        mode.startsWith("staff-"),
       mode === "app-preview",
       mode.startsWith("onboarding-") ||
         mode.startsWith("admin-") ||
         mode.startsWith("shop-review-") ||
         mode.startsWith("service-") ||
-        mode.startsWith("hours-"),
+        mode.startsWith("hours-") ||
+        mode.startsWith("staff-"),
       mode.startsWith("admin-") ||
         mode.startsWith("shop-review-") ||
         mode.startsWith("service-") ||
-        mode.startsWith("hours-"),
+        mode.startsWith("hours-") ||
+        mode.startsWith("staff-"),
     );
     state.shopReview =
       mode.startsWith("shop-review-") ||
       mode.startsWith("service-") ||
-      mode.startsWith("hours-");
+      mode.startsWith("hours-") ||
+      mode.startsWith("staff-");
     state.ownerServices =
-      mode.startsWith("service-") || mode.startsWith("hours-");
-    state.ownerHours = mode.startsWith("hours-");
+      mode.startsWith("service-") ||
+      mode.startsWith("hours-") ||
+      mode.startsWith("staff-");
+    state.ownerStaff = mode.startsWith("staff-");
+    state.ownerHours = mode.startsWith("hours-") || mode.startsWith("staff-");
     state.hoursApiOnly = ["hours-api", "hours-auth-boundaries"].includes(mode);
     state.hoursBrowserOnly = mode === "hours-browser";
     state.hoursReadFocused = mode === "hours-read-completion";
@@ -2930,7 +3028,7 @@ try {
       let failure;
       try {
         await verify(state);
-        if (state.onboarding)
+        if (state.onboarding && !state.ownerStaff)
           await reconstructOnboarding(state, {
             root,
             directory,
@@ -2943,7 +3041,7 @@ try {
             inventory,
             json,
           });
-        if (state.admin)
+        if (state.admin && !state.ownerStaff)
           await reconstructAdmin(state, {
             root,
             directory,
@@ -2956,7 +3054,7 @@ try {
             inventory,
             json,
           });
-        if (state.shopReview)
+        if (state.shopReview && !state.ownerStaff)
           await reconstructShopReview(state, {
             root,
             directory,
@@ -2969,7 +3067,7 @@ try {
             inventory,
             json,
           });
-        if (state.ownerServices)
+        if (state.ownerServices && !state.ownerStaff)
           await reconstructOwnerServices(state, {
             root,
             directory,
@@ -2982,8 +3080,21 @@ try {
             inventory,
             json,
           });
-        if (state.ownerHours)
+        if (state.ownerHours && !state.ownerStaff)
           await reconstructOwnerHours(state, {
+            root,
+            directory,
+            owned,
+            connect,
+            saveState,
+            supabase,
+            creationOperation,
+            sourceHashes,
+            inventory,
+            json,
+          });
+        if (state.ownerStaff)
+          await reconstructOwnerStaff(state, {
             root,
             directory,
             owned,
@@ -3003,9 +3114,10 @@ try {
             "shop-review-db",
             "service-db",
             "hours-db",
+            "staff-db",
           ].includes(mode)
         ) {
-          if (state.ownerHours) {
+          if (state.ownerHours && !state.staffBuildReused) {
             await owned(state);
             assert.deepEqual(await sourceHashes(true), state.sourceHashes);
             assert(
@@ -3023,7 +3135,9 @@ try {
               ),
             );
             console.log(
-              "Owner hours: building the production application after live type generation.",
+              state.ownerStaff
+                ? "Owner staff: building the production application after live type generation."
+                : "Owner hours: building the production application after live type generation.",
             );
             const built = await command(
               process.execPath,

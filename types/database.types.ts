@@ -656,6 +656,92 @@ export type Database = {
           },
         ];
       };
+      staff: {
+        Row: {
+          archived_at: string | null;
+          archived_by: string | null;
+          created_at: string;
+          created_by: string;
+          display_order: number;
+          id: string;
+          is_active: boolean;
+          name: string;
+          shop_id: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Insert: {
+          archived_at?: string | null;
+          archived_by?: string | null;
+          created_at: string;
+          created_by: string;
+          display_order?: number;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          shop_id: string;
+          updated_at: string;
+          updated_by: string;
+          version?: number;
+        };
+        Update: {
+          archived_at?: string | null;
+          archived_by?: string | null;
+          created_at?: string;
+          created_by?: string;
+          display_order?: number;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          shop_id?: string;
+          updated_at?: string;
+          updated_by?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      staff_services: {
+        Row: {
+          service_id: string;
+          shop_id: string;
+          staff_id: string;
+        };
+        Insert: {
+          service_id: string;
+          shop_id: string;
+          staff_id: string;
+        };
+        Update: {
+          service_id?: string;
+          shop_id?: string;
+          staff_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_services_service_id_shop_id_fkey";
+            columns: ["service_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "services";
+            referencedColumns: ["id", "shop_id"];
+          },
+          {
+            foreignKeyName: "staff_services_staff_id_shop_id_fkey";
+            columns: ["staff_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id", "shop_id"];
+          },
+        ];
+      };
       subscription_history: {
         Row: {
           created_at: string;
@@ -858,12 +944,31 @@ export type Database = {
         };
         Returns: Json;
       };
+      change_owner_staff: {
+        Args: {
+          change: Json;
+          expected_version: number;
+          request_id: string;
+          shop_id: string;
+          staff_id: string;
+        };
+        Returns: Json;
+      };
       create_owner_service: {
         Args: { fields: Json; request_id: string; shop_id: string };
         Returns: Json;
       };
       create_owner_shop_closure: {
         Args: { fields: Json; request_id: string; shop_id: string };
+        Returns: Json;
+      };
+      create_owner_staff: {
+        Args: {
+          fields: Json;
+          request_id: string;
+          service_ids?: Json;
+          shop_id: string;
+        };
         Returns: Json;
       };
       decide_shop_application: {
@@ -907,6 +1012,23 @@ export type Database = {
         Returns: Json;
       };
       owner_shop_hours: { Args: { shop_id: string }; Returns: Json };
+      owner_staff_catalog: {
+        Args: {
+          cursor?: Json;
+          filter?: string;
+          page_size?: number;
+          shop_id: string;
+        };
+        Returns: Json;
+      };
+      owner_staff_detail: {
+        Args: { shop_id: string; staff_id: string };
+        Returns: Json;
+      };
+      owner_staff_service_options: {
+        Args: { cursor?: Json; page_size?: number; shop_id: string };
+        Returns: Json;
+      };
       pending_shop_applications: { Args: never; Returns: Json };
       replace_owner_shop_hours: {
         Args: {

@@ -7,6 +7,8 @@ import { serviceCopy } from "@/lib/i18n/services";
 import { loadServiceCatalog } from "@/lib/services/server";
 import { loadWeek } from "@/lib/owner-hours/server";
 import { hoursCopy } from "@/lib/i18n/owner-hours";
+import { loadStaffCatalog } from "@/lib/owner-staff/server";
+import { staffCopy } from "@/lib/i18n/owner-staff";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 const date = (value: string | null) =>
@@ -31,6 +33,10 @@ export default async function DashboardPage({
       : null;
   const hoursAccess =
     selected?.status === "active" ? await loadWeek(selected.shop_id) : null;
+  const staffAccess =
+    selected?.status === "active"
+      ? await loadStaffCatalog({ shop_id: selected.shop_id, page_size: 1 })
+      : null;
   return (
     <div className="account-shell">
       <header className="account-navigation">
@@ -101,6 +107,11 @@ export default async function DashboardPage({
                   </Link>
                 )}
                 {shop.status === "rejected" && <p>{copy.rejectedBoundary}</p>}
+                {staffAccess && (
+                  <Link href={`/dashboard/staff?shop=${shop.shop_id}`}>
+                    {staffCopy.title}
+                  </Link>
+                )}
                 {hoursAccess && (
                   <Link href={`/dashboard/hours?shop=${shop.shop_id}`}>
                     {hoursCopy.title}

@@ -213,8 +213,10 @@ S1–S6 are approved in DEC-047–052. Current acceptance is tracked in
 - [x] Private shop weekly hours and closures verified on isolated fictional fixtures; ISS-023 closed by reviewed disposition, with Run18/19 causes unknown. See [OWNER_HOURS_ISS023_REVIEW.md](docs/development/OWNER_HOURS_ISS023_REVIEW.md).
 - [x] Private owner services, exact durations/prices/buffers/order, activation/archive, immutable receipts/audit/history and original-trial write boundary.
 - [ ] Public service visibility and online-bookable state.
-- [ ] Staff profiles, bookability, display order, hours, time off, and history.
-- [ ] Staff-service qualifications.
+- [x] Approve ST1–ST7 and detailed rules in [OWNER_STAFF_CONTRACT.md](docs/development/OWNER_STAFF_CONTRACT.md); DEC-060–066, 2026-10-23. Approval alone is not acceptance.
+- [x] Verify isolated private staff identities, name/order/lifecycle, same-shop assignments and aggregate versions/receipts/audit/history; [source-bound acceptance](docs/development/OWNER_STAFF.md), with fictional fixtures and ownership cleanup.
+- [ ] Staff working hours, time off and schedule history — separate subsequent milestone.
+- [ ] Public/booking staff eligibility and schedule intersection; private catalog assignments alone establish no available slots.
 - [ ] Add-ons and add-on history.
 - [ ] Resources, requirements, and unavailability.
 - [ ] Public and private Storage buckets with path conventions.
@@ -224,7 +226,7 @@ S1–S6 are approved in DEC-047–052. Current acceptance is tracked in
 
 - [ ] Shop profile editor.
 - [x] Bounded private owner service management; publication/booking and wider operations remain excluded.
-- [ ] Staff management.
+- [x] Protected private owner staff catalog/assignment forms: browser, responsive/keyboard/contrast, exact retry and affected route/action checks pass; no invitations, delegation, photos or public profiles.
 - [x] Private owner hours/closures management locally verified; historical failures retained under the bounded ISS-023 disposition. No public availability or booking capability is implied.
 - [ ] Photo upload and cleanup.
 - [ ] Active-shop public profile at `/[citySlug]/[shopSlug]`.

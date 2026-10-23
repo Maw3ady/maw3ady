@@ -6,7 +6,7 @@
 
 ## Current status
 
-Current local work builds on checkpoint `27aa5ab15ae5e9a61f555c12371cac5f8bc62d30`:
+Current local work builds on checkpoint `0b80ef8fff7242356c431b7ea108f1a4a7ad987e`:
 
 - Identity permissions and server-only HttpOnly email/password account flows have
   isolated SQL/Auth/API/browser evidence: signup, confirmation, login/logout,
@@ -25,7 +25,8 @@ Current local work builds on checkpoint `27aa5ab15ae5e9a61f555c12371cac5f8bc62d3
   [shop application review](docs/development/SHOP_APPROVAL.md) have isolated local
   acceptance: live owner-role admin authorization, conflict exclusions, atomic
   approval/rejection and read-only owner outcomes. Approval preserves trial dates
-  and does not enable publication, booking, operations or paid entitlement.
+  and does not itself enable publication, booking or paid entitlement. DEC-047–052
+  separately authorize only the private owner-service capability below.
 
 [Owner service management](docs/development/OWNER_SERVICE_MANAGEMENT_CONTRACT.md)
 S1–S6 is implemented under DEC-047–052 with
@@ -35,8 +36,14 @@ versioned changes during the original trial, activate privately and archive
 terminally. Receipts, audit and required history are atomic. Authorized reads and
 exact receipt recovery survive lost write entitlement; trials never restart.
 OTP-only confirmation/recovery sessions require a separate password login.
-Staff/hours, public shop profiles, availability, booking and the billing lifecycle
-remain unimplemented. D2 provisioning/recovery/delegation and production gates
+[Private owner hours/closures](docs/development/OWNER_HOURS_AND_CLOSURES_CONTRACT.md)
+are implemented under H1–H7 / DEC-053–059 with private forms, migrations and strict
+calendar/history/retry rules. The isolated private milestone is locally verified.
+The [ISS-023 review](docs/development/OWNER_HOURS_ISS023_REVIEW.md) permits this bounded
+disposition while retaining Run18/19 as failed runs with unknown causes. See the
+[hours implementation report](docs/development/OWNER_HOURS_AND_CLOSURES.md).
+Staff, public shop
+profiles, availability, booking and the billing lifecycle remain unimplemented. D2 provisioning/recovery/delegation and production gates
 stay open; MFA-account password recovery remains blocked by the recorded provider
 `401 / insufficient_aal` behavior, with no bypass.
 
@@ -55,7 +62,7 @@ The first release focuses on the complete marketplace loop:
 
 > A shop can onboard, an administrator can approve it, a customer can book an appointment, and the shop can see that appointment.
 
-Remaining Phase 1 work includes staff/hours, public service catalogs, deposits and receipt review, Whish subscription billing, transactional email, operational dashboards, wider audit coverage, monitoring, backup, and production hardening.
+Remaining Phase 1 work includes staff, complete hours acceptance, public service catalogs, deposits and receipt review, Whish subscription billing, transactional email, operational dashboards, wider audit coverage, monitoring, backup, and production hardening.
 
 ## Canonical stack
 

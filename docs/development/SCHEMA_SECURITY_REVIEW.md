@@ -16,6 +16,11 @@ of manager/staff/admin service powers. The new
 [owner service contract](OWNER_SERVICE_MANAGEMENT_CONTRACT.md) now has approved
 S1–S6 / DEC-047–052 for only a private owner catalog. Implementation/evidence is
 tracked in [OWNER_SERVICES.md](OWNER_SERVICES.md); broader gates remain open.
+The later [hours/closures contract](OWNER_HOURS_AND_CLOSURES_CONTRACT.md) is approved
+as DEC-053–059 on 2026-10-22 for private weekly/closure representation, authority,
+history and concrete DST conversion. Code and the two exact libraries now exist;
+fresh acceptance is tracked in [OWNER_HOURS_AND_CLOSURES.md](OWNER_HOURS_AND_CLOSURES.md).
+This bounded slice does not close broader D4/ISS-006 or booking/availability gates.
 
 Starting state verified: `main`, HEAD
 `342e3fbf8c69d093bfc806b3279269027a53eb23`, clean working tree, empty index.

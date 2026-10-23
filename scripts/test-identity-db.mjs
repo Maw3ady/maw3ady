@@ -2,6 +2,7 @@ import {
   serviceMigrations,
   reconstructOwnerServices,
 } from "./service-harness.mjs";
+import { hoursMigrations, reconstructOwnerHours } from "./hours-harness.mjs";
 // Identity-only modes preserve the immutable identity type shapes. Explicit
 // onboarding modes generate the expanded catalog only on their owned target.
 import assert from "node:assert/strict";
@@ -186,6 +187,9 @@ async function sourceHashes(application = false) {
     "scripts/admin-harness.mjs",
     "scripts/shop-review-harness.mjs",
     "scripts/service-harness.mjs",
+    "scripts/hours-harness.mjs",
+    "tests/owner-hours/acceptance.mjs",
+    ...hoursMigrations.slice(-2).map((f) => `supabase/migrations/${f}`),
     "tests/services/acceptance.mjs",
     "tests/services/browser.mjs",
     "tests/services/api.mjs",
@@ -233,7 +237,8 @@ async function sourceHashes(application = false) {
         else files.push(file);
       }
     }
-    for (const folder of ["app", "lib", "components"]) await collect(folder);
+    for (const folder of ["app", "lib", "components", "tests/owner-hours"])
+      await collect(folder);
   }
   return Object.fromEntries(
     await Promise.all(
@@ -798,29 +803,59 @@ async function quiescentProcesses(state) {
   };
 }
 
-async function abortInterrupted(state) {
+function assertRetainedTargetMode(state, requestedMode) {
   assert(
-    process.platform === "win32",
-    "Interrupted recovery is verified only on Windows",
+    !state.aborted || ["cleanup", "compare"].includes(requestedMode),
+    "Abandoned targets permit only cleanup or comparison; use a new target for acceptance",
   );
+}
+
+function assertAbandonableReset(state, timedOut) {
   assert(
     !state.appProcess && !state.applicationAttempt && !state.apiAttempt,
     "Only a pre-acceptance interruption may be reconciled",
   );
   assert(
-    !state.uncertainCompletion,
-    "A timed-out CLI needs separate process investigation; this path cannot clear uncertainty",
-  );
-  assert(
     state.lifecycle?.operation === "reset",
     "An unfinished reset journal is required",
   );
+  if (timedOut) {
+    assert(
+      [
+        "admin-reset",
+        "shop-review-reset",
+        "owner-service-reset",
+        "owner-hours-reset",
+      ].includes(state.uncertainCompletion?.operation),
+      "Timed-out abandonment requires a recorded reconstruction reset timeout",
+    );
+    assert(
+      Date.parse(state.uncertainCompletion.at) >=
+        Date.parse(state.lifecycle.startedAt),
+      "Timeout must follow the recorded reset start",
+    );
+  } else
+    assert(
+      !state.uncertainCompletion,
+      "Use explicit timed-out abandonment after process investigation",
+    );
+}
+
+async function abortInterrupted(state, timedOut = false) {
+  assert(
+    process.platform === "win32",
+    "Interrupted recovery is verified only on Windows",
+  );
+  assertAbandonableReset(state, timedOut);
   const hashes = await sourceHashes(state.application);
   const priorRunner = state.sourceHashes["scripts/test-identity-db.mjs"];
   assert(
     priorRunner === hashes["scripts/test-identity-db.mjs"] ||
+      (priorRunner ===
+        "f3008daf252f6ca1c131859993ca2036a7a922ef0c23d674d6ef2505316eb346" &&
+        !timedOut) ||
       priorRunner ===
-        "f3008daf252f6ca1c131859993ca2036a7a922ef0c23d674d6ef2505316eb346",
+        "473a4bb5bf8c72e990dc17cbf88d86a3d252742da58cacc597d4caf74d2f67c0",
     "Runner is not the current or specifically reviewed interrupted version",
   );
   assert.deepEqual(
@@ -829,15 +864,38 @@ async function abortInterrupted(state) {
     "Acceptance inputs changed since the interrupted operation",
   );
   const probes = [await quiescentProcesses(state)];
+  // Clear uncertainty only in an in-memory inspection copy after proving no
+  // lifecycle process remains. The original journal is retained; the reset is
+  // abandoned, never resumed or counted as successful acceptance.
+  const inspectionState = structuredClone(state);
+  if (timedOut) {
+    const archive = path.join(
+      directory(state.project),
+      "timed-out-original-state.json",
+    );
+    const original = await fs.readFile(
+      path.join(directory(state.project), "state.json"),
+    );
+    try {
+      assert(
+        (await fs.readFile(archive)).equals(original),
+        "Existing timeout archive differs; do not overwrite it",
+      );
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+      await fs.writeFile(archive, original, { flag: "wx" });
+    }
+    delete inspectionState.uncertainCompletion;
+  }
   const first = await inventory();
-  const firstOwned = await owned(structuredClone(state), first, {
+  const firstOwned = await owned(structuredClone(inspectionState), first, {
     recordNew: true,
     persist: false,
   });
   await new Promise((resolve) => setTimeout(resolve, 2000));
   probes.push(await quiescentProcesses(state));
   const second = await inventory();
-  const reconciled = structuredClone(state);
+  const reconciled = structuredClone(inspectionState);
   const secondOwned = await owned(reconciled, second, {
     recordNew: true,
     persist: false,
@@ -898,6 +956,7 @@ async function abortInterrupted(state) {
     at: new Date().toISOString(),
     disposition: "ABORTED; acceptance not established",
     originalOperation: state.lifecycle,
+    originalUncertainty: state.uncertainCompletion ?? null,
     originalSourceHashes: state.sourceHashes,
     recoverySourceHashes: hashes,
     processProbes: probes,
@@ -907,7 +966,7 @@ async function abortInterrupted(state) {
   reconciled.aborted = {
     at: new Date().toISOString(),
     reason:
-      "External interruption; process absence and stable owned resources verified",
+      "Abandoned reset; process absence and stable owned resources verified",
   };
   await saveState(reconciled);
   await cleanup(reconciled);
@@ -1586,7 +1645,7 @@ async function verify(state) {
     .sort();
   assert.deepEqual(
     available,
-    serviceMigrations,
+    hoursMigrations,
     "Review the harness scope before adding other migrations",
   );
   const files = [identityMigration];
@@ -1755,9 +1814,17 @@ async function assertions(state) {
   } finally {
     await historyClient.end();
   }
-  const { runIdentityAssertions } =
-    await import("../tests/database/identity-permissions.mjs");
-  const results = await runIdentityAssertions(() => connect(state));
+  // Unchanged broad identity fixtures remain historical evidence. Hours uses
+  // genuine provider sessions and narrowly scoped authorized disposable setup.
+  const results = state.ownerHours
+    ? {
+        passed: 0,
+        reused:
+          "Unchanged identity migration/type shapes; broad historical identity fixture suite not rerun. Focused hours role, provider and authorized fixture checks run separately.",
+      }
+    : await (
+        await import("../tests/database/identity-permissions.mjs")
+      ).runIdentityAssertions(() => connect(state));
   await json(
     path.join(directory(state.project), "permission-results.json"),
     results,
@@ -1780,8 +1847,9 @@ async function assertions(state) {
     sourceHashes: hashes,
     generatedTypes: {
       regenerated: false,
-      applicability:
-        "Immutable committed migration and types; exact live catalog assertions passed",
+      applicability: state.ownerHours
+        ? "Immutable identity migration/type shapes checked; unchanged broad identity fixture assertions not rerun"
+        : "Immutable committed migration and types; exact live catalog assertions passed",
       formattedHash: hashes["types/database.types.ts"],
       file: "types/database.types.ts",
     },
@@ -1789,7 +1857,9 @@ async function assertions(state) {
     apiResults,
   });
   console.log(
-    `Identity assertions passed; committed types remain applicable (${results.passed} database groups${apiResults ? `, ${apiResults.passed} Auth/PostgREST groups` : "; browser acceptance follows"}).`,
+    state.ownerHours
+      ? "Identity migration/type shape guards passed; unchanged broad identity suite not rerun (zero fresh identity fixture groups)."
+      : `Identity assertions passed; committed types remain applicable (${results.passed} database groups${apiResults ? `, ${apiResults.passed} Auth/PostgREST groups` : "; browser acceptance follows"}).`,
   );
 }
 
@@ -1950,7 +2020,7 @@ async function applicationAcceptance(state) {
         await owned(state);
         await installFictionalCatalog(() => connect(state));
       }
-      if (state.onboarding && !state.serviceFocused) {
+      if (state.onboarding && !state.serviceFocused && !state.ownerHours) {
         const { runOnboardingApiTests } =
           await import("../tests/onboarding/acceptance.mjs");
         const apiAcceptance = await runOnboardingApiTests({
@@ -2018,7 +2088,7 @@ async function applicationAcceptance(state) {
           { ...browserAcceptance, sourceHashes: state.sourceHashes },
         );
       }
-      if (state.ownerServices) {
+      if (state.ownerServices && !state.ownerHours) {
         const options = {
           appUrl: runtime.appUrl,
           apiUrl,
@@ -2058,6 +2128,128 @@ async function applicationAcceptance(state) {
             : null,
           unaffectedAccountAndMfa:
             "Reused only with the separate input-hash comparison in OWNER_SERVICES.md; new service session behavior tested above.",
+        };
+      }
+      if (state.ownerHours) {
+        // Privileged provider fixture only. The key never reaches the app,
+        // browser, returned evidence or logs; ordinary assertions use anon +
+        // provider-issued owner sessions. Targets must be fictional run users.
+        const providerKey = status.SERVICE_ROLE_KEY;
+        assert.equal(
+          JSON.parse(Buffer.from(providerKey.split(".")[1], "base64url")).role,
+          "service_role",
+        );
+        const options = {
+          appUrl: runtime.appUrl,
+          apiUrl,
+          mailUrl,
+          anonKey,
+          artifactDir: directory(state.project),
+          connect: () => connect(state),
+          assertCleanDiagnostics: (values) =>
+            runtime.assertCleanDiagnostics([providerKey, ...(values ?? [])]),
+          providerUser: async (actor, operation) => {
+            assert(/^[a-f0-9-]{36}$/.test(actor.id));
+            assert(/@example\.test$/.test(actor.email));
+            assert(["ban", "unban", "soft_delete"].includes(operation));
+            const db = await connect(state);
+            try {
+              const rows = (
+                await db.query("select email from auth.users where id=$1", [
+                  actor.id,
+                ])
+              ).rows;
+              assert.equal(rows.length, 1);
+              assert.equal(rows[0].email, actor.email);
+            } finally {
+              await db.end();
+            }
+            const response = await fetch(
+              `${apiUrl}/auth/v1/admin/users/${actor.id}`,
+              {
+                method: operation === "soft_delete" ? "DELETE" : "PUT",
+                headers: {
+                  apikey: providerKey,
+                  Authorization: `Bearer ${providerKey}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(
+                  operation === "soft_delete"
+                    ? { should_soft_delete: true }
+                    : { ban_duration: operation === "ban" ? "24h" : "none" },
+                ),
+                signal: AbortSignal.timeout(10000),
+                redirect: "error",
+              },
+            );
+            assert.equal(
+              response.status,
+              200,
+              "Owned provider fixture operation failed (body suppressed)",
+            );
+          },
+        };
+        const authBoundaries = state.hoursAuthBoundaries
+          ? await (
+              await import("../tests/owner-hours/auth-boundaries.mjs")
+            ).runOwnerHoursAuthBoundaryTests(options)
+          : null;
+        if (authBoundaries)
+          await json(
+            path.join(
+              directory(state.project),
+              "owner-hours-auth-boundary-results.json",
+            ),
+            { ...authBoundaries, sourceHashes: state.sourceHashes },
+          );
+        const readRefresh = state.hoursReadRefresh
+          ? await (
+              await import("../tests/owner-hours/read-refresh.mjs")
+            ).runOwnerHoursReadRefreshTests(options)
+          : null;
+        if (readRefresh)
+          await json(
+            path.join(
+              directory(state.project),
+              "owner-hours-read-refresh-results.json",
+            ),
+            { ...readRefresh, sourceHashes: state.sourceHashes },
+          );
+        const api =
+          state.hoursBrowserOnly ||
+          state.hoursBoundaryFocused ||
+          state.hoursReadFocused
+            ? null
+            : await (
+                await import("../tests/owner-hours/api.mjs")
+              ).runOwnerHoursApiTests(options);
+        if (api)
+          await json(
+            path.join(directory(state.project), "owner-hours-api-results.json"),
+            { ...api, sourceHashes: state.sourceHashes },
+          );
+        const browser = state.hoursApiOnly
+          ? null
+          : await (
+              await import("../tests/owner-hours/browser.mjs")
+            ).runOwnerHoursBrowserTests(options);
+        if (browser)
+          await json(
+            path.join(
+              directory(state.project),
+              "owner-hours-browser-results.json",
+            ),
+            { ...browser, sourceHashes: state.sourceHashes },
+          );
+        results = {
+          checks: [
+            ...(api?.checks ?? []),
+            ...(authBoundaries?.checks ?? []),
+            ...(readRefresh?.checks ?? []),
+            ...(browser?.checks ?? []),
+          ],
+          scope:
+            "Private owner hours; any excluded regression evidence is identified separately by matching source hashes in the acceptance report.",
         };
       }
       if (state.admin && !state.ownerServices) {
@@ -2308,6 +2500,55 @@ async function selftest() {
     harness: true,
   };
   assertQuiescentProcesses([ownProcess], 1);
+  assertRetainedTargetMode({ aborted: {} }, "cleanup");
+  assertRetainedTargetMode({ aborted: {} }, "compare");
+  for (const forbidden of [
+    "verify",
+    "assert",
+    "inspect",
+    "abort-interrupted",
+    "abort-timed-out",
+    "app-stop",
+  ])
+    assert.throws(() => assertRetainedTargetMode({ aborted: {} }, forbidden));
+  const interruptedReset = {
+    lifecycle: { operation: "reset", startedAt: "2026-10-22T17:00:00Z" },
+  };
+  const timedOutReset = {
+    ...interruptedReset,
+    uncertainCompletion: {
+      operation: "admin-reset",
+      at: "2026-10-22T17:10:00Z",
+    },
+  };
+  assertAbandonableReset(interruptedReset, false);
+  assertAbandonableReset(timedOutReset, true);
+  assert.throws(() => assertAbandonableReset(timedOutReset, false));
+  assert.throws(() => assertAbandonableReset(interruptedReset, true));
+  for (const unsafe of [
+    { ...timedOutReset, applicationAttempt: {} },
+    { ...timedOutReset, apiAttempt: {} },
+    { ...timedOutReset, appProcess: { status: "stopped" } },
+    {
+      ...timedOutReset,
+      lifecycle: { ...interruptedReset.lifecycle, operation: "start" },
+    },
+    {
+      ...timedOutReset,
+      uncertainCompletion: {
+        ...timedOutReset.uncertainCompletion,
+        operation: "stop",
+      },
+    },
+    {
+      ...timedOutReset,
+      uncertainCompletion: {
+        ...timedOutReset.uncertainCompletion,
+        at: "2026-10-22T16:00:00Z",
+      },
+    },
+  ])
+    assert.throws(() => assertAbandonableReset(unsafe, true));
   for (const blocked of [
     { ...ownProcess, pid: 2 },
     { ...ownProcess, pid: 2, harness: false, cli: true },
@@ -2572,9 +2813,18 @@ try {
       "service-db",
       "service-focused",
       "service-browser",
+      "hours-all",
+      "hours-db",
+      "hours-focused",
+      "hours-api",
+      "hours-browser",
+      "hours-auth-boundaries",
+      "hours-completion",
+      "hours-read-completion",
       "abort-interrupted",
+      "abort-timed-out",
     ].includes(mode),
-    "Use all, app-all, app-preview, app-stop <project>, abort-interrupted <project>, prepare, inspect <project>, verify <project>, assert <project>, cleanup <project>, compare <project>, or selftest",
+    "Use all, app-all, app-preview, app-stop <project>, abort-interrupted <project>, abort-timed-out <project>, prepare, inspect <project>, verify <project>, assert <project>, cleanup <project>, compare <project>, or selftest",
   );
   if (mode === "selftest") {
     assert(!requestedProject);
@@ -2612,6 +2862,14 @@ try {
       "service-db",
       "service-focused",
       "service-browser",
+      "hours-all",
+      "hours-db",
+      "hours-focused",
+      "hours-api",
+      "hours-browser",
+      "hours-auth-boundaries",
+      "hours-completion",
+      "hours-read-completion",
     ].includes(mode)
   ) {
     assert(
@@ -2624,22 +2882,48 @@ try {
         mode.startsWith("onboarding-") ||
         mode.startsWith("admin-") ||
         mode.startsWith("shop-review-") ||
-        mode.startsWith("service-"),
+        mode.startsWith("service-") ||
+        mode.startsWith("hours-"),
       mode === "app-preview",
       mode.startsWith("onboarding-") ||
         mode.startsWith("admin-") ||
         mode.startsWith("shop-review-") ||
-        mode.startsWith("service-"),
+        mode.startsWith("service-") ||
+        mode.startsWith("hours-"),
       mode.startsWith("admin-") ||
         mode.startsWith("shop-review-") ||
-        mode.startsWith("service-"),
+        mode.startsWith("service-") ||
+        mode.startsWith("hours-"),
     );
     state.shopReview =
-      mode.startsWith("shop-review-") || mode.startsWith("service-");
-    state.ownerServices = mode.startsWith("service-");
-    state.serviceFocused = ["service-focused", "service-browser"].includes(
-      mode,
-    );
+      mode.startsWith("shop-review-") ||
+      mode.startsWith("service-") ||
+      mode.startsWith("hours-");
+    state.ownerServices =
+      mode.startsWith("service-") || mode.startsWith("hours-");
+    state.ownerHours = mode.startsWith("hours-");
+    state.hoursApiOnly = ["hours-api", "hours-auth-boundaries"].includes(mode);
+    state.hoursBrowserOnly = mode === "hours-browser";
+    state.hoursReadFocused = mode === "hours-read-completion";
+    state.hoursReadRefresh =
+      state.hoursReadFocused ||
+      ["hours-all", "hours-api", "hours-focused"].includes(mode);
+    state.hoursBoundaryFocused = [
+      "hours-auth-boundaries",
+      "hours-completion",
+    ].includes(mode);
+    state.hoursAuthBoundaries =
+      state.hoursBoundaryFocused ||
+      ["hours-all", "hours-api", "hours-focused"].includes(mode);
+    state.serviceFocused =
+      state.ownerHours ||
+      [
+        "service-focused",
+        "service-browser",
+        "hours-focused",
+        "hours-api",
+        "hours-browser",
+      ].includes(mode);
     state.serviceBrowserOnly = mode === "service-browser";
     await saveState(state);
     if (mode !== "prepare") {
@@ -2698,6 +2982,19 @@ try {
             inventory,
             json,
           });
+        if (state.ownerHours)
+          await reconstructOwnerHours(state, {
+            root,
+            directory,
+            owned,
+            connect,
+            saveState,
+            supabase,
+            creationOperation,
+            sourceHashes,
+            inventory,
+            json,
+          });
         if (
           state.application &&
           ![
@@ -2705,9 +3002,50 @@ try {
             "admin-db",
             "shop-review-db",
             "service-db",
+            "hours-db",
           ].includes(mode)
-        )
+        ) {
+          if (state.ownerHours) {
+            await owned(state);
+            assert.deepEqual(await sourceHashes(true), state.sourceHashes);
+            assert(
+              !(await fs.readdir(root)).some(
+                (name) =>
+                  /^\.env(?:\.|$)/i.test(name) && name !== ".env.example",
+              ),
+              "Hours build refuses repository dotenv input",
+            );
+            const buildEnv = Object.fromEntries(
+              Object.entries(process.env).filter(([key]) =>
+                /^(?:PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|USERPROFILE|LOCALAPPDATA|APPDATA|HOMEDRIVE|HOMEPATH)$/i.test(
+                  key,
+                ),
+              ),
+            );
+            console.log(
+              "Owner hours: building the production application after live type generation.",
+            );
+            const built = await command(
+              process.execPath,
+              [path.join(root, "node_modules/next/dist/bin/next"), "build"],
+              {
+                env: { ...buildEnv, NEXT_TELEMETRY_DISABLED: "1" },
+                timeout: 300000,
+              },
+            );
+            await fs.writeFile(
+              path.join(directory(state.project), "owner-hours-build.log"),
+              sanitize(built.stdout + "\n" + built.stderr),
+            );
+            assert.deepEqual(
+              await sourceHashes(true),
+              state.sourceHashes,
+              "Build changed source inputs",
+            );
+            await owned(state);
+          }
           await applicationAcceptance(state);
+        }
       } catch (error) {
         failure = error;
       }
@@ -2736,6 +3074,7 @@ try {
     }
   } else {
     const state = await loadState(requestedProject);
+    assertRetainedTargetMode(state, mode);
     if (mode !== "compare") await toolchain();
     if (mode === "app-stop") {
       await requestAccountStop(state);
@@ -2743,6 +3082,7 @@ try {
         "Scoped preview stop requested; wait for the owning foreground command to report cleanup.",
       );
     } else if (mode === "abort-interrupted") await abortInterrupted(state);
+    else if (mode === "abort-timed-out") await abortInterrupted(state, true);
     else if (mode === "verify") await verify(state);
     else if (mode === "assert") await assertions(state);
     else if (mode === "inspect") await inspectPlatform(state);

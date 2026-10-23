@@ -348,6 +348,71 @@ export type Database = {
           },
         ];
       };
+      shop_closures: {
+        Row: {
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          created_at: string;
+          created_by: string;
+          ends_at: string;
+          fields: Json;
+          id: string;
+          resolution_version: number;
+          resolved_end_offset: string;
+          resolved_start_offset: string;
+          shop_id: string;
+          starts_at: string;
+          timezone: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Insert: {
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          created_at: string;
+          created_by: string;
+          ends_at: string;
+          fields: Json;
+          id: string;
+          resolution_version?: number;
+          resolved_end_offset: string;
+          resolved_start_offset: string;
+          shop_id: string;
+          starts_at: string;
+          timezone: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Update: {
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          created_at?: string;
+          created_by?: string;
+          ends_at?: string;
+          fields?: Json;
+          id?: string;
+          resolution_version?: number;
+          resolved_end_offset?: string;
+          resolved_start_offset?: string;
+          shop_id?: string;
+          starts_at?: string;
+          timezone?: string;
+          updated_at?: string;
+          updated_by?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_closures_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       shop_deposit_settings: {
         Row: {
           default_payment_deadline_hours: number;
@@ -413,6 +478,41 @@ export type Database = {
             foreignKeyName: "shop_members_shop_id_fkey";
             columns: ["shop_id"];
             isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_weekly_hours: {
+        Row: {
+          days: Json;
+          shop_id: string;
+          timezone: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Insert: {
+          days: Json;
+          shop_id: string;
+          timezone: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Update: {
+          days?: Json;
+          shop_id?: string;
+          timezone?: string;
+          updated_at?: string;
+          updated_by?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_weekly_hours_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: true;
             referencedRelation: "shops";
             referencedColumns: ["id"];
           },
@@ -748,7 +848,21 @@ export type Database = {
         };
         Returns: Json;
       };
+      change_owner_shop_closure: {
+        Args: {
+          change: Json;
+          closure_id: string;
+          expected_version: number;
+          request_id: string;
+          shop_id: string;
+        };
+        Returns: Json;
+      };
       create_owner_service: {
+        Args: { fields: Json; request_id: string; shop_id: string };
+        Returns: Json;
+      };
+      create_owner_shop_closure: {
         Args: { fields: Json; request_id: string; shop_id: string };
         Returns: Json;
       };
@@ -777,7 +891,32 @@ export type Database = {
         Returns: Json;
       };
       owner_shop_applications: { Args: never; Returns: Json };
+      owner_shop_closure_detail: {
+        Args: { closure_id: string; shop_id: string };
+        Returns: Json;
+      };
+      owner_shop_closures: {
+        Args: {
+          cursor?: Json;
+          filter?: string;
+          from_date: string;
+          page_size?: number;
+          shop_id: string;
+          through_date: string;
+        };
+        Returns: Json;
+      };
+      owner_shop_hours: { Args: { shop_id: string }; Returns: Json };
       pending_shop_applications: { Args: never; Returns: Json };
+      replace_owner_shop_hours: {
+        Args: {
+          days: Json;
+          expected_version: number;
+          request_id: string;
+          shop_id: string;
+        };
+        Returns: Json;
+      };
       submit_shop_application: {
         Args: { application: Json; request_id: string };
         Returns: Json;

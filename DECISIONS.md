@@ -290,3 +290,58 @@ focused independent review/corrections and fresh guarded acceptance are authoriz
 Geography/publication/booking/billing/delegation, D2 recovery/provisioning, legal
 retention, production and ISS-016–020 remain separate open gates. No stage, commit
 or push is authorized.
+
+## Private owner hours and closures authorization — 2026-10-22
+
+The user explicitly approved H1–H7 and every detailed rule in
+[OWNER_HOURS_AND_CLOSURES_CONTRACT.md](docs/development/OWNER_HOURS_AND_CLOSURES_CONTRACT.md).
+This supersedes its earlier proposal-only status and narrowly extends DEC-043
+alongside the separate DEC-047–052 service capability. It authorizes local
+implementation and fresh owned disposable acceptance, not staging, committing,
+pushing, deployment, or any excluded capability.
+
+- **DEC-053 (Active, H1):** Every private hours read, mutation and receipt replay
+  requires current verified live password-backed identity, accepted active owner
+  membership and a non-deleted active shop with consistent immutable approval.
+  No OTP-only/recovery session, delegated role or administrator override.
+- **DEC-054 (Active, H2):** Original consistent trial only for new writes,
+  including correction/cancellation; retained authorized reads and exact receipt
+  recovery survive expiry/unavailable entitlement. No grace, paid inference,
+  repair or emergency override. Late approval may leave no write window.
+- **DEC-055 (Active, H3):** Whole-week optimistic versions; explicit unknown,
+  closed and open days; Sunday=0; up to three minute-precision intervals per day;
+  adjacent intervals normalize together and overnight periods must be split
+  explicitly across their calendar days. No defaults or future recurring versions.
+- **DEC-056 (Active, H4):** Future-only subtractive all-day/timed closures with
+  the exact domain, horizon and duration limits in H4; private optional reason,
+  versioned correction and terminal cancellation only before the existing start.
+  Overlap is allowed, exact active UTC duplicates denied; no historical editing.
+- **DEC-057 (Active, H5):** Preserve Asia/Beirut wall intent and database-resolved
+  UTC facts. Timed offsets must round-trip; gaps reject and folds require explicit
+  occurrence choice. All-day bounds use the earliest real instant of each local
+  calendar day. Stored facts and exact receipts survive conversion unavailability.
+  Full recurring availability/booking DST acceptance and ISS-006/D4 stay open.
+- **DEC-058 (Active, H6):** Exact normalized replay under current authority precedes
+  new-write conversion, entitlement, version and lifecycle checks. Changed state,
+  immutable receipt, audit and full history commit atomically with one stamp.
+  READ COMMITTED, five-second lock limit and prescribed shop-first locking use a
+  fresh post-wait authorization statement. Later Auth/time changes may coexist
+  with an already-authorized commit; no commit-time cancellation claim. Retries
+  and drafts remain in component memory only.
+- **DEC-059 (Active, H7):** Add only exact date-fns 4.1.0 and date-fns-tz 3.2.0
+  after official compatibility/security checks, with necessary lock entries.
+  Preserve all unrelated pins and existing unresolved dependency issues.
+
+Exactly two forward migrations, five tables, six restricted RPCs, generated types,
+protected forms/actions, the full contract acceptance matrix and one focused
+independent review with corrections are authorized. Use only new owned disposable
+targets and fictional geography; capture a fresh selected-engine resource baseline
+and preserve all unrelated and persistent resources. Publication, booking,
+availability, billing, delegation, geography adoption, provisioning/recovery,
+retention/legal and production remain outside scope. No stage, commit or push.
+
+Execution clarification for DEC-058, 2026-10-22: application Auth writes and
+provider triggers remain prohibited. The user explicitly authorizes narrowly
+scoped privileged `not_after` and email-unconfirmation fixtures around genuine
+sessions on newly owned disposable targets, with exact restoration and ordinary
+unchanged-token assertions. This clarifies acceptance setup, not production power.

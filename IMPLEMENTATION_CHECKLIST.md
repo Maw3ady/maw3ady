@@ -179,6 +179,9 @@ the numerical quota are approved; implementation acceptance uses fictional data.
 
 Local review evidence: [SHOP_APPROVAL.md](docs/development/SHOP_APPROVAL.md).
 The completed P1–P7 slice does not close G1/D2, real-catalog or production gates.
+Its read-only outcome restriction is not a blanket denial of later private owner
+services: DEC-047–052 authorize that separate capability below. DEC-053–059
+authorize private hours/closures; fresh acceptance is tracked separately.
 
 ### Sprint 1 tests/gate
 
@@ -204,7 +207,10 @@ S1–S6 are approved in DEC-047–052. Current acceptance is tracked in
 
 - [ ] Shop profile/contact/location details.
 - [ ] Shop categories.
-- [ ] Shop weekly hours and closure periods.
+- [x] Approve H1–H7 in [OWNER_HOURS_AND_CLOSURES_CONTRACT.md](docs/development/OWNER_HOURS_AND_CLOSURES_CONTRACT.md), including the two exact dependency additions (DEC-053–059).
+- [x] Add two forward migrations, five forced-RLS tables, six restricted RPCs, generated types and atomic hours history/receipts/audit; fresh reconstruction, rollback, SQL and API checks pass.
+- [x] Execute the current private weekly-hours/closure SQL/API/Auth/browser matrix, including scoped `not_after`/unconfirmation fixtures and the genuine read-refresh correction; ISS-022 closed. See [OWNER_HOURS_AND_CLOSURES.md](docs/development/OWNER_HOURS_AND_CLOSURES.md).
+- [x] Private shop weekly hours and closures verified on isolated fictional fixtures; ISS-023 closed by reviewed disposition, with Run18/19 causes unknown. See [OWNER_HOURS_ISS023_REVIEW.md](docs/development/OWNER_HOURS_ISS023_REVIEW.md).
 - [x] Private owner services, exact durations/prices/buffers/order, activation/archive, immutable receipts/audit/history and original-trial write boundary.
 - [ ] Public service visibility and online-bookable state.
 - [ ] Staff profiles, bookability, display order, hours, time off, and history.
@@ -219,7 +225,7 @@ S1–S6 are approved in DEC-047–052. Current acceptance is tracked in
 - [ ] Shop profile editor.
 - [x] Bounded private owner service management; publication/booking and wider operations remain excluded.
 - [ ] Staff management.
-- [ ] Hours/closures management.
+- [x] Private owner hours/closures management locally verified; historical failures retained under the bounded ISS-023 disposition. No public availability or booking capability is implied.
 - [ ] Photo upload and cleanup.
 - [ ] Active-shop public profile at `/[citySlug]/[shopSlug]`.
 - [ ] Public data projection exposes only intended fields.

@@ -11,8 +11,10 @@ workloads in this sprint. Persistent-project database resets remain prohibited;
 the separately authorized disposable identity reconstruction is verified.
 
 `ISS-017` remains open after compatible repairs:
-the production audit has zero findings, but the full audit has 7 high and
-2 moderate entries from braces and postcss-selector-parser. Decide on upstream
+the 2026-10-22 production audit has zero findings, but the full audit has 8 high
+and 4 moderate development entries, including braces, postcss-selector-parser
+and Vitest mocker. The two approved hours dependencies introduce no affected
+entries or unrelated lock changes. Decide on upstream
 fixes or a separately scoped Tailwind/tooling major migration; do not apply npm's
 ESLint-config downgrade or override incompatible parser majors. Reevaluate the
 Next `15.5.27`-scoped PostCSS override when upstream patches its dependency.
@@ -86,11 +88,7 @@ its former pending-checkpoint item has been removed from unfinished work.
 4. Establish reviewed immutable geography publications and production controls;
    local fictional-catalog mechanics are verified in SHOP_ONBOARDING.md.
 5. D2 real administrator provisioning, sensitive MFA recovery and production access acceptance (local TOTP access is verified).
-6. Define and separately authorize the next shop-setup capability: category
-   editing, staff, hours and public profiles remain unfinished. Private service
-   mechanics are locally verified in [OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).
-   Billing/renewal and production acceptance remain separate gates; late-approved
-   shops can have no write window under the original-trial-only service rule.
+6. Category editing, staff and public shop profiles. Billing/renewal, production and broader operational acceptance remain separate gates; the verified private owner setup does not grant those capabilities.
 7. Public active-shop profile at `/[citySlug]/[shopSlug]`.
 8. Private availability endpoint using timezone-aware overlap logic.
 9. Transactional booking RPC/action with concurrency protection.
@@ -172,4 +170,6 @@ Further business admin features, catalog adoption and nationwide completeness
 remain unapproved. P1–P7 local review/approval and read-only owner outcomes are
 verified in [SHOP_APPROVAL.md](docs/development/SHOP_APPROVAL.md); that completed
 bounded work is removed from unfinished implementation above. Approval grants no
-publication or operations. G1 and ISS-016–020 stay open. No owned preview is running.
+publication or wider operational authority. DEC-047–052 separately permit the
+verified private owner-service slice; DEC-053–059 authorize the hours/closures
+implementation now awaiting complete fresh acceptance. G1 and ISS-016–020 stay open.

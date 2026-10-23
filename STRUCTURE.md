@@ -12,7 +12,9 @@ fixtures in `docs/development/SHOP_ONBOARDING.md`.
 Geography reconciliation tooling produces separate unapproved review artifacts.
 Minimal admin TOTP routes/tooling now pass genuine disposable local acceptance.
 Bounded application-review routes are now implemented; acceptance is recorded in
-SHOP_APPROVAL.md. Real catalog adoption, operational routes, CI and deployment remain pending.
+SHOP_APPROVAL.md. Private owner-service routes and their isolated acceptance are
+implemented under DEC-047–052; hours/closures is locally verified under DEC-053–059 with a bounded ISS-023 disposition.
+Real catalog adoption, other operational routes, CI and deployment remain pending.
 
 Sprint 0.2 recovery retains the unfinished dependency additions, including the
 project-local Supabase CLI. `supabase/config.toml` enables only the local database,
@@ -246,3 +248,15 @@ and reference/source inputs remain preserved.
 - `components/services/{catalog-shell,service-form}.tsx`, `app/dashboard/services/{page,new/page,[id]/page}.tsx`: explicit-shop private catalog, versioned forms and memory-only exact retry.
 - `scripts/service-harness.mjs`, `tests/services/{acceptance,api,browser}.mjs`, `tests/services/policy.test.ts`: guarded reconstruction, permission/boundary/rollback/barrier/API/browser acceptance and field-policy tests.
 - `docs/development/OWNER_SERVICES.md`: actual checks, failures/corrections, review, source hashes, inherited inventory and resource preservation.
+
+## Private owner hours and closures — approved implementation
+
+- `docs/development/OWNER_HOURS_AND_CLOSURES_CONTRACT.md`: approved H1–H7 / DEC-053–059; original proposal provenance retained.
+- `docs/development/OWNER_HOURS_AND_CLOSURES.md`: current acceptance, dependency checks, review findings and resource evidence.
+- `docs/development/OWNER_HOURS_ISS023_REVIEW.md`: read-only historical failure review, current coverage and explicit bounded disposition with causation unknown.
+- `supabase/migrations/20261022135405_owner_hours_storage.sql` and `20261022135407_owner_hours_commands.sql`: five tables, two restricted roles, six RPCs and atomic history/receipts/audit.
+- `lib/owner-hours/{calendar,policy,server,read-identity,actions,navigation}.ts`, `lib/i18n/owner-hours.ts`: strict time/input/projection rules, protected reads/actions and navigation guards.
+- `components/owner-hours/{hours-shell,weekly-form,closure-form,use-hours-mutation}.tsx`: explicit shop context, whole-week and closure forms, memory-only frozen retry.
+- `app/dashboard/hours/{page,closures/page,closures/new/page,closures/[id]/page}.tsx`: protected weekly/list/create/detail routes.
+- `scripts/hours-harness.mjs`, hours dispatch in `scripts/test-identity-db.mjs`, and `tests/owner-hours/{acceptance,api,auth-boundaries,read-refresh,browser}.mjs`: guarded eleven-migration reconstruction, SQL/API/browser matrix and focused genuine-session boundary fixtures.
+- `tests/owner-hours/{policy,actions,format-failure,read-identity}.test.ts`: calendar, action and retained-format failure checks.

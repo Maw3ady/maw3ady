@@ -63,6 +63,13 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
 - **Problem:** Lebanon DST creates missing and duplicated local times. The vision states intended behavior but no verified implementation exists.
 - **Required action:** Define and test spring-forward rejection and fall-back disambiguation using `Asia/Beirut`.
 - **Resolution criteria:** Unit and integration tests cover both transitions and UTC round trips.
+- **2026-10-14 proposal:** [OWNER_HOURS_AND_CLOSURES_CONTRACT.md](docs/development/OWNER_HOURS_AND_CLOSURES_CONTRACT.md)
+  specifies unapproved gap/fold offsets, all-day midnight boundaries and recurring
+  wall-time interpretation, with examples checked against Node tzdb 2025c. This is
+  documentation inspection, not executable application/database acceptance.
+  date-fns/date-fns-tz are absent; H7 proposes their explicit pinned addition.
+  Future closure-conversion acceptance narrows only that subcriterion; availability,
+  booking and D4 staff/add-on/resource decisions remain open.
 
 ### ISS-007 — RLS policy design must be reconciled with scheduling privacy
 
@@ -199,6 +206,14 @@ unrs-resolver@1.12.2 -> @unrs/resolver-binding-wasm32-wasi@1.12.2`.
   2 unique advisories**. Production audit (`--omit=dev`): exit 0, zero findings.
   Both were complete results with empty stderr. This is partial remediation,
   not a clean full audit or production-readiness claim.
+- **Hours dependency check, 2026-10-22:** the two approved exact additions
+  (`date-fns@4.1.0`, `date-fns-tz@3.2.0`) have compatible official manifests,
+  no added transitive dependencies and no scoped advisory findings. All 639
+  pre-existing lock entries are unchanged. Production audit remains zero;
+  the complete current audit reports **12 development entries: 8 high,
+  4 moderate, 0 critical**, including the existing tooling graph and Vitest
+  mocker advisory. No bulk repair was attempted. Details and dated machine
+  evidence are in [OWNER_HOURS_AND_CLOSURES.md](docs/development/OWNER_HOURS_AND_CLOSURES.md).
 - **Remaining findings and decision:**
   [braces GHSA-vfj7-8cjw-p6xm](https://github.com/micromatch/braces/issues/70)
   has no published fix (`3.0.3` remains latest), affecting the Tailwind 3 and
@@ -342,6 +357,24 @@ is tracked in [OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).
   recovery require a separate password login for services. Only this fictional
   private-service subcriterion is complete; billing, legal retention, delegation,
   publication/booking and the wider gates remain open.
+- **Hours/closures proposal, 2026-10-14:**
+  [OWNER_HOURS_AND_CLOSURES_CONTRACT.md](docs/development/OWNER_HOURS_AND_CLOSURES_CONTRACT.md)
+  records unapproved H1–H7, exact private schedule/closure projections and the
+  later implementation/acceptance plan. DEC-047–052 do not grant hours authority.
+  Original-trial expiry would prevent closure cancellation as well as creation;
+  booking remains closed and future activation must revisit that consequence.
+  No new implementation subcriterion or active decision is completed.
+- **Hours/closures implementation, 2026-10-22:** H1–H7 approved as DEC-053–059.
+  Two migrations, five tables, six RPCs and protected forms now exist; current
+  local checks and focused review corrections pass. ISS-023 now has a reviewed
+  bounded disposition with historical causes unknown; see
+  [OWNER_HOURS_AND_CLOSURES.md](docs/development/OWNER_HOURS_AND_CLOSURES.md).
+  Early disposable runs invoked legacy Auth-write fixtures but did not complete
+  hours acceptance. The initial blanket fixture interpretation was too broad;
+  the user clarified narrow disposable timestamp setup around genuine sessions
+  is authorized. Unchanged broad suites remain historical, with focused current
+  assertions and exact restoration. No persistent
+  resources were changed. Wider gates and historical evidence remain intact.
 - **Related open gates:** ISS-004 source conflicts, ISS-005 empty-slot concurrency,
   ISS-006 timezone specifications and ISS-007 scheduling privacy retain their
   own resolution criteria. ISS-016/017/018 are unaffected and remain open.
@@ -384,6 +417,43 @@ is tracked in [OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).
   upgrade the shared engine or persistent project as part of this identity task.
 
 ## Closed issues
+
+### ISS-023 — Historical hours browser failures — bounded acceptance disposition
+
+- **Type:** Resolved isolated acceptance blocker; historical causation unknown
+- **Scope:** Isolated private owner hours/closures with fictional fixtures only
+- **Status:** Closed by reviewed disposition, 2026-10-22; Run18/19 remain failed and unattributed
+- **Observed:** Run18 lacked the second-shop weekly control; Run19 lacked Add closure before dropped-response interception. Their retained diagnostics do not establish final route/Auth/RPC state or exact cause. They cannot conclusively be assigned to application, test synchronization or environment failure.
+- **Correction/evidence:** A genuine still-valid password session reproduced a separate matching application defect: crossing the SDK refresh margin after identity verification causes a read-only cookie write failure/status-0 RPC. Hours reads now use the identical provider-verified bearer without SDK refresh. Three focused unit tests, genuine real-clock before/after reproduction and all nine browser groups pass; focused independent review found no blocker. This does not prove the historical runs took that path.
+- **Resolution criteria:** Obtain evidence isolating the historical mechanism or a reviewed disposition supported by the retained artifacts. If the symptom recurs, use the added safe route/status/session diagnostics. Do not infer causation from a later pass, weaken assertions, or repeat identical runs without a new diagnostic reason.
+- **Evidence:** [OWNER_HOURS_AND_CLOSURES.md](docs/development/OWNER_HOURS_AND_CLOSURES.md), retained Run18/19 failure journals and Run21 genuine reproduction. No runtime or owned preview remains running.
+- **Disposition:** Outcome 1 of the user-authorized bounded review. The root inspection and focused reviewer found current source-bound coverage of both failed behaviors, an independently reproduced/corrected read defect, unchanged relevant authorization/transaction evidence and no concrete residual contract violation. The existing alternative resolution criterion (reviewed disposition) is met; no assertion is waived and no failed run becomes a pass. All 134 final runtime inputs still match.
+- **Limits and reopening:** Missing original request/session/DOM observations cannot be recovered from retained evidence. Post-failure diagnostics are useful but not original-request traces. A matching-input recurrence reopens targeted diagnosis. This disposition grants no production/publication/booking/geography/provisioning or infrastructure clearance. See [OWNER_HOURS_ISS023_REVIEW.md](docs/development/OWNER_HOURS_ISS023_REVIEW.md).
+
+### ISS-022 — Focused hours Auth-boundary acceptance completed
+
+- **Type:** Resolved acceptance gap
+- **Priority:** P1 before claiming the complete hours acceptance matrix
+- **Status:** Closed, 2026-10-22
+- **Problem:** Pinned GoTrue v2.193.0 normal password sessions have null
+  `auth.sessions.not_after`. Inspection of its official API/model source found no
+  supported provider operation that creates a bounded password session with that
+  field populated. Configured timebox enforcement at refresh is a different path.
+  The earlier blanket interpretation prohibiting disposable Auth fixture writes
+  was too broad. The user explicitly clarified that narrow privileged fixtures
+  around genuine disposable sessions are authorized; application Auth writes and
+  provider triggers remain prohibited. Focused `not_after` and unconfirmation
+  tests passed with exact restoration and unchanged provider tokens.
+- **Impact:** Real JWT expiry, logout, ban and trial/cutoff cases do not prove the
+  fresh non-null `not_after` boundary. Matching historical service-helper evidence
+  supports only the unchanged shared predicate, not fresh hours timing acceptance.
+- **Resolution criteria:** Pass both sides of observed `not_after` and
+  unconfirmation barriers, all-six-RPC/current-replay denials, full no-write
+  snapshots and exact fixture/receipt recovery on an owned disposable target.
+  Do not weaken production checks, invent evidence or alter shared infrastructure.
+- **Evidence:** [OWNER_HOURS_AND_CLOSURES.md](docs/development/OWNER_HOURS_AND_CLOSURES.md).
+
+- **Resolution evidence:** Run20 passed all four before/after authorization cases, all-six-RPC/current-replay denials, complete snapshots and exact timestamp/receipt recovery. The focused reviewer checked the artifact; its relevant inputs still match.
 
 ### ISS-015 — Docker engine availability restored
 

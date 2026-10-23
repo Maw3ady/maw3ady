@@ -31,20 +31,20 @@ This file records completed work with evidence. It is not a feature wishlist and
 
 - [x] Declared Node.js 20 and npm 10 and generated an npm lockfile.
 - [x] Added a strict Next.js 15 App Router application with the canonical
-  Maw3ady name and a minimal externalized English-copy baseline.
+      Maw3ady name and a minimal externalized English-copy baseline.
 - [x] Added canonical Tailwind brand tokens, a root layout, home page, error
-  boundary, loading state, not-found page, and a non-cacheable health route.
+      boundary, loading state, not-found page, and a non-cacheable health route.
 - [x] Added ESLint, Prettier, PostCSS, Tailwind, strict TypeScript, and Vitest
-  configuration.
+      configuration.
 - [x] Added `.env.example` with public/server separation and `.gitignore`
-  coverage for secrets, local environments, build/test artifacts, Supabase
-  local state, dumps, receipts, and verification documents.
+      coverage for secrets, local environments, build/test artifacts, Supabase
+      local state, dumps, receipts, and verification documents.
 - [x] Verified a clean install and all application gates under Node `v20.20.2`
-  and npm `10.9.2`.
+      and npm `10.9.2`.
 - [x] Verified the built `/api/health` route over HTTP: status 200,
-  `application/json`, `Cache-Control: no-store`, body `{"status":"ok"}`.
+      `application/json`, `Cache-Control: no-store`, body `{"status":"ok"}`.
 - [ ] Git working-tree checks remain blocked because this workspace has no
-  `.git` metadata; tracked as `ISS-014`.
+      `.git` metadata; tracked as `ISS-014`.
 
 ### Evidence
 
@@ -75,16 +75,16 @@ This file records completed work with evidence. It is not a feature wishlist and
 ## 2026-07-28 — Sprint 0.1 Git validation closure
 
 - [x] Verified that the workspace is a Git worktree rooted at
-  `C:/Users/USER/Desktop/Maw3ady`.
+      `C:/Users/USER/Desktop/Maw3ady`.
 - [x] Verified the current branch is `main`.
 - [x] Verified `origin` is configured as
-  `https://github.com/Maw3ady/maw3ady.git` for fetch and push without changing
-  it.
+      `https://github.com/Maw3ady/maw3ady.git` for fetch and push without changing
+      it.
 - [x] Ran `git status --short` successfully; it reports the scaffold as
-  untracked and no staged or tracked modifications.
+      untracked and no staged or tracked modifications.
 - [x] Ran `git diff --check` successfully with no output.
 - [x] Confirmed the recorded Sprint 0.1 application versions, scripts, health
-  test, and prior application-gate evidence still match the repository.
+      test, and prior application-gate evidence still match the repository.
 - [x] Closed `ISS-014`; no application code was changed.
 
 ### Evidence
@@ -121,23 +121,23 @@ This file records completed work with evidence. It is not a feature wishlist and
 ## 2026-10-09 — Sprint 0.2 recovery checks; local runtime blocked
 
 - [x] Verified `main`, HEAD `65db96c783b041f263eb93fc18aae372bbe95151`, the
-  expected origin URL, and the same remote `main` SHA using read-only Git.
+      expected origin URL, and the same remote `main` SHA using read-only Git.
 - [x] Confirmed the starting changes were only the two unstaged package files.
 - [x] Preserved their original diff and exact contents outside the repository,
-  before editing, with SHA-256 evidence in the recovery report.
+      before editing, with SHA-256 evidence in the recovery report.
 - [x] Reviewed both package diffs, retained all original exact pins, and reused
-  project-local Supabase CLI `2.110.0` under Node `20.20.2` / npm `10.9.2`.
+      project-local Supabase CLI `2.110.0` under Node `20.20.2` / npm `10.9.2`.
 - [x] Ran `npm ci --no-audit --no-fund`: 546 packages installed; both package
-  hashes remain unchanged. No lockfile regeneration or package upgrade.
+      hashes remain unchanged. No lockfile regeneration or package upgrade.
 - [x] Fresh formatting, lint, strict typecheck, health contract test (1/1), and
-  production build pass without database configuration or privileged credentials.
+      production build pass without database configuration or privileged credentials.
 - [x] Confirmed local secret paths remain ignored and `.env.example` unchanged.
 - [x] Corrected current trackers and README to acknowledge the committed baseline;
-  earlier entries describing an untracked scaffold remain historical evidence.
+      earlier entries describing an untracked scaffold remain historical evidence.
 - [x] Recorded unavailable Docker engine evidence in `ISS-015` and inherited
-  optional WASM dependency inventory debt in `ISS-016`.
+      optional WASM dependency inventory debt in `ISS-016`.
 - [ ] Supabase initialization, Docker isolation, service startup, host bindings,
-  database/API/Studio probes, and project-scoped stop/start remain blocked.
+      database/API/Studio probes, and project-scoped stop/start remain blocked.
 
 ### Evidence
 
@@ -155,22 +155,22 @@ This file records completed work with evidence. It is not a feature wishlist and
 ## 2026-10-09 — Sprint 0.2 resume diagnostics and dependency evidence
 
 - [x] Preserved all inherited unstaged work: two package files, seven modified
-  documentation files, and the untracked recovery report; `main` / `65db96c`
-  are unchanged. Saved a new temporary starting diff and report copy.
+      documentation files, and the untracked recovery report; `main` / `65db96c`
+      are unchanged. Saved a new temporary starting diff and report copy.
 - [x] Rechecked context, endpoint overrides, explicit local Docker pipes,
-  process/service state, and named-pipe enumeration using read-only commands.
+      process/service state, and named-pipe enumeration using read-only commands.
 - [x] Distinguished the unavailable engine from the command sandbox's separate
-  process-launch failure. Explicit probes outside that sandbox still return
-  missing pipes; there is no observed endpoint override or access-denied result.
+      process-launch failure. Explicit probes outside that sandbox still return
+      missing pipes; there is no observed endpoint override or access-denied result.
 - [x] Recorded exact names, versions, dependency origins, and npm output for
-  all five `ISS-016` packages; optional status is not treated as proof of safety.
+      all five `ISS-016` packages; optional status is not treated as proof of safety.
 - [x] Ran the first recorded separate read-only dependency audit with Node
-  `20.20.2` / npm `10.9.2`. The audit completed with exit 1 and 19 affected
-  entries (1 critical, 14 high, 4 moderate); recorded `ISS-017` without fixes.
+      `20.20.2` / npm `10.9.2`. The audit completed with exit 1 and 19 affected
+      entries (1 critical, 14 high, 4 moderate); recorded `ISS-017` without fixes.
 - [x] Reused prior application checks for unchanged inputs, explicitly without
-  claiming a fresh rerun or security clearance.
+      claiming a fresh rerun or security clearance.
 - [ ] Docker baseline, Supabase configuration/startup, bindings, probes, and
-  data-preserving stop/start remain blocked. Sprint 0.2 remains incomplete.
+      data-preserving stop/start remain blocked. Sprint 0.2 remains incomplete.
 
 ### Evidence
 
@@ -184,76 +184,74 @@ This file records completed work with evidence. It is not a feature wishlist and
 ## 2026-10-09 — ISS-017 compatible dependency repairs verified
 
 - [x] Preserved all inherited changes and this task's starting files/diff in
-  `C:\Users\USER\AppData\Local\Temp\maw3ady-iss017-20261009-150119`.
+      `C:\Users\USER\AppData\Local\Temp\maw3ady-iss017-20261009-150119`.
 - [x] Captured fresh full and production audit views and mapped 19 initial
-  affected entries to 33 unique advisories with publisher references.
+      affected entries to 33 unique advisories with publisher references.
 - [x] Updated Next.js / eslint-config-next `15.5.22 → 15.5.27`, Vitest
-  `4.1.10 → 4.1.11`, and compatible transitive security fixes; retained other
-  direct pins, including Supabase CLI `2.110.0` and React `19.1.9`.
+      `4.1.10 → 4.1.11`, and compatible transitive security fixes; retained other
+      direct pins, including Supabase CLI `2.110.0` and React `19.1.9`.
 - [x] Scoped Next's PostCSS override to the existing `8.5.24` pin; investigated
-  stale npm resolution, corrected it through explicit parent reconciliation,
-  and verified actual resolution and unchanged final clean-install hashes.
+      stale npm resolution, corrected it through explicit parent reconciliation,
+      and verified actual resolution and unchanged final clean-install hashes.
 - [x] Fresh Node `20.20.2` / npm `10.9.2` verification: `npm ci` (547 packages),
-  format, lint, typecheck, one health test, build, native Sharp probe, and
-  loopback home/health/CSS smoke checks all passed. The owned listener was
-  verified at `127.0.0.1:3037`, then stopped and confirmed closed.
+      format, lint, typecheck, one health test, build, native Sharp probe, and
+      loopback home/health/CSS smoke checks all passed. The owned listener was
+      verified at `127.0.0.1:3037`, then stopped and confirmed closed.
 - [x] Production audit reduced from 5 affected entries to zero (exit 0).
-  Full audit reduced from 19 to 9 (0 critical, 7 high, 2 moderate; 2 unique
-  advisories), still exit 1. Partial remediation is not full security clearance.
+      Full audit reduced from 19 to 9 (0 critical, 7 high, 2 moderate; 2 unique
+      advisories), still exit 1. Partial remediation is not full security clearance.
 - [x] Rechecked ISS-016: five original extraneous WASM entries remain; new
-  Sharp WASM descendants bring the full-tree total to seven (six top-level).
+      Sharp WASM descendants bring the full-tree total to seven (six top-level).
 - [ ] ISS-017 remains open for unpatched braces and selector-parser's required
-  major/tooling decision. No automatic fix or incompatible major was applied.
+      major/tooling decision. No automatic fix or incompatible major was applied.
 - [ ] ISS-015 remains open; Sprint 0.2 is blocked on Docker/runtime acceptance.
-  No Docker, WSL, ERP/MSP, Supabase, or remote operation was performed.
+      No Docker, WSL, ERP/MSP, Supabase, or remote operation was performed.
 
 Evidence and remaining decisions: `docs/development/SPRINT_0_2_RECOVERY.md`,
 ISS-017 remediation section. `main` / `65db96c` unchanged; nothing staged,
 committed, or pushed. No next-sprint work started.
 
-
 ## 2026-10-09 — Sprint 0.2 local Supabase runtime verified
 
 - [x] Preserved the inherited nine modified tracked files and untracked recovery
-  report; package and lockfile hashes remain unchanged.
+      report; package and lockfile hashes remain unchanged.
 - [x] Verified the expected local Linux engine from this execution environment;
-  closed ISS-015 and captured a new timestamped 28-container/58-volume/8-network
-  baseline before Maw3ady runtime mutations.
+      closed ISS-015 and captured a new timestamped 28-container/58-volume/8-network
+      baseline before Maw3ady runtime mutations.
 - [x] Added SQL-free config for maw3ady-local-65db96c and a PowerShell runbook.
-  Dedicated loopback network publishes only 127.0.0.1:55321/55322/55323.
+      Dedicated loopback network publishes only 127.0.0.1:55321/55322/55323.
 - [x] Started five services with CLI 2.110.0; read-only PostgreSQL, empty public
-  schema, API/Studio HTTP 200, Docker health, and actual host bindings verified.
+      schema, API/Studio HTTP 200, Docker health, and actual host bindings verified.
 - [x] Completed one scoped stop/start; named volume metadata and PostgreSQL
-  cluster identity preserved; all probes pass again. Stack remains running.
+      cluster identity preserved; all probes pass again. Stack remains running.
 - [x] Compared all unrelated resources: ERP IDs/start times/restart counts and
-  all original volumes/networks unchanged. Only the image worker's previously
-  observed autonomous restart count/times changed (148 to 177).
+      all original volumes/networks unchanged. Only the image worker's previously
+      observed autonomous restart count/times changed (148 to 177).
 - [x] Reused unchanged dependency/application evidence. No package, source,
-  environment, or build-configuration changes in this runtime resume.
+      environment, or build-configuration changes in this runtime resume.
 - [x] Recorded ISS-018 for separate Docker Desktop security maintenance.
-  ISS-016/017 remain open. No full security or broader Sprint 0 gate completed.
+      ISS-016/017 remain open. No full security or broader Sprint 0 gate completed.
 
 Evidence: docs/development/SPRINT_0_2_RECOVERY.md, runtime-resume checkpoint;
 commands: docs/development/LOCAL_SUPABASE.md. No business SQL, reset, remote
 operation, unrelated resource mutation, commit, push, or next-sprint work.
 
-
 ## 2026-10-09 — Final Sprint 0.2 checkpoint review
 
 - [x] Reviewed all nine modified tracked files and three untracked deliverables;
-  preserved starting copies/diff outside the worktree.
+      preserved starting copies/diff outside the worktree.
 - [x] Confirmed package/config hashes, all 638 lock entries, 547 installed
-  versions, and Next's actual PostCSS 8.5.24 resolution against prior evidence.
+      versions, and Next's actual PostCSS 8.5.24 resolution against prior evidence.
 - [x] Reused and corroborated the recorded application/runtime acceptance;
-  no Docker or database operation was repeated.
+      no Docker or database operation was repeated.
 - [x] Corrected ISS-002's stale local status and REMAINING's installed-tooling
-  wording. Documented the fixed project ID and verified Node/npm/CLI preflight.
+      wording. Documented the fixed project ID and verified Node/npm/CLI preflight.
 - [x] Runbook formatting, seven PowerShell syntax checks, local links/anchors,
-  whitespace, and scoped secret/exclusion checks pass.
+      whitespace, and scoped secret/exclusion checks pass.
 - [x] Prepared the complete 12-file proposal and commit message in the existing
-  recovery report. Narrow local foundation is ready for checkpoint review.
+      recovery report. Narrow local foundation is ready for checkpoint review.
 - [ ] ISS-016, ISS-017 and ISS-018 remain open; no security risk waiver or
-  broader Sprint 0/production clearance was introduced.
+      broader Sprint 0/production clearance was introduced.
 
 Evidence: docs/development/SPRINT_0_2_RECOVERY.md, final checkpoint review.
 main / 65db96c and empty index preserved. Nothing staged, committed, pushed,
@@ -262,22 +260,22 @@ reset, or moved to another branch; no next-sprint work started.
 ## 2026-10-09 — Pre-implementation schema and security review
 
 - [x] Verified the separately authorized local checkpoint
-  `342e3fbf8c69d093bfc806b3279269027a53eb23` on `main`, with clean starting tree
-  and empty index. The preceding pre-commit entries remain historical.
+      `342e3fbf8c69d093bfc806b3279269027a53eb23` on `main`, with clean starting tree
+      and empty index. The preceding pre-commit entries remain historical.
 - [x] Consolidated three independent read-only streams covering schema/migrations,
-  authorization/auth/privacy, and transaction invariants/future tests.
+      authorization/auth/privacy, and transaction invariants/future tests.
 - [x] Recorded source-specific conflicts, actor/action/field matrix, proposals,
-  decisions D1–D6, migration dependency order and the smallest proposed identity
-  implementation slice in
-  [SCHEMA_SECURITY_REVIEW.md](docs/development/SCHEMA_SECURITY_REVIEW.md).
+      decisions D1–D6, migration dependency order and the smallest proposed identity
+      implementation slice in
+      [SCHEMA_SECURITY_REVIEW.md](docs/development/SCHEMA_SECURITY_REVIEW.md).
 - [x] Opened ISS-019 for implementation acceptance; retained ISS-004/005/006/007
-  and ISS-016/017/018. No reference weakness is claimed as a demonstrated
-  vulnerability in the committed application.
+      and ISS-016/017/018. No reference weakness is claimed as a demonstrated
+      vulnerability in the committed application.
 - [x] New report formatting, seven-file whitespace/secret checks, 27 local
-  links, two anchors, 130 source ranges and ten secret-exclusion probes pass.
-  Package/lock/config hashes and all non-documentation inputs remain unchanged.
+      links, two anchors, 130 source ranges and ten secret-exclusion probes pass.
+      Package/lock/config hashes and all non-documentation inputs remain unchanged.
 - [ ] Business schema, policies, authentication, storage, booking and their
-  acceptance tests remain unimplemented. No canonical decision was changed.
+      acceptance tests remain unimplemented. No canonical decision was changed.
 
 Only review documentation and current trackers changed. Application/runtime
 evidence is reused for unchanged inputs. No SQL, migration, seed, reset,
@@ -287,20 +285,20 @@ Documentation validation results are recorded in the review report.
 ## 2026-10-09 — First identity database slice and isolated acceptance
 
 - [x] Preserved the six inherited tracker modifications and untracked schema
-  review, with ignored recovery copies/diff. Starting/ending `main / 342e3fb`
-  and empty index retained; dependency pins and persistent config unchanged.
+      review, with ignored recovery copies/diff. Starting/ending `main / 342e3fb`
+      and empty index retained; dependency pins and persistent config unchanged.
 - [x] Added one atomic applied-once migration for two canonical enums, profiles,
-  closed admin table, RLS/column grants and restricted initialization/timestamps.
+      closed admin table, RLS/column grants and restricted initialization/timestamps.
 - [x] Used genuine Supabase Auth/platform schemas on a new owned disposable
-  target. Verified failure rollback, fresh seed-free reconstruction, one tracked
-  migration, normal apply with nothing pending and 14 grouped permission checks.
+      target. Verified failure rollback, fresh seed-free reconstruction, one tracked
+      migration, normal apply with nothing pending and 14 grouped permission checks.
 - [x] Generated initial database types; fresh format/lint/typecheck, one existing
-  health test and credential-free build pass. No real JWT/signup/MFA/API claim.
+      health test and credential-free build pass. No real JWT/signup/MFA/API claim.
 - [x] Removed only recorded disposable resources; before/after inventory preserves
-  33 original containers, 59 volumes and 9 networks, including persistent Maw3ady
-  and ERP/MSP. Only the already-restarting image worker changes autonomously.
+      33 original containers, 59 volumes and 9 networks, including persistent Maw3ady
+      and ERP/MSP. Only the already-restarting image worker changes autonomously.
 - [x] Documented failed attempts, scoped PostgreSQL role-syntax workaround and
-  remaining ISS-020 platform risk. ISS-016/017/018 and broader ISS-019 stay open.
+      remaining ISS-020 platform risk. ISS-016/017/018 and broader ISS-019 stay open.
 
 Evidence and reproducible commands:
 [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md). No application
@@ -310,24 +308,24 @@ Nothing staged, committed or pushed; persistent Supabase was not migrated/reset.
 ## 2026-10-09 — Bounded identity pre-commit review
 
 - [x] Reviewed all 12 pending files, including inherited documentation, through
-  independent SQL/evidence, test-reliability and harness-isolation streams.
+      independent SQL/evidence, test-reliability and harness-isolation streams.
 - [x] Corrected inherited environment overrides, local target/input guards,
-  bounded error handling, source-bound evidence and completed-failure cleanup.
+      bounded error handling, source-bound evidence and completed-failure cleanup.
 - [x] Strengthened unchanged-state/claim-reset checks, mixed-write denial and
-  effective column REFERENCES coverage without broadening SQL permissions.
+      effective column REFERENCES coverage without broadening SQL permissions.
 - [x] Recovered exact ISS-020 diagnostics; qualified batch versus substatement
-  uncertainty. No deliberate crash reproduction or platform upgrade.
+      uncertainty. No deliberate crash reproduction or platform upgrade.
 - [x] Preserved the failed review rerun; corrected disposable reset ownership
-  recording and transient-running worker comparison. Both targets cleaned up.
+      recording and transient-running worker comparison. Both targets cleaned up.
 - [x] Final source-bound disposable run exits 0: rollback, reconstruction,
-  no-pending apply, 14 groups, unchanged generated types and cleanup pass.
-  All 33 original containers, 59 volumes and nine networks preserved except
-  recorded autonomous image-worker restart activity.
+      no-pending apply, 14 groups, unchanged generated types and cleanup pass.
+      All 33 original containers, 59 volumes and nine networks preserved except
+      recorded autonomous image-worker restart activity.
 - [x] Affected formatting/lint and final documentation checks pass; unaffected
-  typecheck, health test and build evidence reused. No real Auth/API acceptance.
+      typecheck, health test and build evidence reused. No real Auth/API acceptance.
 - [x] Prepared the exact 12-file checkpoint proposal in
-  [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md).
-  ISS-016/017/018/020 and broader ISS-019 remain open.
+      [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md).
+      ISS-016/017/018/020 and broader ISS-019 remain open.
 
 Ready for an explicitly authorized local checkpoint commit. `main / 342e3fb`
 and empty index retained. Nothing staged, committed, pushed or deployed.
@@ -335,27 +333,27 @@ and empty index retained. Nothing staged, committed, pushed or deployed.
 ## 2026-10-09 — Local Auth/PostgREST identity acceptance
 
 - [x] Verified clean `main / e5f539a19b2ea62c4748275dba4a745b54944eb0` and empty
-  index after the separately authorized identity checkpoint commit.
+      index after the separately authorized identity checkpoint commit.
 - [x] Extended only the isolated harness and API tests; preserved immutable SQL,
-  types, dependency pins and persistent `maw3ady-local-65db96c` configuration/data.
+      types, dependency pins and persistent `maw3ady-local-65db96c` configuration/data.
 - [x] Proved public signup for three fictional accounts, safe profile metadata,
-  no admin creation, local confirmation/password login for two accounts and
-  exact unconfirmed-login rejection for the third.
+      no admin creation, local confirmation/password login for two accounts and
+      exact unconfirmed-login rejection for the third.
 - [x] Verified own-profile permissions, cross-user filtering, field/operation/
-  admin denials and malformed/tampered tokens with genuine sessions, exact
-  HTTP/error results, positive controls and read-only persisted-state inspection.
+      admin denials and malformed/tampered tokens with genuine sessions, exact
+      HTTP/error results, positive controls and read-only persisted-state inspection.
 - [x] Final source-bound run passes 14 SQL and 10 API groups (74 HTTP requests),
-  reconstruction, rollback, migration tracking and unchanged type applicability.
-  The runner no longer invokes the out-of-scope pg-meta type-generation helper.
+      reconstruction, rollback, migration tracking and unchanged type applicability.
+      The runner no longer invokes the out-of-scope pg-meta type-generation helper.
 - [x] Preserved both failed API expectation attempts; corrected only the pinned
-  Auth redirect marker and local gateway denial expectation. All three targets
-  cleaned up. No SQL/configuration permission was relaxed.
+      Auth redirect marker and local gateway denial expectation. All three targets
+      cleaned up. No SQL/configuration permission was relaxed.
 - [x] Preserved all 33 original containers, 59 volumes and nine networks;
-  only the pre-existing image worker's autonomous restart activity changed.
+      only the pre-existing image worker's autonomous restart activity changed.
 - [x] Fresh format/lint/typecheck/health test/build pass; affected lint/format
-  repeated after corrections. Final documentation, whitespace and scoped secret
-  checks are recorded with the evidence in
-  [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md).
+      repeated after corrections. Final documentation, whitespace and scoped secret
+      checks are recorded with the evidence in
+      [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md).
 
 Browser sessions, token lifecycle, OAuth, real MFA, business verification, tenant
 authorization and production readiness remain pending. ISS-016–020 stay open.
@@ -364,13 +362,13 @@ No staging, commit, push, persistent-project mutation or shared-host maintenance
 ## 2026-10-09 — Local Auth/PostgREST pre-commit review
 
 - [x] Independently reviewed API assertions, isolation and all three saved runtime
-  comparisons; genuine signup/login and exact permission evidence remain valid.
+      comparisons; genuine signup/login and exact permission evidence remain valid.
 - [x] Fixed inherited partial-inspection diagnostic exposure and tested the actual
-  subprocess failure path offline; clarified the no-key/no-Bearer evidence limit.
+      subprocess failure path offline; clarified the no-key/no-Bearer evidence limit.
 - [x] Preserved historical runtime hashes and recorded the diagnostic-only runner
-  correction separately in [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md#authpostgrest-pre-commit-review--2026-10-09).
+      correction separately in [IDENTITY_DATABASE.md](docs/development/IDENTITY_DATABASE.md#authpostgrest-pre-commit-review--2026-10-09).
 - [x] Reused unaffected runtime/application evidence; targeted offline guards,
-  lint, formatting, whitespace, links and scoped secret-exclusion checks pass.
+      lint, formatting, whitespace, links and scoped secret-exclusion checks pass.
 
 Ready for an explicitly authorized local checkpoint. ISS-016–020 remain open.
 No staging, commit, push, Docker/database operation or next-feature work.
@@ -379,23 +377,23 @@ No staging, commit, push, Docker/database operation or next-feature work.
 
 - [x] Began clean on `main / 8e0ee12cb302335876304a84bd87e70079ddc449`, empty index.
 - [x] Implemented signup, pending confirmation/resend, login/current-session logout,
-  forgotten-password/recovery/reset, protected account and the two permitted
-  profile fields using genuine server-side Supabase and HttpOnly cookies.
+      forgotten-password/recovery/reset, protected account and the two permitted
+      profile fields using genuine server-side Supabase and HttpOnly cookies.
 - [x] Enforced provider-validated confirmed identity, CSRF/Origin, field/return
-  allowlists, private cache, bounded local rates and one-use recovery authority.
+      allowlists, private cache, bounded local rates and one-use recovery authority.
 - [x] Independently reviewed session/security changes; corrected transport-error
-  classification, recovery logout authority, sensitive input reflection and
-  early subprocess failure handling. Strict browser assertions exposed and
-  verified the native profile-select reset correction.
+      classification, recovery logout authority, sensitive input reflection and
+      early subprocess failure handling. Strict browser assertions exposed and
+      verified the native profile-select reset correction.
 - [x] Final `ed78b5` target passes 14 SQL / 12 real Edge browser groups; `4c73ef`
-  independently passes 14 SQL / 10 genuine API groups (74 requests). Tests cover
-  refresh, same-user session isolation, reset POST replay and persisted state.
+      independently passes 14 SQL / 10 genuine API groups (74 requests). Tests cover
+      refresh, same-user session isolation, reset POST replay and persisted state.
 - [x] Fresh formatting/lint/typecheck, seven unit tests and credential-free build
-  pass. Migration/types/dependency pins/persistent configuration remain unchanged.
+      pass. Migration/types/dependency pins/persistent configuration remain unchanged.
 - [x] Preserved failed attempts and the externally interrupted run as historical
-  evidence. Guarded abort cleanup records no retrospective acceptance. Automated
-  apps/targets clean up with all original 33 containers, 59 volumes and nine
-  networks preserved except the documented autonomous worker activity.
+      evidence. Guarded abort cleanup records no retrospective acceptance. Automated
+      apps/targets clean up with all original 33 containers, 59 volumes and nine
+      networks preserved except the documented autonomous worker activity.
 
 [ACCOUNT_AUTH.md](docs/development/ACCOUNT_AUTH.md) records exact targets,
 versions, source hashes, preview/test commands, review findings and limitations.
@@ -406,18 +404,18 @@ shared-engine maintenance, staging, commit or push.
 
 - [x] Verified clean `main / f57d75b90e05055322ca456f2729fb6337aa6119`, empty index.
 - [x] Reconciled governing decisions, schema/security D1 and older onboarding
-  references in [SHOP_ONBOARDING_CONTRACT.md](docs/development/SHOP_ONBOARDING_CONTRACT.md).
+      references in [SHOP_ONBOARDING_CONTRACT.md](docs/development/SHOP_ONBOARDING_CONTRACT.md).
 - [x] Documented unapproved geography/catalog, URL and in-memory draft
-  recommendations, a complete pending-application field contract, and atomic
-  owner/trial/default/history creation with idempotency and rollback requirements.
+      recommendations, a complete pending-application field contract, and atomic
+      owner/trial/default/history creation with idempotency and rollback requirements.
 - [x] Preserved the 30-day trial starting at shop creation; separated the limited
-  pending page from operational, approval, delegation, billing and upload gates.
+      pending page from operational, approval, delegation, billing and upload gates.
 - [x] Mapped migration, real-owner/API/browser, denial, collision and rollback
-  acceptance for a later separately authorized implementation; no business
-  implementation or acceptance is claimed by this documentation.
+      acceptance for a later separately authorized implementation; no business
+      implementation or acceptance is claimed by this documentation.
 - [x] Documentation validation passes: new-contract formatting, whitespace,
-  64 local links/five anchors, 26 source ranges and six secret/runtime exclusions.
-  Eight Markdown deliverables only; the index remains empty.
+      64 local links/five anchors, 26 source ranges and six secret/runtime exclusions.
+      Eight Markdown deliverables only; the index remains empty.
 
 D1 approval and the reviewed national catalog remain pending. ISS-016–020 stay
 open. Existing application/runtime evidence is reused as baseline only. No code,
@@ -427,29 +425,29 @@ no staging, commit or push.
 ## 2026-10-10 — Scoped onboarding decisions and geography candidate review
 
 - [x] Preserved the inherited seven modified documents and untracked onboarding
-  contract at `main / f57d75b90e05055322ca456f2729fb6337aa6119`, empty index.
+      contract at `main / f57d75b90e05055322ca456f2729fb6337aa6119`, empty index.
 - [x] Recorded only the user's approved P1 structure, P2 ASCII/URL rules, P3
-  memory drafts and pending-only field/access subset (except neighborhoods) as
-  DEC-032–035. Historical proposal evidence above remains historical.
+      memory drafts and pending-only field/access subset (except neighborhoods) as
+      DEC-032–035. Historical proposal evidence above remains historical.
 - [x] Tightened replay to current verified identity, active accepted ownership
-  and a pending non-deleted shop; documented lifecycle/race tests and immutable
-  original results across catalog/configuration changes.
+      and a pending non-deleted shop; documented lifecycle/race tests and immutable
+      original results across catalog/configuration changes.
 - [x] Specified a proposed three-committed-creations/rolling-24-hours database
-  limit, distinct-key concurrency, rollback, exact rejection and quota-exempt
-  authorized replay. The numeric policy remains unapproved.
+      limit, distinct-key concurrency, rollback, exact rejection and quota-exempt
+      authorized replay. The numeric policy remains unapproved.
 - [x] Compared three primary geography sources in
-  [GEOGRAPHY_DATA_DECISION.md](docs/development/GEOGRAPHY_DATA_DECISION.md).
-  Prepared a licensed, attributed **unapproved** 3,722-record GeoNames candidate,
-  hashes and validation; recorded missing parents, 1,692 unresolved canonical
-  regions, 224 duplicate slug groups and OCHA's 17 conflict polygons. Neither
-  national completeness nor individual mappings are certified.
+      [GEOGRAPHY_DATA_DECISION.md](docs/development/GEOGRAPHY_DATA_DECISION.md).
+      Prepared a licensed, attributed **unapproved** 3,722-record GeoNames candidate,
+      hashes and validation; recorded missing parents, 1,692 unresolved canonical
+      regions, 224 duplicate slug groups and OCHA's 17 conflict polygons. Neither
+      national completeness nor individual mappings are certified.
 - [x] Consolidated remaining data/neighborhood/limit/implementation approvals in
-  [SHOP_ONBOARDING_CONTRACT.md](docs/development/SHOP_ONBOARDING_CONTRACT.md).
-  Recommended nullable neighborhoods without fabricated subdivisions.
+      [SHOP_ONBOARDING_CONTRACT.md](docs/development/SHOP_ONBOARDING_CONTRACT.md).
+      Recommended nullable neighborhoods without fabricated subdivisions.
 - [x] Fresh documentation/data checks passed: scoped Prettier, local links/anchors,
-  Git/new-file whitespace, candidate structure/source hashes/IDs/parent references,
-  slug/reserved-path checks and scoped secret/runtime exclusions. Dataset defects
-  are adoption blockers, not a clean catalog result.
+      Git/new-file whitespace, candidate structure/source hashes/IDs/parent references,
+      slug/reserved-path checks and scoped secret/runtime exclusions. Dataset defects
+      are adoption blockers, not a clean catalog result.
 
 This records documentation/data work only. No business implementation, schema or
 runtime criterion is completed. ISS-016–020 stay open. No authentication/runtime
@@ -459,30 +457,30 @@ change, staging, commit or push. Persistent and unrelated workloads were untouch
 ## 2026-10-12 - Verified local onboarding with fictional geography
 
 - [x] Implemented the approved bounded onboarding foundation: verified-user
-  memory-only wizard, atomic pending-shop/owner/trial/default/history/audit
-  creation, authorized idempotent replay, nullable validated neighborhoods and
-  three committed creations per actor per rolling 24 hours.
+      memory-only wizard, atomic pending-shop/owner/trial/default/history/audit
+      creation, authorized idempotent replay, nullable validated neighborhoods and
+      three committed creations per actor per rolling 24 hours.
 - [x] Added explicit owned pending-shop selection and denial of foreign,
-  malformed or duplicate dashboard selection hints. Independent review findings
-  were corrected and rechecked.
+      malformed or duplicate dashboard selection hints. Independent review findings
+      were corrected and rechecked.
 - [x] Fixed browser alert selection, CSRF tampering setup, and asynchronous
-  route/dialog failure containment. Added meaningful policy and harness checks.
+      route/dialog failure containment. Added meaningful policy and harness checks.
 - [x] Passed format, lint, typecheck, 13 unit tests and production build; scoped
-  checks cover added harness/component files. Build evidence is reused only
-  after harness-only edits with unchanged application inputs.
+      checks cover added harness/component files. Build evidence is reused only
+      after harness-only edits with unchanged application inputs.
 - [x] Passed isolated onboarding acceptance: 14 identity SQL, four catalog,
-  nine onboarding Auth/API, nine onboarding browser and 12 account-browser
-  groups; migration rollback probes, seed-free reset and live generated types.
-  Inspected rendered wizard screenshots at 390px and 1440px.
+      nine onboarding Auth/API, nine onboarding browser and 12 account-browser
+      groups; migration rollback probes, seed-free reset and live generated types.
+      Inspected rendered wizard screenshots at 390px and 1440px.
 - [x] Passed a separate final-source identity regression on 2026-10-12:
-  14 SQL and 10 Auth/PostgREST groups, covering 74 HTTP requests.
+      14 SQL and 10 Auth/PostgREST groups, covering 74 HTTP requests.
 - [x] Cleaned all owned disposable targets and stopped the owned preview,
-  preserving 33 original containers, 59 volumes and nine networks with zero
-  unexplained differences. Interrupted attempts and guarded recovery remain
-  documented; no failed attempt is claimed as acceptance.
+      preserving 33 original containers, 59 volumes and nine networks with zero
+      unexplained differences. Interrupted attempts and guarded recovery remain
+      documented; no failed attempt is claimed as acceptance.
 - [x] Recorded exact changed paths, hashes, results and the verified CRLF-to-LF
-  browser-evidence mapping in
-  [SHOP_ONBOARDING.md](docs/development/SHOP_ONBOARDING.md).
+      browser-evidence mapping in
+      [SHOP_ONBOARDING.md](docs/development/SHOP_ONBOARDING.md).
 
 This completes fictional-catalog local mechanics only. Approved real geography,
 publication rules, nationwide acceptance, admin approval/MFA, operational
@@ -495,16 +493,16 @@ Nothing was staged, committed, pushed or deployed.
 ## 2026-10-13 — Geography reconciliation and validation tooling
 
 - [x] Verified clean `main / bb1cda30a17cb874cc7fb966f34ca29a20713bcc` before
-  work. Preserved original candidate/metadata and all eight pinned source files.
+      work. Preserved original candidate/metadata and all eight pinned source files.
 - [x] Added offline deterministic research and separate adoption validation,
-  with no import operation or dependency changes. Derived data preserves all
-  3,722 source identities and records each proposal's evidence and unresolved status.
+      with no import operation or dependency changes. Derived data preserves all
+      3,722 source identities and records each proposal's evidence and unresolved status.
 - [x] Reproduced 2,030 supported governorate proposals through 15 explicit code
-  rules; retained 1,692 unresolved mappings and 402 unknown subdivision parents.
-  Triaged 224 slug groups without merges and proposed 623 unapproved URL alternatives.
+      rules; retained 1,692 unresolved mappings and 402 unknown subdivision parents.
+      Triaged 224 slug groups without merges and proposed 623 unapproved URL alternatives.
 - [x] Passed 13 targeted Node tests, byte-for-byte research reproduction and
-  expected adoption rejection (exit 2). The [geography study](docs/development/GEOGRAPHY_DATA_DECISION.md#reproducible-reconciliation-checkpoint--2026-10-13)
-  records exact commands, formatting/lint results, source hashes and approval gaps.
+      expected adoption rejection (exit 2). The [geography study](docs/development/GEOGRAPHY_DATA_DECISION.md#reproducible-reconciliation-checkpoint--2026-10-13)
+      records exact commands, formatting/lint results, source hashes and approval gaps.
 
 No catalog, reviewer sign-off, maintenance owner or nationwide coverage is approved.
 Existing application/runtime results are reused historical evidence: **onboarding
@@ -597,22 +595,22 @@ mechanics verified with fictional locations**; shop decisions are proposed only.
 ## 2026-10-14 — Bounded shop application review and decisions
 
 - [x] Recorded the user-approved P1–P7 rules in DEC-040–046; inherited proposal
-  documentation and all real-data/recovery/provisioning gates remain preserved.
+      documentation and all real-data/recovery/provisioning gates remain preserved.
 - [x] Added two forward migrations, four restricted RPCs, exact projections, review
-  fingerprints, immutable decision receipts and atomic status/audit attribution.
+      fingerprints, immutable decision receipts and atomic status/audit attribution.
 - [x] Implemented owner-admin queue/detail/decision UI and narrow read-only owner
-  outcomes with unchanged trials, URLs, submission quotas and pending replay rules.
+      outcomes with unchanged trials, URLs, submission quotas and pending replay rules.
 - [x] Corrected one focused independent review and concrete runtime findings;
-  failures and qualified diagnostic inferences remain in the acceptance report.
+      failures and qualified diagnostic inferences remain in the acceptance report.
 - [x] Completed guarded `shop-review-all` on `maw3ady-identity-20261014132544-ba470c`:
-  14 identity SQL, 15 review API/five browser, nine onboarding API/nine browser,
-  nine MFA API/seven browser and 12 account browser groups. Seven-migration
-  seed-free reset, rollback probes, tracking/no-pending apply, grants/RLS/advisors
-  and live generated types passed. All 91 final runtime hashes match.
+      14 identity SQL, 15 review API/five browser, nine onboarding API/nine browser,
+      nine MFA API/seven browser and 12 account browser groups. Seven-migration
+      seed-free reset, rollback probes, tracking/no-pending apply, grants/RLS/advisors
+      and live generated types passed. All 91 final runtime hashes match.
 - [x] Production build and 30 unit tests pass on unchanged final application
-  inputs; final lint, strict TypeScript, formatting and harness guards pass.
+      inputs; final lint, strict TypeScript, formatting and harness guards pass.
 - [x] Ownership-verified cleanup preserved the fresh 34-container/60-volume/10-network
-  baseline, including stopped resources; zero differences and no preview remain.
+      baseline, including stopped resources; zero differences and no preview remain.
 
 [SHOP_APPROVAL.md](docs/development/SHOP_APPROVAL.md) records exact commands,
 results, source/configuration hashes, focused review corrections, cleanup and the
@@ -623,22 +621,22 @@ is enabled; G1, D2 and ISS-016–020 remain open. Nothing staged, committed or p
 ## 2026-10-14 — Owner service-management contract and documentation reconciliation
 
 - [x] Verified clean `main`, empty index, expected origin and HEAD
-  `27aa5ab15ae5e9a61f555c12371cac5f8bc62d30` before editing. Read mandatory
-  governance sources in order and inspected actual migrations, subscriptions,
-  authorization helpers, owner projections/routes and nearby tests.
+      `27aa5ab15ae5e9a61f555c12371cac5f8bc62d30` before editing. Read mandatory
+      governance sources in order and inspected actual migrations, subscriptions,
+      authorization helpers, owner projections/routes and nearby tests.
 - [x] Added [OWNER_SERVICE_MANAGEMENT_CONTRACT.md](docs/development/OWNER_SERVICE_MANAGEMENT_CONTRACT.md):
-  exact owner/capability and trial matrices, field/projection constraints, private
-  activation/archive, versioned retries, atomic audit/history, fresh authorization
-  timing and one bounded future implementation/acceptance/review task. S1–S6 are
-  unapproved; no capability or new product decision is marked implemented.
+      exact owner/capability and trial matrices, field/projection constraints, private
+      activation/archive, versioned retries, atomic audit/history, fresh authorization
+      timing and one bounded future implementation/acceptance/review task. S1–S6 are
+      unapproved; no capability or new product decision is marked implemented.
 - [x] Reconciled README with the current local identity/onboarding/MFA/review
-  checkpoint. Added supersession pointers beside historical proposal status in
-  DECISIONS, ISSUES and the schema/security review. Original decisions, historical
-  evidence and this log's earlier entries are preserved.
+      checkpoint. Added supersession pointers beside historical proposal status in
+      DECISIONS, ISSUES and the schema/security review. Original decisions, historical
+      evidence and this log's earlier entries are preserved.
 - [x] Explicitly surfaced the seven-day billing grace versus free-trial access
-  choice, late-approval/no-renewal consequence, legacy broad role/public grants,
-  online-bookable defaults, form/SQL limit differences and mutable/cascading
-  history examples. Recommended resolutions remain proposals.
+      choice, late-approval/no-renewal consequence, legacy broad role/public grants,
+      online-bookable defaults, form/SQL limit differences and mutable/cascading
+      history examples. Recommended resolutions remain proposals.
 
 Validation performed with pinned Node 20.20.2 and repository Prettier 3.9.6:
 `node_modules/prettier/bin/prettier.cjs --check README.md docs/development/OWNER_SERVICE_MANAGEMENT_CONTRACT.md`
@@ -695,3 +693,59 @@ verified with fictional locations**; owner service management is proposed only.
   billing, publication/booking, delegation, D2 provisioning/recovery, legal retention,
   production and ISS-016–020 stay open. Exact files, commands, failures, source
   hashes and cleanup: [OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).
+
+## 2026-10-14 — Private owner hours and closures contract (unapproved)
+
+- Inspected clean main at 0b80ef8fff7242356c431b7ea108f1a4a7ad987e, origin
+  https://github.com/Maw3ady/maw3ady.git, empty index; read mandatory sources,
+  actual migrations/types, service identity/trial helpers, routes/tests and
+  scheduling/privacy/history references.
+- Created [OWNER_HOURS_AND_CLOSURES_CONTRACT.md](docs/development/OWNER_HOURS_AND_CLOSURES_CONTRACT.md):
+  H1–H7 propose owner-only private weekly hours and one-off closures, exact
+  calendar/DST inputs, original-trial writes, retained reads/receipts, versions,
+  immutable history and fresh post-lock authorization. Two forward migrations,
+  five tables, six RPCs and one bounded later implementation/acceptance task.
+  No new active DEC identifier or approved hours capability.
+- Required date-fns/date-fns-tz packages are absent from manifest, lock and install.
+  H7 proposes explicit 4.1.0/3.2.0 additions for later approval; no dependency changed.
+  Verified named 2026 Beirut examples against Node 20.20.2 / ICU 78.2 / tzdb 2025c
+  and the corresponding upstream rules. This was documentation example inspection,
+  not application/database or booking-time DST acceptance. ISS-006/D4 stay open.
+- Reconciled current-status wording to retain the DEC-047–052 private-service
+  exception while keeping hours, public/booking and wider operations unimplemented.
+  All 107 service runtime input hashes still match; the
+  [service report](docs/development/OWNER_SERVICES.md) and its precise API/browser
+  evidence reuse remain unchanged. No service review or runtime suite repeated.
+- Documentation validation: initial Prettier check identified two changed files;
+  formatting corrected and checks passed. Local file links/anchors and whitespace
+  passed. This new DONE entry was formatted separately; its entire inherited
+  prefix is preserved. No source/reference or original acceptance report rewritten.
+- Exact task inventory: README.md, IMPLEMENTED.md, REMAINING.md, ISSUES.md,
+  IMPLEMENTATION_CHECKLIST.md, STRUCTURE.md, DONE.md,
+  docs/development/SCHEMA_SECURITY_REVIEW.md (eight modified tracked documents),
+  docs/development/OWNER_HOURS_AND_CLOSURES_CONTRACT.md (one new contract).
+- No application, migration, generated-type, dependency, Docker/WSL/database,
+  remote environment or deployment changes; no preview started, stage, commit
+  or push. Historical 34/60/10 cleanup comparisons are reused reference evidence,
+  not a new inventory. Geography/nationwide, billing, publication/booking,
+  delegation, admin provisioning/recovery, legal retention, production and
+  ISS-016–020 remain open. Service acceptance remains isolated service mechanics
+  with fictional locations; onboarding's fictional-location boundary is preserved.
+
+## 2026-10-22 — Private owner hours implementation and isolated acceptance
+
+- Approved H1–H7 as DEC-053–059 and implemented two forward migrations, five forced-RLS tables, six restricted RPCs, generated database types and protected owner weekly/closure forms. Whole-week versions, explicit Beirut calendar/DST input, immutable receipts/history/audit and exact retry use fresh post-lock authorization. All nine older migrations and historical reports remain unchanged.
+- Added exact date-fns 4.1.0/date-fns-tz 3.2.0 after official compatibility/advisory checks; 639 unrelated lock records unchanged. Production audit had zero findings; 12 pre-existing development entries remain under ISS-017.
+- Fresh current evidence: four SQL groups, 16 API groups/16 observed barriers, four genuine-session not_after/unconfirmation barriers, a genuine real-clock read-refresh failure/correction, and nine browser groups. Affected service/onboarding/review regressions passed. Final runtime inputs match 134/134; reused API/Auth inputs are mapped explicitly. Prior 49 unit tests and three new read tests passed; no new combined full-suite run is claimed. Strict TypeScript, production build, lint and applicable formatting checks passed.
+- One focused independent review plus targeted follow-ups corrected transaction, browser-navigation and read-refresh findings. ISS-022 is closed. **Milestone remains implemented but not fully verified:** historical Run18/19 read failures remain unattributed under ISS-023; later passes do not resolve causation. No identical rerun was performed without a new diagnostic reason.
+- All 21 disposable targets received ownership-verified cleanup. Final selected-engine comparison at 2026-10-22T20:21:12.222Z preserved 36 containers (27 stopped), 62 volumes and 12 networks with zero differences; no owned preview/listener remains. Persistent Maw3ady, ERP/MSP, image-delivery and unrelated resources were preserved.
+- DONE history received only requested formatting corrections after Markdown-tree equivalence; original bytes and the formatted historical prefix are preserved. This entry is appended to that prefix. No staging, commit, push, deployment or remote operation occurred; main/0b80ef8fff7242356c431b7ea108f1a4a7ad987e and empty index remain.
+
+See [OWNER_HOURS_AND_CLOSURES.md](docs/development/OWNER_HOURS_AND_CLOSURES.md) for commands, failed attempts/corrections, exact files/hashes, reuse limits, review, screenshots and cleanup evidence.
+
+## 2026-10-22 — Bounded ISS-023 evidence disposition
+
+- Completed the user-requested read-only analysis of Run18/19 failures, Run20/21 evidence, source changes and acceptance requirements. The focused reviewer supports outcome 1: verified isolated private owner hours/closures may proceed with historical causation unknown. ISS-023 is closed as that local acceptance blocker through its existing reviewed-disposition criterion.
+- Run18 and Run19 remain failed. The separate genuine read-refresh defect and verified correction are not asserted as their historical cause. Both failed transitions remain required and pass in the final source-bound browser evidence; diagnostics improve future discrimination but cannot reconstruct missing original observations. No assertion, entitlement, tenant boundary or excluded capability was waived.
+- All 134 accepted runtime inputs still match, and 312 retained Run18–21 artifacts are unchanged. No suite, reconstruction, browser/application process, package or infrastructure operation ran. Existing cleanup evidence remains historical; no new inventory is claimed. Fictional geography, production and all excluded-capability boundaries remain intact.
+- Reconciled current trackers and added [OWNER_HOURS_ISS023_REVIEW.md](docs/development/OWNER_HOURS_ISS023_REVIEW.md). This supersedes the preceding current-status blocker without rewriting that checkpoint. Git remains main at 0b80ef8fff7242356c431b7ea108f1a4a7ad987e with an empty index; nothing staged, committed or pushed.

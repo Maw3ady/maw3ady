@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import fs from "node:fs/promises";
+import path from "node:path";
 import ts from "typescript";
 import { adminFixture, ensure } from "../admin/acceptance.mjs";
 import {
@@ -1486,17 +1487,27 @@ export async function runOwnerServiceApiTests(options) {
       ).rows[0].n === 0,
       "receipt/audit/history share derived change instant",
     );
+    // Earlier lock/expiry cases can outlive the provider's genuine 120-second
+    // token. Establish an ordinary live session so a 404 cannot be confused
+    // with gateway expiry, and prove a permitted read with that same bearer.
+    owner.session = await f.login(owner);
+    ok(
+      await catalog(owner, shop),
+      "live owner before unrelated-command probes",
+    );
     for (const session of [null, owner.session])
       ensure(
         (await f.request("/rest/v1/services", { token: session?.access_token }))
           .status >= 400,
         "public and owner raw service read closed",
       );
-    for (const fn of ["book_appointment", "publish_shop", "manage_shop_team"])
+    for (const fn of ["book_appointment", "publish_shop", "manage_shop_team"]) {
+      const absent = await f.rpc(owner.session, fn, {});
       ensure(
-        (await f.rpc(owner.session, fn, {})).status === 404,
-        "unrelated command absent",
+        absent.status === 404,
+        `unrelated command ${fn} absent: HTTP ${absent.status}`,
       );
+    }
     options.assertCleanDiagnostics(f.secrets);
     check(
       "unchanged trials/shops and exact audit; public, booking, publication and unrelated operations remain closed",
@@ -1590,6 +1601,18 @@ export async function runOwnerServiceApiTests(options) {
       provider: { recoveryMethods, refreshedRecoveryMethods },
       events: f.events,
     };
+  } catch (error) {
+    // Preserve sanitized first-attempt status evidence, never tokens or bodies.
+    await fs.writeFile(
+      path.join(options.artifactDir, "service-api-failure.json"),
+      JSON.stringify(
+        { checks, barriers, recentRequests: f.events.slice(-12) },
+        null,
+        2,
+      ),
+    );
+    options.assertCleanDiagnostics(f.secrets);
+    throw error;
   } finally {
     await f.db.end();
   }

@@ -422,3 +422,49 @@ and restore `not_after` and email confirmation exactly as specified. Application
 Auth writes/locks and provider triggers remain prohibited. Preserve all historical
 evidence, fictional geography and exclusions. No dependency installation, shared
 infrastructure modification, staging, commit, push or deployment is authorized.
+
+## 2026-10-24 - Approved private schedule-fit preview (A1-A6)
+
+The user explicitly approved A1-A6 and every detailed rule and implementation
+task in [AVAILABILITY_CONTRACT.md](docs/development/AVAILABILITY_CONTRACT.md).
+
+- **DEC-074 (Active, A1):** Private owner, base-service, one-date schedule-fit
+  preview only. Appointments/resources remain unevaluated; add-ons unsupported.
+  No reservation, customer availability, resource-free certification or booking.
+- **DEC-075 (Active, A2):** Current verified live password-backed accepted-owner
+  authority and consistent active shop approval. Computed reads survive original
+  trial expiry or unavailable entitlement; configuration-write rules are unchanged.
+- **DEC-076 (Active, A3):** Whole-interval shop/staff intersection minus retained
+  UTC exceptions, one person throughout elapsed duration plus trailing buffer.
+  Midnight 15-minute grid, strictly future starts, zero added lead and 30-calendar-
+  day inclusive horizon. Preserve Beirut gaps, both folds and real interval gaps.
+- **DEC-077 (Active, A4):** Exact private projection and errors; 1,024-byte body,
+  50 staff, 1,000 overlapping exceptions, 100 starts/5,000 person checks, 1 MiB
+  output. Complete result or error; no pagination. Five-second database execution
+  and 30-second request deadlines, including provider work, are adopted.
+- **DEC-078 (Active, A5):** One coherent read-only statement snapshot with one
+  database clock. Refresh rechecks all authority and inputs. Later changes can
+  stale an already-authorized response; nothing is reserved or freshness-leased.
+- **DEC-079 (Active, A6):** Complete independent expected-result, DST, privacy,
+  bounded-work, snapshot/authority timing, genuine-session browser acceptance and
+  affected regressions on newly owned disposable fictional targets. One focused
+  independent review, corrections, evidence reconciliation and verified cleanup.
+
+Narrow privileged timing fixtures may set and exactly restore session not_after
+and email confirmation around genuine disposable sessions. No production clock
+override, application Auth writes/locks, provider triggers or shared infrastructure
+changes. Preserve all fifteen accepted migrations, including the authorized sole
+EOF blank line in 20261023191316_owner_staff_schedules_commands.sql, dependency
+files and historical evidence. No install, staging, commit, push or deployment.
+
+## 2026-11-02 — Availability approval reconfirmed for completion
+
+The user explicitly approved the same A1–A6 choices and complete implementation
+task. DEC-074–079 were already present in the inherited uncommitted worktree;
+this approval confirms those identifiers and their detailed contract without
+duplicating or changing policy. Completion includes independent review corrections,
+affected regressions, evidence reconciliation and ownership-verified cleanup.
+The inspected worktree contains partial implementation beyond the historical
+five-tracker/contract checkpoint; preserve it and the original evidence. Current
+results and the precise starting state are recorded in
+[AVAILABILITY.md](docs/development/AVAILABILITY.md#continuation--2026-11-02).

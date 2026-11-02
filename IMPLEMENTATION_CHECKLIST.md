@@ -246,6 +246,20 @@ S1–S6 are approved in DEC-047–052. Current acceptance is tracked in
 
 ## Sprint 3 — Availability and transactional booking
 
+Approved A1–A6 / DEC-074–079 in
+[AVAILABILITY_CONTRACT.md](docs/development/AVAILABILITY_CONTRACT.md) restrict
+the implementation to a private one-date schedule-fit preview. Its actual
+[acceptance status](docs/development/AVAILABILITY.md) is separate from approval.
+Resources, add-ons and occupancy remain dependencies of full availability.
+All wider customer/booking gates below stay unchecked.
+
+- [x] Approve A1–A6 and detailed private-preview rules before implementation; DEC-074–079.
+- [x] Implement and verify the approved private preview with independent UTC/DST,
+      tenant/privacy, bounded-work, snapshot-race and browser evidence; no reservation.
+      [Isolated acceptance](docs/development/AVAILABILITY.md) includes exact historical
+      fold UI mapping, current-browser corroboration, review corrections, all eight
+      affected regression suites and owned cleanup. Wider customer gates remain open.
+
 ### Executable scheduling specification
 
 - [ ] Define slot request/response contracts.

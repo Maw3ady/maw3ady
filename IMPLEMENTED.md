@@ -1,9 +1,39 @@
 # IMPLEMENTED.md — Current Capability Snapshot
 
-**Snapshot date:** 2026-10-23
+**Snapshot date:** 2026-11-02
 **Truth rule:** A capability is implemented only when working code/configuration exists and its required validation has passed.
 
 ## Implemented now
+
+### Private schedule-fit preview — verified isolated local milestone
+
+Approved A1–A6 / DEC-074–079 are implemented at the protected owner page and
+read-only POST boundary. A current verified accepted owner of a consistently
+approved shop can preview one base service/date for one or Any qualifying staff,
+including after expired or unavailable trial entitlement. Configuration-write
+rights remain unchanged. Whole elapsed service plus trailing buffer must fit
+one person's shop/staff intersection after UTC exceptions; Beirut gaps, folds,
+week seams, strict future starts, the inclusive 30-day horizon and work limits
+are enforced against one coherent database snapshot.
+
+One forward migration adds the narrow computation boundary without new application
+tables. Exact private projections, safe errors, memory-only context clearing and
+explicit limitations have 20 SQL/calendar groups, 15 API groups, 11 boundary
+groups / 21 barriers / 24 observations, four supplemental groups, eight browser
+groups and the actual 30-second transport deadline. All eight affected regression
+suites pass through source-mapped components; 124 unit tests, strict TypeScript,
+lint, formatting, clean reconstruction/types and production build pass. One focused
+independent review and corrections are complete. The genuine fold UI uses explicit
+historical input mapping, corroborated by current-browser calendar/label checks;
+history navigation and deterministic persisted-page events have separate evidence.
+See [AVAILABILITY.md](docs/development/AVAILABILITY.md) for exact scope, failures,
+hashes and cleanup. All owned targets/previews are removed; unrelated resources
+and all 27 previously stopped containers are preserved.
+
+Appointments/resources/booking eligibility remain unevaluated; add-ons unsupported;
+nothing is reserved. Public/customer availability, transactional booking, billing,
+publication, real geography and production remain unfinished. The complete
+application objective and wider ISS-005/006/007, ISS-019 and D4 gates remain open.
 
 ### Repository governance and reference material
 

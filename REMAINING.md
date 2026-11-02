@@ -94,8 +94,16 @@ its former pending-checkpoint item has been removed from unfinished work.
    catalog eligibility and future availability. Billing/renewal, public profiles,
    real geography and production still require their own bounded work and approvals.
 7. Public active-shop profile at `/[citySlug]/[shopSlug]`.
-8. Private availability endpoint using timezone-aware overlap logic.
-9. Transactional booking RPC/action with concurrency protection.
+8. Complete full customer availability after its missing prerequisites and policy
+   approvals. The [private preview](docs/development/AVAILABILITY.md) is now locally
+   verified under A1–A6 / DEC-074–079; resources/add-ons/appointment occupancy remain
+   explicitly unevaluated in that restricted slice. Full availability still needs
+   those prerequisites or a separately approved and enforceable restricted booking
+   domain, operational/customer eligibility, occupancy statuses and notice/horizon
+   decisions. A preview cannot certify a resource-free or bookable service.
+9. Transactional booking RPC/action with concurrency protection, current
+   operational/customer eligibility and all supported occupancy/resource/add-on
+   rechecks. A schedule-fit preview reserves nothing and cannot satisfy this gate.
 10. Customer booking confirmation.
 11. Shop appointment dashboard with tenant isolation.
 12. Critical vertical-slice E2E test.

@@ -1089,6 +1089,7 @@ export type Database = {
       };
       mutate_owner_staff_schedule: { Args: { input: Json }; Returns: Json };
       onboarding_catalog: { Args: never; Returns: Json };
+      owner_schedule_fit: { Args: { "": Json }; Returns: Json };
       owner_service_catalog: {
         Args: {
           cursor?: Json;

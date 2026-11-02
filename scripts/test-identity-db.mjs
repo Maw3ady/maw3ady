@@ -1,5 +1,10 @@
 import { staffMigrations, reconstructOwnerStaff } from "./staff-harness.mjs";
 import {
+  availabilityMigration,
+  availabilityMigrations,
+  reconstructAvailability,
+} from "./availability-harness.mjs";
+import {
   staffScheduleMigrations,
   reconstructStaffSchedules,
 } from "./staff-schedules-harness.mjs";
@@ -229,6 +234,9 @@ async function sourceHashes(application = false) {
     "scripts/staff-harness.mjs",
     "scripts/staff-schedules-harness.mjs",
     "scripts/staff-schedules-evidence.mjs",
+    "scripts/availability-harness.mjs",
+    `supabase/migrations/${availabilityMigration}`,
+    "tests/availability/acceptance.mjs",
     "tests/owner-staff-schedules/acceptance.mjs",
     ...staffScheduleMigrations.slice(-2).map((f) => `supabase/migrations/${f}`),
     "scripts/staff-evidence.mjs",
@@ -290,6 +298,7 @@ async function sourceHashes(application = false) {
       "tests/owner-hours",
       "tests/owner-staff",
       "tests/owner-staff-schedules",
+      "tests/availability",
     ])
       await collect(folder);
   }
@@ -1700,7 +1709,7 @@ async function verify(state) {
     .sort();
   assert.deepEqual(
     available,
-    staffScheduleMigrations,
+    availabilityMigrations,
     "Review the harness scope before adding other migrations",
   );
   const files = [identityMigration];
@@ -2194,6 +2203,65 @@ async function applicationAcceptance(state) {
           JSON.parse(Buffer.from(providerKey.split(".")[1], "base64url")).role,
           "service_role",
         );
+        // A timing fixture can finish guarded infrastructure/connection setup
+        // before it holds a five-second application lock. The provider request
+        // still verifies the exact fictional actor on that bound connection.
+        const prepareProviderUser = async (actor, operation) => {
+          const actorId = actor.id,
+            actorEmail = actor.email;
+          assert(/^[a-f0-9-]{36}$/.test(actorId));
+          assert(/@example\.test$/.test(actorEmail));
+          assert(["ban", "unban", "soft_delete"].includes(operation));
+          const db = await connect(state);
+          let closed = false,
+            used = false;
+          const close = async () => {
+            if (!closed) {
+              closed = true;
+              await db.end();
+            }
+          };
+          return {
+            close,
+            apply: async () => {
+              assert(
+                !closed && !used,
+                "Prepared provider fixture is single-use",
+              );
+              used = true;
+              const rows = (
+                await db.query("select email from auth.users where id=$1", [
+                  actorId,
+                ])
+              ).rows;
+              assert.equal(rows.length, 1);
+              assert.equal(rows[0].email, actorEmail);
+              const response = await fetch(
+                `${apiUrl}/auth/v1/admin/users/${actorId}`,
+                {
+                  method: operation === "soft_delete" ? "DELETE" : "PUT",
+                  headers: {
+                    apikey: providerKey,
+                    Authorization: `Bearer ${providerKey}`,
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify(
+                    operation === "soft_delete"
+                      ? { should_soft_delete: true }
+                      : { ban_duration: operation === "ban" ? "24h" : "none" },
+                  ),
+                  signal: AbortSignal.timeout(10000),
+                  redirect: "error",
+                },
+              );
+              assert.equal(
+                response.status,
+                200,
+                "Owned provider fixture operation failed (body suppressed)",
+              );
+            },
+          };
+        };
         const options = {
           appUrl: runtime.appUrl,
           apiUrl,
@@ -2203,48 +2271,54 @@ async function applicationAcceptance(state) {
           connect: () => connect(state),
           assertCleanDiagnostics: (values) =>
             runtime.assertCleanDiagnostics([providerKey, ...(values ?? [])]),
+          prepareProviderUser,
           providerUser: async (actor, operation) => {
-            assert(/^[a-f0-9-]{36}$/.test(actor.id));
-            assert(/@example\.test$/.test(actor.email));
-            assert(["ban", "unban", "soft_delete"].includes(operation));
-            const db = await connect(state);
+            const prepared = await prepareProviderUser(actor, operation);
             try {
-              const rows = (
-                await db.query("select email from auth.users where id=$1", [
-                  actor.id,
-                ])
-              ).rows;
-              assert.equal(rows.length, 1);
-              assert.equal(rows[0].email, actor.email);
+              await prepared.apply();
             } finally {
-              await db.end();
+              await prepared.close();
             }
-            const response = await fetch(
-              `${apiUrl}/auth/v1/admin/users/${actor.id}`,
-              {
-                method: operation === "soft_delete" ? "DELETE" : "PUT",
-                headers: {
-                  apikey: providerKey,
-                  Authorization: `Bearer ${providerKey}`,
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify(
-                  operation === "soft_delete"
-                    ? { should_soft_delete: true }
-                    : { ban_duration: operation === "ban" ? "24h" : "none" },
-                ),
-                signal: AbortSignal.timeout(10000),
-                redirect: "error",
-              },
-            );
-            assert.equal(
-              response.status,
-              200,
-              "Owned provider fixture operation failed (body suppressed)",
-            );
           },
         };
-        if (state.ownerStaffSchedules) {
+        if (state.ownerAvailability) {
+          const groups = [];
+          const completionParts = [
+            "supplemental",
+            "browser",
+            "transport-live",
+            "regressions",
+          ];
+          const parts = state.availabilityRegressionCompletion
+            ? ["regressions"]
+            : state.availabilityBrowserCompletion
+              ? completionParts
+              : state.availabilityCompletion
+                ? ["boundaries", ...completionParts]
+                : ["api", "boundaries", ...completionParts];
+          for (const part of parts) {
+            const result = await (
+              await import(`../tests/availability/${part}.mjs`)
+            ).run(
+              part === "regressions" && state.availabilityRegressionCompletion
+                ? { ...options, remainingAvailabilityRegressions: true }
+                : options,
+            );
+            await json(
+              path.join(
+                directory(state.project),
+                `availability-${part}-results.json`,
+              ),
+              { ...result, sourceHashes: state.sourceHashes },
+            );
+            groups.push(...result.checks);
+          }
+          results = {
+            checks: groups,
+            scope:
+              "Approved private schedule-fit preview; fresh explicitly executed groups only",
+          };
+        } else if (state.ownerStaffSchedules) {
           const groups = [];
           for (const [part, enabled] of [
             ["api", !state.staffSchedulesBrowserOnly],
@@ -2941,6 +3015,11 @@ try {
       "staff-all",
       "staff-db",
       "staff-schedules-all",
+      "staff-schedules-preview-all",
+      "staff-schedules-preview-completion",
+      "staff-schedules-preview-browser-completion",
+      "staff-schedules-preview-regressions-completion",
+      "staff-schedules-preview-db",
       "staff-schedules-db",
       "staff-schedules-api",
       "staff-schedules-browser",
@@ -2996,6 +3075,11 @@ try {
       "staff-all",
       "staff-db",
       "staff-schedules-all",
+      "staff-schedules-preview-all",
+      "staff-schedules-preview-completion",
+      "staff-schedules-preview-browser-completion",
+      "staff-schedules-preview-regressions-completion",
+      "staff-schedules-preview-db",
       "staff-schedules-db",
       "staff-schedules-api",
       "staff-schedules-browser",
@@ -3046,6 +3130,13 @@ try {
       mode.startsWith("staff-");
     state.ownerStaff = mode.startsWith("staff-");
     state.ownerStaffSchedules = mode.startsWith("staff-schedules-");
+    state.ownerAvailability = mode.startsWith("staff-schedules-preview-");
+    state.availabilityBrowserCompletion =
+      mode === "staff-schedules-preview-browser-completion";
+    state.availabilityRegressionCompletion =
+      mode === "staff-schedules-preview-regressions-completion";
+    state.availabilityCompletion =
+      mode === "staff-schedules-preview-completion";
     state.staffSchedulesApiOnly = mode === "staff-schedules-api";
     state.staffSchedulesBrowserOnly = mode === "staff-schedules-browser";
     state.ownerHours = mode.startsWith("hours-") || mode.startsWith("staff-");
@@ -3142,7 +3233,20 @@ try {
             inventory,
             json,
           });
-        if (state.ownerStaffSchedules)
+        if (state.ownerAvailability)
+          await reconstructAvailability(state, {
+            root,
+            directory,
+            owned,
+            connect,
+            saveState,
+            supabase,
+            creationOperation,
+            sourceHashes,
+            inventory,
+            json,
+          });
+        else if (state.ownerStaffSchedules)
           await reconstructStaffSchedules(state, {
             root,
             directory,
@@ -3178,6 +3282,7 @@ try {
             "hours-db",
             "staff-db",
             "staff-schedules-db",
+            "staff-schedules-preview-db",
           ].includes(mode)
         ) {
           if (state.ownerHours && !state.staffBuildReused) {

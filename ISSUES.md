@@ -55,12 +55,23 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
 - **Problem:** The sources require transactional rechecks but do not provide a complete production-ready RPC with concurrency proof.
 - **Required action:** Design a transactional booking function, locking strategy, staff/resource allocation, retry/error contract, and concurrency tests. Evaluate `tstzrange` exclusion constraints.
 - **Resolution criteria:** Concurrent integration test demonstrates that overlapping requests cannot both succeed.
+- **2026-10-24 proposal:** [AVAILABILITY_CONTRACT.md](docs/development/AVAILABILITY_CONTRACT.md#a5-snapshot-consistency-and-the-booking-boundary)
+  separates a private schedule-fit read snapshot from future transactional
+  occupancy, staff/resource allocation and empty-slot protection. No concurrency
+  implementation or resolution evidence is added; ISS-005 remains open.
+- **2026-10-24 approved preview evidence:** DEC-074–079 and
+  [AVAILABILITY.md](docs/development/AVAILABILITY.md) add observed read-snapshot
+  races and non-reservation checks only. They do not serialize competing bookings,
+  allocate resources or protect empty slots. ISS-005 remains open.
+- **2026-11-02 completion:** The approved preview's read-snapshot/non-reservation
+  acceptance and affected regressions are complete with explicit input mappings.
+  No booking concurrency criterion is closed by this evidence.
 
 ### ISS-006 — DST edge-case behavior requires executable specifications
 
 - **Type:** Correctness risk
 - **Priority:** P0 before availability completion
-- **Problem:** Lebanon DST creates missing and duplicated local times. The vision states intended behavior but no verified implementation exists.
+- **Problem:** Lebanon DST creates missing and duplicated local times. Private configuration and preview have bounded evidence; complete bookable availability remains unverified.
 - **Required action:** Define and test spring-forward rejection and fall-back disambiguation using `Asia/Beirut`.
 - **Resolution criteria:** Unit and integration tests cover both transitions and UTC round trips.
 - **2026-10-14 proposal:** [OWNER_HOURS_AND_CLOSURES_CONTRACT.md](docs/development/OWNER_HOURS_AND_CLOSURES_CONTRACT.md)
@@ -70,6 +81,33 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   date-fns/date-fns-tz are absent; H7 proposes their explicit pinned addition.
   Future closure-conversion acceptance narrows only that subcriterion; availability,
   booking and D4 staff/add-on/resource decisions remain open.
+- **2026-10-24 proposal:** The accepted hours/staff-schedules contracts now supply
+  concrete exception conversion and the installed calendar libraries. The new
+  [availability proposal](docs/development/AVAILABILITY_CONTRACT.md#a6-acceptance-and-evidence-after-approval)
+  specifies recurring gap/fold sets, full-interval containment, independent UTC
+  examples and future cross-runtime acceptance. This does not replace historical
+  evidence or close ISS-006/D4; no availability runtime tests were run.
+
+- **2026-10-24 implementation finding:** Availability attempts 05/06 exposed a
+  host-zone normalization defect in the installed `date-fns-tz` wall-Date path:
+  UTC `2026-03-28T23:00Z` became Beirut `03:00 +03:00` in a Europe/Paris process,
+  whereas the correct value is `02:00 +03:00`. The private preview now uses
+  explicit Beirut Intl wall parts, original-instant offset formatting and UTC
+  round-trip verification. See [AVAILABILITY.md](docs/development/AVAILABILITY.md)
+  for diagnostics and acceptance status. Existing accepted calendar helpers and
+  historical evidence were preserved; their broader host-zone presentation and
+  concrete-selection coverage is not repaired or newly certified by this change.
+  Extend those specifications before full availability/booking acceptance.
+- **Preview subcriterion:** Independent literal UTC examples, recurring split
+  intervals, separate fold occurrences/excluded gaps, full-interval containment
+  and actual PostgreSQL/Node comparisons now pass for the approved private preview.
+  This narrows that calculation subcriterion; the preceding shared-helper
+  qualification, booking-time selection/rechecks and broader D4 work remain open.
+- **2026-11-02 completion:** Private recurrence/fit acceptance passes with fresh
+  PostgreSQL/Node comparisons and four current-browser timezone contexts. Genuine
+  fold UI evidence is narrowly mapped from October; fresh hours/staff-schedules
+  commands cover both 2027 23-hour and 25-hour dates. Historical failures and the
+  shared-helper qualification above remain intact; broader ISS-006 stays open.
 
 ### ISS-007 — RLS policy design must be reconciled with scheduling privacy
 
@@ -78,6 +116,18 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
 - **Problem:** Older RLS examples may expose raw schedules needed by a client-side algorithm.
 - **Required action:** Keep raw schedule/appointment/resource tables private; expose a minimal computed availability boundary.
 - **Resolution criteria:** Anonymous positive tests receive slots only; negative tests cannot read raw scheduling rows.
+- **2026-10-24 proposal:** [AVAILABILITY_CONTRACT.md](docs/development/AVAILABILITY_CONTRACT.md#a4-exact-private-boundary-limits-and-errors)
+  recommends an owner-only exact computed projection with preserved direct raw
+  scheduling denials. Its anonymous preview denial is not the later positive
+  public-slot test. Appointment/resource exposure and ISS-007 remain open.
+- **Approved private boundary evidence:** Exact owner-only computed projections,
+  direct raw table/column/join/helper denials and absence of scheduling Realtime
+  publication pass on disposable fictional targets. No public endpoint or customer
+  slot promise exists. Positive public-slot and future appointment/resource
+  privacy tests remain required; ISS-007 remains open.
+- **2026-11-02 completion:** Private projection/denial, bounded-work, navigation
+  and regression acceptance is complete. Authorized post-trial preview reads
+  restore no write rights. This supplies no positive public/customer slot test.
 
 ### ISS-008 — Brand assets contain historical naming
 
@@ -417,6 +467,17 @@ is tracked in [OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).
   prior failures and Run03's historical image-redaction limitation are preserved.
   All thirteen prior migrations and inherited history remain. No availability,
   booking, real-geography, delegated-access or production gate closes here.
+- **Availability approval, 2026-10-24:** A1–A6 / DEC-074–079 explicitly approve
+  the restricted private base-service schedule-fit preview, including retained
+  post-trial reads without editing rights. [AVAILABILITY.md](docs/development/AVAILABILITY.md)
+  records its actual implementation/acceptance status. D4 is narrowed only for
+  that restriction and recurring calculation. Add-on compatibility/duration,
+  exclusive resource quantity/allocation, booking selection, wider F07/F12/F16,
+  real geography and production retain their separate decisions and evidence.
+- **Availability acceptance, 2026-11-02:** The approved bounded implementation,
+  focused review corrections, mapped acceptance and ownership cleanup are complete.
+  [AVAILABILITY.md](docs/development/AVAILABILITY.md) preserves all failures and
+  qualifications. ISS-019 and the full customer-books/shop-sees milestone remain open.
 - **Related open gates:** ISS-004 source conflicts, ISS-005 empty-slot concurrency,
   ISS-006 timezone specifications and ISS-007 scheduling privacy retain their
   own resolution criteria. ISS-016/017/018 are unaffected and remain open.

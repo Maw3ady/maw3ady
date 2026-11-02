@@ -59,6 +59,7 @@ Maw3ady/
 ├── docs/
 │   ├── development/
 │   │   ├── ACCOUNT_AUTH.md           # Account contract, preview and browser evidence
+│   │   ├── AVAILABILITY_CONTRACT.md  # Approved private preview; original proposal retained
 │   │   ├── CODEX_WORKFLOW.md
 │   │   ├── GEOGRAPHY_DATA_DECISION.md # Source comparison, unapproved mapping/data gaps
 │   │   ├── IDENTITY_DATABASE.md       # Identity contract, SQL/Auth/API acceptance evidence
@@ -326,3 +327,35 @@ above is historical; current acceptance is tracked in `docs/development/OWNER_ST
   bounded installed-browser redaction check are under the same test directory.
   Accepted component hashes, historical failures and reuse/capture qualifications
   are recorded in `OWNER_STAFF_SCHEDULES.md`.
+
+## Private schedule-fit preview - approved A1-A6 implementation
+
+- `docs/development/AVAILABILITY_CONTRACT.md`: original proposal retained with
+  approval update; DEC-074–079 record the actual approved restricted scope.
+- `docs/development/AVAILABILITY.md`: current commands/results, failures,
+  source/evidence mapping, review, limitations and ownership cleanup status.
+- `supabase/migrations/20261024000442_owner_schedule_fit_preview.sql`: forward
+  read-only computation boundary, narrow role/RLS grants, private calendar/fit
+  helpers and overlap indexes; no new application tables.
+- `lib/availability/{calendar,policy,transport,identity,options}.ts` and
+  `lib/i18n/availability.ts`: strict requests/projections, verified identical
+  bearer, bounded transport, Beirut conversion proof, private selectors and copy.
+- `app/api/owner/schedule-fit/route.ts`, `app/dashboard/schedule-fit/page.tsx`
+  and `components/availability/preview.tsx`: protected read-only POST and owner UI,
+  memory-only results, context invalidation, explicit limitations and refresh.
+- `scripts/availability-harness.mjs`, availability modes in
+  `scripts/test-identity-db.mjs`, and `tests/availability/`: isolated reconstruction,
+  SQL/API/calendar/boundary/browser/regression acceptance and safe diagnostics.
+  Generated public types include only the new computed entrypoint signature.
+- `tests/availability/live-calendar.mjs`, its focused unit test and the two
+  `.d.mts` declarations: independent future ordinary-week fixture translation;
+  literal historical DST vectors remain unchanged in `vectors.mjs`.
+- `tests/services/api.mjs`: genuine renewed-session positive control before
+  unrelated-command probes and sanitized failure diagnostics after long timing
+  cases. No application authorization or expiry rule changes.
+- `tests/owner-hours/api.mjs`: narrowly corrected the future DST test window and
+  recorded separately reachable all-day/timed coverage. Application policy and
+  historical reports remain unchanged; the preserved raw test and exact reuse
+  mapping are recorded in `AVAILABILITY.md`. Guarded provider preparation in the
+  disposable runner now precedes timing barriers; safe phase/status/timing
+  diagnostics preserve the unchanged application lock deadline and assertions.

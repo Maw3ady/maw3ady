@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
+import path from "node:path";
 import ts from "typescript";
 import { formatInTimeZone } from "date-fns-tz";
 import { adminFixture } from "../admin/acceptance.mjs";
@@ -57,6 +58,7 @@ export async function runOwnerHoursApiTests(options) {
   const f = await adminFixture(options),
     checks = [],
     barriers = [];
+  let activeTiming;
   f.secrets.push("Fictional private reason", "Corrected private");
   const { p, cal } = await hoursModules();
   const check = (s) => {
@@ -545,8 +547,9 @@ export async function runOwnerHoursApiTests(options) {
       "future calendar/elapsed bounds, UTC round trips, private projection, independent overlaps, correction/cancellation/replay, keyset and half-open windows",
     );
     // Real future transitions are discovered from runtime offsets, not historical mutation vectors.
-    const transitions = [];
-    for (let n = 1; n <= 365; n++) {
+    const transitions = [],
+      timedFoldDates = [];
+    for (let n = 1; n <= 366; n++) {
       const date = cal.calendarAdd(today, n);
       const duration =
         Date.parse(cal.dayBoundary(cal.calendarAdd(date, 1))) -
@@ -591,6 +594,7 @@ export async function runOwnerHoursApiTests(options) {
           }),
           "future fold explicit occurrences",
         );
+        timedFoldDates.push(t.date);
       } else if (t.hours === 23) {
         const label = t.date + "T00:30";
         assert.equal(cal.timeChoices(label).length, 0);
@@ -609,13 +613,73 @@ export async function runOwnerHoursApiTests(options) {
           );
       }
     }
-    assert(
-      transitions.some((t) => t.hours === 23) &&
-        transitions.some((t) => t.hours === 25),
-    );
+    // Both transition types do not always fit the approved future write horizon.
+    // On a fold date, today's full-day period has already started and next year's
+    // fold can be more than 366 days away. Never fake the clock or widen policy.
+    assert(transitions.length > 0);
+    assert(transitions.every((t) => t.hours === 23 || t.hours === 25));
+    const currentFoldLabel = today + "T23:30";
+    const currentFoldChoices = cal.timeChoices(currentFoldLabel);
+    if (currentFoldChoices.length === 2) {
+      assert.deepEqual(
+        currentFoldChoices.map((choice) => choice.offset),
+        ["+03:00", "+02:00"],
+      );
+      const expectedStart = new Date(
+        currentFoldLabel + ":00+03:00",
+      ).toISOString();
+      const expectedEnd = new Date(
+        currentFoldLabel + ":00+02:00",
+      ).toISOString();
+      await refresh(owner);
+      const guard = (await f.db.query("select clock_timestamp() as stamp"))
+        .rows[0].stamp;
+      const reachable = Date.parse(expectedStart) > new Date(guard).getTime();
+      provenance.currentDateTimedFold = {
+        date: today,
+        guard: new Date(guard).toISOString(),
+        reachable,
+      };
+      if (reachable) {
+        const receipt = ok(
+          await create(owner, shop, {
+            kind: "timed",
+            start_local: currentFoldLabel,
+            end_local: currentFoldLabel,
+            start_offset: "+03:00",
+            end_offset: "+02:00",
+            reason: null,
+          }),
+          "today's still-future explicit fold",
+        );
+        const stored = ok(
+          await detail(owner, shop, receipt.closure_id),
+          "today's fold detail",
+        ).closure;
+        assert.equal(new Date(stored.starts_at).toISOString(), expectedStart);
+        assert.equal(new Date(stored.ends_at).toISOString(), expectedEnd);
+        assert.equal(
+          Date.parse(stored.ends_at) - Date.parse(stored.starts_at),
+          3600000,
+        );
+        timedFoldDates.push(today);
+        provenance.currentDateTimedFold = {
+          ...provenance.currentDateTimedFold,
+          starts_at: expectedStart,
+          ends_at: expectedEnd,
+        };
+      }
+    }
     provenance.futureTransitions = transitions;
+    provenance.futureAllDayDurations = [
+      ...new Set(transitions.map((t) => t.hours)),
+    ].sort();
+    provenance.missingFutureAllDayDurations = [23, 25].filter(
+      (hours) => !provenance.futureAllDayDurations.includes(hours),
+    );
+    provenance.timedFoldDates = timedFoldDates;
     check(
-      "genuine future-only DST writes discovered against current Node and PostgreSQL zone data; gap rejection and explicit fold selection",
+      `genuine future-only all-day DST writes: ${provenance.futureAllDayDurations.join("/")} hours; gap rejection: ${transitions.some((t) => t.hours === 23)}; explicit timed folds: ${timedFoldDates.length}; unavailable all-day types are separate historical coverage`,
     );
     await refresh(owner);
     await refresh(foreign);
@@ -1195,8 +1259,14 @@ export async function runOwnerHoursApiTests(options) {
       const actor = await f.account(),
         target = await approvedServiceShop(f, reviewer, actor),
         gate = await options.connect();
-      let pending, trialEvidence;
+      let pending, trialEvidence, preparedBan;
       try {
+        activeTiming = { kind, point: "before_authorization", phase: "setup" };
+        if (kind === "ban") {
+          const start = performance.now();
+          preparedBan = await options.prepareProviderUser(actor, "ban");
+          activeTiming.prepareMs = performance.now() - start;
+        }
         if (kind === "trial_expiry") {
           await f.db.query(
             "update public.shops set created_at=clock_timestamp()-interval '720 hours'+interval '3 seconds' where id=$1",
@@ -1214,7 +1284,12 @@ export async function runOwnerHoursApiTests(options) {
           target.id,
         ]);
         pending = save(actor, target, days);
+        const started = performance.now();
+        activeTiming.phase = "awaiting_observed_wait";
         await blocked(pid);
+        activeTiming.blockedObserved = true;
+        activeTiming.waitObservedMs = performance.now() - started;
+        activeTiming.phase = "mutation";
         if (kind === "trial_expiry") {
           trialEvidence = { before: await observeTrial(target.id) };
           assert(
@@ -1222,7 +1297,7 @@ export async function runOwnerHoursApiTests(options) {
             "Observed wait begins before trial expiry",
           );
         }
-        if (kind === "ban") await options.providerUser(actor, "ban");
+        if (kind === "ban") await preparedBan.apply();
         if (kind === "session")
           assert.equal(
             (
@@ -1266,10 +1341,17 @@ export async function runOwnerHoursApiTests(options) {
             trialEvidence.before.trial_ends_at,
           );
         }
+        activeTiming.mutationFinishedMs = performance.now() - started;
         if (kind === "lock_timeout") {
-          denied(await pending, 503, "temporarily_unavailable");
+          const response = await pending;
+          activeTiming.response = {
+            status: response.status,
+            code: response.data?.code,
+          };
+          denied(response, 503, "temporarily_unavailable");
           await gate.query("commit");
         } else {
+          activeTiming.phase = "release";
           await gate.query("commit");
           const reason =
             kind === "trial_expiry"
@@ -1279,8 +1361,14 @@ export async function runOwnerHoursApiTests(options) {
                 : ["membership", "shop_status"].includes(kind)
                   ? "hours_unavailable"
                   : "not_authorized";
+          const response = await pending;
+          activeTiming.response = {
+            status: response.status,
+            code: response.data?.code,
+          };
+          activeTiming.elapsedMs = performance.now() - started;
           denied(
-            await pending,
+            response,
             reason === "hours_unavailable"
               ? 404
               : reason === "entitlement_unavailable"
@@ -1303,17 +1391,23 @@ export async function runOwnerHoursApiTests(options) {
           point: "before_authorization",
           blockedObserved: true,
           noWrite: true,
+          timing: { ...activeTiming, phase: "passed" },
           ...(trialEvidence ? { trialEvidence } : {}),
         });
       } finally {
-        await gate.query("rollback");
-        await gate.end();
-        if (pending) await pending;
+        try {
+          await gate.query("rollback");
+          await gate.end();
+          if (pending) await pending;
+        } finally {
+          await preparedBan?.close();
+        }
       }
     }
     check(
       "observed pre-point provider ban/logout, business revocation, trial expiry and lock timeout: no writes",
     );
+    activeTiming = undefined;
     for (const kind of [
       "auth_revocation",
       "locked_membership",
@@ -2171,6 +2265,16 @@ export async function runOwnerHoursApiTests(options) {
     );
 
     return { checks, barriers, provenance };
+  } catch (error) {
+    await fs.writeFile(
+      path.join(options.artifactDir, "hours-api-failure.json"),
+      JSON.stringify(
+        { checks, barriers, activeTiming, recentRequests: f.events.slice(-16) },
+        null,
+        2,
+      ),
+    );
+    throw error;
   } finally {
     options.assertCleanDiagnostics(f.secrets);
     await f.db.end();

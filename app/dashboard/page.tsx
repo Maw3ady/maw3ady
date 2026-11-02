@@ -9,6 +9,7 @@ import { loadWeek } from "@/lib/owner-hours/server";
 import { hoursCopy } from "@/lib/i18n/owner-hours";
 import { loadStaffCatalog } from "@/lib/owner-staff/server";
 import { staffCopy } from "@/lib/i18n/owner-staff";
+import { previewCopy } from "@/lib/i18n/availability";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 const date = (value: string | null) =>
@@ -110,6 +111,11 @@ export default async function DashboardPage({
                 {staffAccess && (
                   <Link href={`/dashboard/staff?shop=${shop.shop_id}`}>
                     {staffCopy.title}
+                  </Link>
+                )}
+                {staffAccess && (
+                  <Link href={`/dashboard/schedule-fit?shop=${shop.shop_id}`}>
+                    {previewCopy.title}
                   </Link>
                 )}
                 {hoursAccess && (

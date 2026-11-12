@@ -1045,3 +1045,22 @@ See [OWNER_HOURS_AND_CLOSURES.md](docs/development/OWNER_HOURS_AND_CLOSURES.md) 
   The integrated booking source remains an unfinished development checkpoint.
 - Inspected the existing hosted project's schemas, migration history and selected
   exact managed-data counts; hosted deployment and acceptance remain separate work.
+
+## 2026-11-12 ? Existing hosted backend connected and verified within safe scope
+
+- Pushed source checkpoint `57862f1f34953391fe525defc68ea07b7d58bf8c`; remote
+  main matched and repository privacy was verified. No public deployment occurred.
+- Applied all 20 committed migrations via pinned CLI with original version/name
+  tracking. No reset, seed, managed-schema overwrite or dependency upgrade.
+- Retained baseline and verified preservation; all 65 app tables have RLS and
+  24 capability roles have no LOGIN/SUPERUSER/BYPASSRLS. Private bucket and three
+  scheduled workers verified, including successful empty-data job runs.
+- Configured hosted loopback development and ignored modern API keys; preserved
+  production Secure cookies and isolated-test fences. Regenerated hosted types.
+- After the user's Pro upgrade, applied/verified code-email templates and enabled
+  leaked-password protection. Backup API lists one backup; no PITR/add-on purchase.
+- Passed 52 unit files / 298 tests, format/lint/typecheck/build, safe hosted API
+  checks and owned loopback Chrome/application checks. Owned test resources closed.
+- Preserved every failed transition probe and its corrections. Default SMTP,
+  isolated acceptance, release gates and ISS-026 remain explicitly unresolved.
+  Local clock failures are historical, separate and unrepaired.

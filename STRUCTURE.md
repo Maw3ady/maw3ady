@@ -1,10 +1,12 @@
 # STRUCTURE.md — Current Repository Structure
 
-**2026-11-12 transition:** The intended backend is the existing hosted Supabase
-project, with source in the private GitHub repository. The complete booking
-implementation is checkpointed with acceptance still incomplete. Shared clock
-maintenance is ended and is not a dependency of hosted development. See
-[hosted transition](docs/development/HOSTED_SUPABASE.md) for boundaries and results.
+**2026-11-12 hosted development:** The complete source checkpoint is on private
+GitHub. All 20 original migrations are applied to the existing hosted Supabase
+project; Auth configuration, private Storage and read-only application connections
+are verified. The organization is Pro; code-email templates and leaked-password
+protection are configured. Booking/actor/concurrency acceptance remains incomplete
+and requires an isolated target. Shared clock maintenance is ended, independently
+of hosted development. See [hosted results](docs/development/HOSTED_SUPABASE.md).
 
 **Current state:** One Next.js 15 application now includes the approved integrated
 booking implementation in the working tree, with live acceptance still open
@@ -486,3 +488,15 @@ the bounded journal/configuration queries and offline correlation of the same
 `clock-root-elevated01/` holds partial root-process evidence and an unresolved
 debug-shell command with its native owner retained. The observed output snapshot
 is explicitly not a completion receipt. No repair or new trace framework exists.
+
+## Hosted development additions (2026-11-12)
+
+- `docs/development/HOSTED_SUPABASE.md`: live transition evidence, boundaries,
+  recovery notes, development workflow and remaining acceptance.
+- `supabase/hosted-config.toml`: separate migration-enabled CLI template; seeds off.
+- `supabase/hosted-auth.json`: non-secret applied Auth settings/security requirements.
+- `lib/auth/config.test.ts`: hosted/local/production configuration rejection tests.
+- `scripts/verify-hosted.mjs`: target-pinned, read-only API/Storage checks.
+- `vercel.json`: Git-triggered deployments disabled until separately authorized.
+- `.env.local` and `.supabase/hosted-transition-20261112-01/`: ignored secrets and
+  private recovery/evidence; intentionally absent from GitHub.

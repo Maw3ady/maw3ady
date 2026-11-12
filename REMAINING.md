@@ -1,10 +1,12 @@
 # REMAINING.md — Prioritized Work
 
-**2026-11-12 transition:** The intended backend is the existing hosted Supabase
-project, with source in the private GitHub repository. The complete booking
-implementation is checkpointed with acceptance still incomplete. Shared clock
-maintenance is ended and is not a dependency of hosted development. See
-[hosted transition](docs/development/HOSTED_SUPABASE.md) for boundaries and results.
+**2026-11-12 hosted development:** The complete source checkpoint is on private
+GitHub. All 20 original migrations are applied to the existing hosted Supabase
+project; Auth configuration, private Storage and read-only application connections
+are verified. The organization is Pro; code-email templates and leaked-password
+protection are configured. Booking/actor/concurrency acceptance remains incomplete
+and requires an isolated target. Shared clock maintenance is ended, independently
+of hosted development. See [hosted results](docs/development/HOSTED_SUPABASE.md).
 
 This file lists unfinished work in dependency order. Remove or move items only when `IMPLEMENTED.md` and `DONE.md` have been updated with evidence.
 
@@ -34,8 +36,8 @@ Next `15.5.27`-scoped PostCSS override when upstream patches its dependency.
 `ISS-016` also remains open: six top-level / seven total optional entries are
 flagged extraneous after the Sharp update. Classification is not a safety claim.
 
-1. Extend validated server-only account configuration for explicitly authorized
-   staging/production use; local account configuration is implemented.
+1. Validate release-specific HTTPS origins and secrets in isolated staging;
+   explicit loopback development against hosted Supabase is implemented and checked.
 2. Configure shadcn/ui and extend shared components when later product screens
    need them; the current accessible account forms/shell are verified.
 3. Address the remaining dependency findings and shared-host maintenance through

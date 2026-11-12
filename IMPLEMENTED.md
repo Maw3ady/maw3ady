@@ -1,10 +1,12 @@
 # IMPLEMENTED.md — Current Capability Snapshot
 
-**2026-11-12 transition:** The intended backend is the existing hosted Supabase
-project, with source in the private GitHub repository. The complete booking
-implementation is checkpointed with acceptance still incomplete. Shared clock
-maintenance is ended and is not a dependency of hosted development. See
-[hosted transition](docs/development/HOSTED_SUPABASE.md) for boundaries and results.
+**2026-11-12 hosted development:** The complete source checkpoint is on private
+GitHub. All 20 original migrations are applied to the existing hosted Supabase
+project; Auth configuration, private Storage and read-only application connections
+are verified. The organization is Pro; code-email templates and leaked-password
+protection are configured. Booking/actor/concurrency acceptance remains incomplete
+and requires an isolated target. Shared clock maintenance is ended, independently
+of hosted development. See [hosted results](docs/development/HOSTED_SUPABASE.md).
 
 **Snapshot date:** 2026-11-12
 **Truth rule:** A capability is implemented only when working code/configuration exists and its required validation has passed.

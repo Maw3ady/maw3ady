@@ -1,14 +1,45 @@
 # ISSUES.md — Active Risks, Blockers, and Technical Debt
 
-**2026-11-12 transition:** The intended backend is the existing hosted Supabase
-project, with source in the private GitHub repository. The complete booking
-implementation is checkpointed with acceptance still incomplete. Shared clock
-maintenance is ended and is not a dependency of hosted development. See
-[hosted transition](docs/development/HOSTED_SUPABASE.md) for boundaries and results.
+**2026-11-12 hosted development:** The complete source checkpoint is on private
+GitHub. All 20 original migrations are applied to the existing hosted Supabase
+project; Auth configuration, private Storage and read-only application connections
+are verified. The organization is Pro; code-email templates and leaked-password
+protection are configured. Booking/actor/concurrency acceptance remains incomplete
+and requires an isolated target. Shared clock maintenance is ended, independently
+of hosted development. See [hosted results](docs/development/HOSTED_SUPABASE.md).
 
 Use stable IDs. Close an issue only when its resolution criteria are met and evidence is added.
 
 ## Open issues
+
+### ISS-025 ? Hosted acceptance and production email remain incomplete
+
+- **Type:** Acceptance/release blocker; normal hosted development is connected.
+- **Evidence:** All 20 original migrations and safe hosted reads pass. Pro permits
+  the applied code-based templates and leaked-password protection. Default SMTP
+  remains limited to team addresses and two emails/hour; custom SMTP is absent.
+- **Required action:** Securely configure an existing SMTP provider, then verify
+  delivery and Auth lifecycle on an isolated test target. Complete full booking,
+  concurrency, cross-tenant RLS, receipt and browser assertions there. Do not point
+  disposable harnesses at the existing persistent project. No new paid resource
+  has been created. Review the first available backup and test restoration safely.
+- **Resolution criteria:** The isolated tests and delivery evidence pass without
+  relaxed assertions; real geography and the wider release gates remain separate.
+
+### ISS-026 ? Legacy JWT signing secret appeared in private tool output
+
+- **Type:** Credential-handling incident; review before accepting real users.
+- **Evidence:** A read-only Management API response included the legacy JWT signing
+  secret and an initial private tool response printed that field. It was not
+  staged, committed, pushed or included in browser assets. Subsequent output uses
+  an explicit non-secret field allowlist. Current application clients use modern
+  publishable/secret API keys, stored only in ignored environment configuration.
+- **Required action:** Treat the private conversation receipt as sensitive. Review
+  legacy-key consumers and plan legacy signing-secret rotation through Supabase's
+  supported controls, with the old/new client impact and session behavior checked.
+  No rotation was performed automatically or inferred from the modern key setup.
+- **Resolution criteria:** Credential exposure is dispositioned and rotation or an
+  explicit reviewed retention decision is recorded; no secret value is published.
 
 ### ISS-001 — Whish merchant access and API maturity
 

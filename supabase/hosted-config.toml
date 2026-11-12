@@ -1,0 +1,15 @@
+# Template for a separate CLI work directory targeting the persistent hosted project.
+# Copy to <workdir>/supabase/config.toml with byte-identical committed migrations.
+# Never use config push: Auth changes are separately inspected and narrowly applied.
+project_id = "maw3ady-hosted"
+
+[db]
+major_version = 17
+
+[db.migrations]
+enabled = true
+schema_paths = []
+
+[db.seed]
+enabled = false
+sql_paths = []

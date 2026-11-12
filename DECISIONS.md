@@ -555,3 +555,21 @@ Deploy only inspected compatible migrations with accurate tracking and a recover
 baseline. Existing managed data and settings are preserved. No public deployment,
 new paid resource, production-readiness claim or shared-runtime repair is approved.
 See [hosted development](docs/development/HOSTED_SUPABASE.md).
+
+## DEC-091 ? Hosted development runtime and Pro Auth configuration
+
+**Date:** 2026-11-12. **Status:** Implemented within the authorized transition.
+
+Use explicit loopback-only hosted development mode; retain separate disposable
+local mode and HTTPS/Secure production behavior. Keep all dependency pins.
+The pinned SDK's constructor requires WebSocket even for Auth/Storage on Node20;
+launch scripts enable Node20's existing built-in WebSocket option. This changes
+no shared runtime or Realtime subscription and does not certify Node20's lifecycle.
+
+The user upgraded the existing organization to Pro. Apply the implemented
+six-digit, ten-minute code-email flows, exact loopback callbacks, 12-character
+mixed-case/digit passwords and Pro leaked-password protection. Keep confirmation,
+TOTP and refresh-rotation requirements. Default SMTP is still for team-only
+exploration; real customer delivery needs custom SMTP. Pro entitlements do not
+authorize buying add-ons, extra compute or a new paid resource automatically.
+All remaining isolated acceptance and release-security gates stay open.

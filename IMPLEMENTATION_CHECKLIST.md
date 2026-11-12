@@ -1,12 +1,29 @@
 # IMPLEMENTATION_CHECKLIST.md — Maw3ady Delivery Plan
 
-**2026-11-12 transition:** The intended backend is the existing hosted Supabase
-project, with source in the private GitHub repository. The complete booking
-implementation is checkpointed with acceptance still incomplete. Shared clock
-maintenance is ended and is not a dependency of hosted development. See
-[hosted transition](docs/development/HOSTED_SUPABASE.md) for boundaries and results.
+**2026-11-12 hosted development:** The complete source checkpoint is on private
+GitHub. All 20 original migrations are applied to the existing hosted Supabase
+project; Auth configuration, private Storage and read-only application connections
+are verified. The organization is Pro; code-email templates and leaked-password
+protection are configured. Booking/actor/concurrency acceptance remains incomplete
+and requires an isolated target. Shared clock maintenance is ended, independently
+of hosted development. See [hosted results](docs/development/HOSTED_SUPABASE.md).
 
 This checklist is ordered by dependency. Check an item only when implementation and required evidence exist. Documentation-only completion belongs in `DONE.md`, not as proof that a feature works.
+
+## Hosted transition evidence
+
+- [x] Full source checkpoint pushed to the verified private repository.
+- [x] Entire outgoing history and staged files reviewed for credentials/artifacts.
+- [x] Twenty original migrations applied with matching hosted version history.
+- [x] Managed-data/settings baseline retained and scoped preservation verified.
+- [x] Hosted Auth configuration, Pro code templates and password protection verified.
+- [x] Private receipt Storage, capability grants and all application RLS checked.
+- [x] Ignored server-only credentials configured; hosted URL/target guard checked.
+- [x] Generated types, 298 unit tests, formatting, lint, typecheck and build passed.
+- [x] Read-only hosted API and owned loopback browser/application checks passed.
+- [ ] Custom SMTP and real delivery/Auth lifecycle verified on isolated target.
+- [ ] Full isolated booking/security/concurrency acceptance completed.
+- [ ] ISS-026 and backup-restoration/release prerequisites resolved.
 
 ## Global completion rule for every feature
 

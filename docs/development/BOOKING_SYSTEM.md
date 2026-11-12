@@ -1,6 +1,17 @@
 # Maw3ady integrated booking system — execution and acceptance record
 
-**Current, 2026-11-12: services restored; Windows clock prerequisite blocks integrated acceptance.**
+**Current, 2026-11-12: hosted backend deployed; booking acceptance remains incomplete.**
+
+The source checkpoint is on private GitHub and all 20 migrations are deployed to
+existing hosted Supabase. Read-only API/app checks pass; no booking fixtures or
+Auth mutations were run there. Normal development no longer depends on the local
+Docker database. See [hosted results](HOSTED_SUPABASE.md). Full isolated acceptance
+and its original security/concurrency assertions remain required. The subsequent
+150.56-second diagnostic inferred backward corrections; database timestamps did
+not directly decrease, and two intervals violated bounds. Investigation is ended
+with the recorded client pending; no repair or new maintenance cycle ran.
+
+**Historical restoration checkpoint, 2026-11-12:**
 
 After explicit approval of the exact unused-default-bridge ID exception,
 PostgreSQL, the same patched pg-meta, REST, Studio and Kong each started once in

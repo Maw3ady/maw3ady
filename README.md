@@ -6,14 +6,16 @@
 
 ## Current status
 
-**2026-11-12 transition:** The intended backend is the existing hosted Supabase
-project, with source in the private GitHub repository. The complete booking
-implementation is checkpointed with acceptance still incomplete. Shared clock
-maintenance is ended and is not a dependency of hosted development. See
-[hosted transition](docs/development/HOSTED_SUPABASE.md) for boundaries and results.
+**2026-11-12 hosted development:** The complete source checkpoint is on private
+GitHub. All 20 original migrations are applied to the existing hosted Supabase
+project; Auth configuration, private Storage and read-only application connections
+are verified. The organization is Pro; code-email templates and leaked-password
+protection are configured. Booking/actor/concurrency acceptance remains incomplete
+and requires an isolated target. Shared clock maintenance is ended, independently
+of hosted development. See [hosted results](docs/development/HOSTED_SUPABASE.md).
 
 
-Current local work builds on checkpoint `0b80ef8fff7242356c431b7ea108f1a4a7ad987e`:
+Earlier verified foundations build on checkpoint `0b80ef8fff7242356c431b7ea108f1a4a7ad987e`:
 
 - Identity permissions and server-only HttpOnly email/password account flows have
   isolated SQL/Auth/API/browser evidence: signup, confirmation, login/logout,
@@ -71,7 +73,7 @@ The first release focuses on the complete marketplace loop:
 
 > A shop can onboard, an administrator can approve it, a customer can book an appointment, and the shop can see that appointment.
 
-Remaining Phase 1 work includes staff, complete hours acceptance, public service catalogs, deposits and receipt review, Whish subscription billing, transactional email, operational dashboards, wider audit coverage, monitoring, backup, and production hardening.
+Remaining Phase 1 work includes full integrated booking/deposit/receipt acceptance, approved geography, Whish subscription billing, transactional email, operational dashboards, wider audit coverage, monitoring, backup restoration and production hardening.
 
 ## Canonical stack
 
@@ -140,8 +142,10 @@ Prerequisites:
 Run in Windows PowerShell from the repository root with that toolchain:
 
 ```powershell
-npm.cmd ci --no-audit --no-fund
+# Use the existing pinned installation; on a fresh checkout use npm ci.
+# Configure ignored .env.local from .env.example through secure local access.
 npm.cmd run dev
+npm.cmd run verify:hosted
 ```
 
 Existing validation scripts:
@@ -156,11 +160,15 @@ npm.cmd run build
 
 The public home/health routes and production build need no credentials or running
 database. Account routes require validated server-only runtime configuration;
-the isolated preview supplies it without dotenv files. Preserve existing local
-environment files. `.env.example` contains placeholders only.
+the intended development configuration is in ignored `.env.local`, using hosted
+Supabase and the exact loopback origin. `.env.example` contains placeholders only.
+See [hosted development](docs/development/HOSTED_SUPABASE.md).
 
-For signup, email confirmation, login, password recovery and account editing,
-follow [the account runbook](docs/development/ACCOUNT_AUTH.md). After building:
+The local commands below are **isolated acceptance only**, with historical
+prerequisites and failures retained. They are not normal hosted development steps
+and must not be repointed at the persistent hosted project. Follow the
+[account runbook](docs/development/ACCOUNT_AUTH.md) only within those boundaries.
+After building an explicitly authorized disposable preview:
 
 ```powershell
 node scripts/test-identity-db.mjs app-preview

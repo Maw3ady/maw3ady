@@ -1,5 +1,10 @@
 # Maw3ady local Supabase
 
+**Current direction (2026-11-12):** Normal development uses the existing hosted
+backend; see [hosted configuration and evidence](HOSTED_SUPABASE.md). The local
+procedures below are historical/isolated workflows, not prerequisites for hosted
+development. Do not run their fixtures against the persistent hosted project.
+
 This is the Sprint 0.2 infrastructure foundation. It does not implement application
 authentication, business schema, RLS policies, storage buckets, or production
 authorization. Do not run database resets or remote Supabase commands for this sprint.

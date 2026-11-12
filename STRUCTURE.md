@@ -1,6 +1,18 @@
 # STRUCTURE.md — Current Repository Structure
 
-**Current state:** Sprint 0.1 provides one minimal Next.js 15 application and
+**2026-11-12 transition:** The intended backend is the existing hosted Supabase
+project, with source in the private GitHub repository. The complete booking
+implementation is checkpointed with acceptance still incomplete. Shared clock
+maintenance is ended and is not a dependency of hosted development. See
+[hosted transition](docs/development/HOSTED_SUPABASE.md) for boundaries and results.
+
+**Current state:** One Next.js 15 application now includes the approved integrated
+booking implementation in the working tree, with live acceptance still open
+under ISS-024 after the narrowly approved guest-tick correction failed bounded
+verification. The booking paths at the end of this document extend the verified
+foundations below; presence of source does not imply completed acceptance.
+
+Sprint 0.1 provides the application and
 local tooling foundation. Sprint 0.2 adds verified local Supabase configuration
 and a scoped lifecycle runbook. A later bounded identity migration and isolated
 permission harness are verified. The isolated harness also contains local
@@ -359,3 +371,118 @@ above is historical; current acceptance is tracked in `docs/development/OWNER_ST
   mapping are recorded in `AVAILABILITY.md`. Guarded provider preparation in the
   disposable runner now precedes timing barriers; safe phase/status/timing
   diagnostics preserve the unchanged application lock deadline and assertions.
+
+## Shared concrete-calendar host-timezone review (2026-11-02)
+
+- `lib/owner-hours/calendar.ts`: original-instant Beirut wall parts and UTC
+  round-trip verification for concrete input resolution and retained labels;
+  date-only helpers and the separate availability recurrence implementation stay
+  distinct.
+- `tests/calendar-host-timezone/{vectors.json,probe.mjs,calendar.test.ts}`:
+  literal UTC/label/day expectations and separate UTC/Beirut/New York/Paris
+  processes for the shared helper.
+- `tests/calendar-host-timezone/acceptance.mjs`: independent SQL comparisons,
+  genuine future closure/time-off commands and four-zone form acceptance.
+- `tests/calendar-host-timezone/{diagnostics.mjs,diagnostics-selftest.mjs}`:
+  redacted capture before context closure and same-error cleanup propagation.
+- `scripts/test-identity-db.mjs` mode
+  `staff-schedules-preview-calendar-review`: existing isolated ownership,
+  reconstruction, types, build and cleanup with the focused acceptance plus
+  affected hours/staff-schedules API/browser suites.
+- `docs/development/CALENDAR_HOST_TIMEZONE_REVIEW.md`: reproduction, bounded
+  impact, corrections, commands/results, independent review, evidence mapping,
+  hashes, inventory and cleanup. Older acceptance reports remain historical.
+
+
+## Integrated booking implementation and continuing report — 2026-11-05
+
+- `docs/development/BOOKING_SYSTEM_CONTRACT.md`: concrete integrated resources,
+  add-ons, publication/customer eligibility, computed slots, transactional
+  booking/lifecycle/deposits, files/outbox, shared locks and C01–C22 acceptance.
+  B1–B10 are explicitly approved as DEC-080–089; the contract is distinct from
+  executable acceptance.
+- `docs/development/BOOKING_SYSTEM.md`: continuing package execution/acceptance
+  record, with retained failures, qualified clock observations, independent reviews,
+  exact component reuse, source inventories and owned cleanup evidence.
+
+- `lib/booking-catalog/`, `components/booking-catalog/` and owner resources,
+  add-ons and booking-settings routes: private catalogs and explicit offering/
+  publication configuration.
+- `lib/booking/`, `components/booking/`, public city/shop booking routes,
+  `/account/bookings`, `/dashboard/appointments`, `/admin/customer-blocks` and
+  `/api/booking`: customer prerequisites, computed slots, transactional actions,
+  retained appointment/revision views and scoped blocks.
+- `lib/booking-receipts/` and the receipt routes: bounded private asset handling;
+  `lib/i18n/booking*.ts`: externalized English copy.
+- Four `20261102172639`–`20261102172647` booking migrations: identity/blocks,
+  catalog/publication, transactions/availability and receipts/notifications.
+  `types/database.types.ts` is generated from the reconstructed database.
+- `tests/booking-catalog/`, `tests/booking/`: SQL, genuine-session API/browser,
+  concurrency/lifecycle/files/jobs, unit and bounded diagnostic lanes.
+  `race-observations.mjs` preserves original SQL errors and separately labelled
+  raw trial/clock observations around fictional ordinary-command races.
+- `scripts/booking-readiness.mjs`: same-target 90?180-second read-only clock
+  prerequisite before booking fixtures, with separately labelled database,
+  host/guest clock and synchronization evidence; offline checks do not establish
+  live readiness or booking acceptance.
+- `scripts/booking-harness.mjs`, `booking-evidence.mjs` and
+  `booking-storage-cleanup.mjs`: owned reconstruction, explicitly qualified
+  component reuse and scoped cleanup. `scripts/test-identity-db.mjs` exposes
+  separate compile/database/integrated/diagnostic modes; diagnostic completion
+  never means booking acceptance.
+
+Inherited calendar files and dependency pins are preserved. Ignored
+`.supabase/booking-*` and `.supabase/identity-tests/` artifacts are retained local
+evidence, not application source or published customer data.
+
+The ignored `.supabase/booking-maintenance-plan-20261110-01/PLAN.md` retains the
+approved service-specific procedure. `.supabase/booking-maintenance-20261110-01/`
+records its one execution: halted at pg-meta's internal close timeout, four
+stopped services restored, PostgreSQL untouched. Clock readiness and booking
+acceptance remain incomplete; the older failed window remains preserved.
+
+`.supabase/pg-meta-shutdown-review-20261110-01/` retains the exact installed
+shutdown sources, minimal proposed patch, three isolated diagnostic receipts and
+verified owned cleanup. The diagnostic checkpoint left the persistent service unchanged.
+
+`.supabase/pg-meta-activation-20261111-01/` records the separately approved local
+activation, immutable command receipts, original/candidate archives, backup
+references, pre-mutation qualifications, final restoration and documentation checks.
+`LOCAL_PATCH_MANIFEST.json` pins the base image, original/candidate hashes and file
+metadata, and records loss of the writable-layer patch on container recreation.
+`FINAL_REPORT.md` is the current completed outcome; `RESULT.md` is a retained
+earlier pre-mutation checkpoint. No runner or stop allowance may be replayed.
+
+`.supabase/booking-maintenance-20261111-01/` retains the subsequent controlled
+window, completed native PostgreSQL/host shutdown receipts, alias-only comparison
+exception, one-shot Windows time/normal Desktop launch owners, and additive
+recovery observations. `CONTINUATION_RESULT_20261112.md` records the earlier halt
+before container starts on the unused default bridge ID difference, with Apache
+active, all five Docker services stopped and strict Windows time inconclusive.
+These ignored local evidence/adapters are not application runtime or published data.
+
+The same directory's `RESTORATION_AND_READINESS_RESULT_20261112.md` supersedes that
+halt for current status. `restoration-after-bridge-review01/` retains the approved
+exact network exception and completed five-service restoration; Apache was not
+restarted. `RESTORATION_COMPLETION_20261112.json` and
+`CALLER_HOLD_RELEASED_20261112.json` record service availability and hold release.
+`clock-readiness-entry01/` records the separate fresh Windows State Machine1/Hold
+failure under the unchanged readiness parser, before the database clock window.
+
+`CLOCK_DIAGNOSTIC_RESULT_20261112.md` in that directory records the later authorized
+read-only diagnostic with services left running. `clock-diagnostic01/` retains a
+completed source-query access denial before measurement began;
+`clock-diagnostic-continuation01/` contains the sole 150.56-second window, 151 raw
+guest/DB pairs, status/configuration and preservation checks, plus offline analysis.
+`clock-diagnostic-review01/` retains bounded existing Windows events and offline
+unchanged-parser assessment. Windows now reports 2/Sync; guest-clock failures keep
+formal disposable-target readiness and booking acceptance incomplete. The earlier
+Hold failure is retained. These ignored scripts and receipts are diagnostic only.
+
+`CLOCK_COMPONENT_FINDINGS_20261112.md` and `CLOCK_COMPONENT_CHECKPOINT_20261112.json`
+record the follow-up existing-log/component diagnosis. `clock-components-*` holds
+the bounded journal/configuration queries and offline correlation of the same
+151 samples. `clock-root-namespace01/` preserves the non-elevated access failure;
+`clock-root-elevated01/` holds partial root-process evidence and an unresolved
+debug-shell command with its native owner retained. The observed output snapshot
+is explicitly not a completion receipt. No repair or new trace framework exists.

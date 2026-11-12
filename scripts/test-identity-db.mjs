@@ -1,7 +1,12 @@
+import {
+  bookingMigrations,
+  reconstructBooking,
+  withPausedBookingJobs,
+} from "./booking-harness.mjs";
+import { bookingBuildEvidenceReuse } from "./booking-evidence.mjs";
 import { staffMigrations, reconstructOwnerStaff } from "./staff-harness.mjs";
 import {
   availabilityMigration,
-  availabilityMigrations,
   reconstructAvailability,
 } from "./availability-harness.mjs";
 import {
@@ -217,6 +222,9 @@ async function verifyEngine(state) {
 }
 
 async function sourceHashes(application = false) {
+  // SQL-only lanes bind every executed SQL/test/calendar input. UI work may
+  // proceed independently; these lanes never claim application acceptance.
+  if (["booking-compile", "booking-db"].includes(mode)) application = false;
   assertIdentityTypes(
     await fs.readFile(path.join(root, "types/database.types.ts"), "utf8"),
   );
@@ -235,6 +243,11 @@ async function sourceHashes(application = false) {
     "scripts/staff-schedules-harness.mjs",
     "scripts/staff-schedules-evidence.mjs",
     "scripts/availability-harness.mjs",
+    "scripts/booking-harness.mjs",
+    "scripts/booking-readiness.mjs",
+    "scripts/booking-evidence.mjs",
+    "scripts/booking-storage-cleanup.mjs",
+    ...bookingMigrations.slice(16).map((file) => `supabase/migrations/${file}`),
     `supabase/migrations/${availabilityMigration}`,
     "tests/availability/acceptance.mjs",
     "tests/owner-staff-schedules/acceptance.mjs",
@@ -263,6 +276,26 @@ async function sourceHashes(application = false) {
       .slice(1)
       .map((file) => `supabase/migrations/${file}`),
   ];
+  if (mode === "booking-db")
+    files.push(
+      "tests/booking/database.mjs",
+      "tests/booking/calculator-cases.mjs",
+      "tests/booking/bounds-cases.mjs",
+      "tests/booking/load-cases.mjs",
+      "tests/booking/menu-cases.mjs",
+      "tests/booking/races.mjs",
+      "tests/booking/race-observations.mjs",
+      "tests/booking/lifecycle-cases.mjs",
+      "tests/booking/authority-cases.mjs",
+      "tests/booking/read-scope-cases.mjs",
+      "tests/booking/revision-cases.mjs",
+      "tests/booking-catalog/database.mjs",
+      "tests/availability/modules.mjs",
+      "tests/availability/vectors.mjs",
+      "lib/owner-hours/calendar.ts",
+      "lib/availability/calendar.ts",
+      "lib/availability/policy.ts",
+    );
   if (application) {
     files.push(
       "scripts/account-runtime.mjs",
@@ -299,6 +332,9 @@ async function sourceHashes(application = false) {
       "tests/owner-staff",
       "tests/owner-staff-schedules",
       "tests/availability",
+      "tests/calendar-host-timezone",
+      "tests/booking",
+      "tests/booking-catalog",
     ])
       await collect(folder);
   }
@@ -578,6 +614,7 @@ function serviceBindings(state) {
     [`/supabase_auth_${state.project}`]: {},
     [`/supabase_rest_${state.project}`]: {},
   };
+  if (state.bookingStorage) bindings[`/supabase_storage_${state.project}`] = {};
   if (state.apiAcceptance)
     bindings[`/supabase_inbucket_${state.project}`] = {
       "8025/tcp": state.ports[4],
@@ -1168,6 +1205,7 @@ async function prepare(
   preview = false,
   onboarding = false,
   admin = false,
+  booking = false,
 ) {
   const hashes = await sourceHashes(application);
   assertCommittedIdentitySources(hashes);
@@ -1213,6 +1251,8 @@ async function prepare(
     preview,
     onboarding,
     admin,
+    booking,
+    bookingStorage: booking,
     migrations: [identityMigration],
   };
   assert(
@@ -1285,6 +1325,11 @@ max_enrolled_factors = 5
 enroll_enabled = true
 verify_enabled = true
 `;
+  if (state.bookingStorage)
+    config = config.replace(
+      "[storage]\nenabled = false",
+      "[storage]\nenabled = true\nfile_size_limit = '5MiB'\n\n[storage.image_transformation]\nenabled = false",
+    );
   state.config = config;
   // Bootstrap platform-only first; migration inputs are copied only during verify.
   await fs.writeFile(
@@ -1709,7 +1754,7 @@ async function verify(state) {
     .sort();
   assert.deepEqual(
     available,
-    availabilityMigrations,
+    bookingMigrations,
     "Review the harness scope before adding other migrations",
   );
   const files = [identityMigration];
@@ -2002,6 +2047,7 @@ async function applicationAcceptance(state) {
     state,
     apiUrl,
     anonKey,
+    serviceRoleKey: state.booking ? status.SERVICE_ROLE_KEY : undefined,
     sourceHashes: state.sourceHashes,
     record: async (processState) => {
       state.appProcess = processState;
@@ -2078,7 +2124,7 @@ async function applicationAcceptance(state) {
         });
       });
     } else {
-      if (state.serviceFocused) {
+      if (state.serviceFocused && !state.booking) {
         const { installFictionalCatalog } =
           await import("../tests/onboarding/acceptance.mjs");
         await owned(state);
@@ -2195,9 +2241,9 @@ async function applicationAcceptance(state) {
         };
       }
       if (state.ownerHours) {
-        // Privileged provider fixture only. The key never reaches the app,
-        // browser, returned evidence or logs; ordinary assertions use anon +
-        // provider-issued owner sessions. Targets must be fictional run users.
+        // The key remains server-side/in memory only. Booking injects it into
+        // its isolated server for validated private receipts, never the browser.
+        // Ordinary assertions still use provider-issued user sessions.
         const providerKey = status.SERVICE_ROLE_KEY;
         assert.equal(
           JSON.parse(Buffer.from(providerKey.split(".")[1], "base64url")).role,
@@ -2281,7 +2327,178 @@ async function applicationAcceptance(state) {
             }
           },
         };
-        if (state.ownerAvailability) {
+        if (state.booking) {
+          const evidence = [];
+          const bookingOptions = { ...options, serviceRoleKey: providerKey };
+          await withPausedBookingJobs(
+            () => connect(state),
+            async () => {
+              const prerequisite = await (
+                await import("../tests/booking/prerequisite-regressions.mjs")
+              ).run(options);
+              await json(
+                path.join(
+                  directory(state.project),
+                  "booking-prerequisite-regressions-results.json",
+                ),
+                { ...prerequisite, sourceHashes: state.sourceHashes },
+              );
+              evidence.push({
+                name: "prerequisite-regressions",
+                result: prerequisite,
+              });
+              for (const part of [
+                "auth-cases",
+                "api",
+                "action-forwarding",
+                "browser",
+                "receipts",
+              ]) {
+                console.log(`Booking application acceptance: ${part}`);
+                const result = await (
+                  await import(`../tests/booking/${part}.mjs`)
+                ).run(bookingOptions);
+                await json(
+                  path.join(
+                    directory(state.project),
+                    `booking-${part}-results.json`,
+                  ),
+                  { ...result, sourceHashes: state.sourceHashes },
+                );
+                evidence.push({ name: part, result });
+              }
+              for (const [name, run] of [
+                [
+                  "calendar",
+                  (
+                    await import("../tests/calendar-host-timezone/acceptance.mjs")
+                  ).run,
+                ],
+                [
+                  "preview",
+                  (await import("../tests/availability/api.mjs")).run,
+                ],
+                [
+                  "preview-browser",
+                  (await import("../tests/availability/browser.mjs")).run,
+                ],
+                [
+                  "regressions",
+                  (await import("../tests/availability/regressions.mjs")).run,
+                ],
+                [
+                  "services-browser",
+                  (await import("../tests/services/browser.mjs"))
+                    .runOwnerServiceBrowserTests,
+                ],
+                [
+                  "staff-browser",
+                  (await import("../tests/owner-staff/browser.mjs"))
+                    .runOwnerStaffBrowserTests,
+                ],
+                [
+                  "hours-browser",
+                  (await import("../tests/owner-hours/browser.mjs"))
+                    .runOwnerHoursBrowserTests,
+                ],
+                [
+                  "staff-schedules-browser",
+                  (await import("../tests/owner-staff-schedules/browser.mjs"))
+                    .run,
+                ],
+                [
+                  "admin-api",
+                  (await import("../tests/admin/acceptance.mjs"))
+                    .runAdminApiTests,
+                ],
+                [
+                  "admin-browser",
+                  (await import("../tests/admin/browser.mjs"))
+                    .runAdminBrowserTests,
+                ],
+              ]) {
+                console.log(`Booking affected regression: ${name}`);
+                const result = await run(options);
+                await json(
+                  path.join(
+                    directory(state.project),
+                    `booking-${name}-results.json`,
+                  ),
+                  { ...result, sourceHashes: state.sourceHashes },
+                );
+                evidence.push({ name, result });
+              }
+            },
+            (value) =>
+              json(
+                path.join(
+                  directory(state.project),
+                  "booking-application-cron.json",
+                ),
+                value,
+              ),
+          );
+          const scheduler = await (
+            await import("../tests/booking/scheduler.mjs")
+          ).run(bookingOptions);
+          await json(
+            path.join(
+              directory(state.project),
+              "booking-scheduler-results.json",
+            ),
+            { ...scheduler, sourceHashes: state.sourceHashes },
+          );
+          evidence.push({ name: "scheduler", result: scheduler });
+          results = {
+            checks: evidence.flatMap((item) => item.result.checks),
+            evidence,
+            scope:
+              "Integrated local booking and explicitly executed affected regressions",
+          };
+        } else if (state.calendarHostReview) {
+          const evidence = [];
+          for (const [name, run] of [
+            [
+              "calendar",
+              (await import("../tests/calendar-host-timezone/acceptance.mjs"))
+                .run,
+            ],
+            [
+              "hours-api",
+              (await import("../tests/owner-hours/api.mjs"))
+                .runOwnerHoursApiTests,
+            ],
+            [
+              "staff-schedules-api",
+              (await import("../tests/owner-staff-schedules/api.mjs")).run,
+            ],
+            [
+              "hours-browser",
+              (await import("../tests/owner-hours/browser.mjs"))
+                .runOwnerHoursBrowserTests,
+            ],
+            [
+              "staff-schedules-browser",
+              (await import("../tests/owner-staff-schedules/browser.mjs")).run,
+            ],
+          ]) {
+            const result = await run(options);
+            await json(
+              path.join(
+                directory(state.project),
+                `calendar-host-${name}-results.json`,
+              ),
+              { ...result, sourceHashes: state.sourceHashes },
+            );
+            evidence.push({ name, result });
+          }
+          results = {
+            checks: evidence.flatMap((e) => e.result.checks),
+            scope:
+              "Focused shared concrete-calendar correction and affected hours/staff-schedule regressions",
+            evidence,
+          };
+        } else if (state.ownerAvailability) {
           const groups = [];
           const completionParts = [
             "supplemental",
@@ -3012,10 +3229,15 @@ try {
       "service-db",
       "service-focused",
       "service-browser",
+      "booking-compile",
+      "booking-db",
+      "booking-all",
+      "booking-diagnostic",
       "staff-all",
       "staff-db",
       "staff-schedules-all",
       "staff-schedules-preview-all",
+      "staff-schedules-preview-calendar-review",
       "staff-schedules-preview-completion",
       "staff-schedules-preview-browser-completion",
       "staff-schedules-preview-regressions-completion",
@@ -3072,10 +3294,15 @@ try {
       "service-db",
       "service-focused",
       "service-browser",
+      "booking-compile",
+      "booking-db",
+      "booking-all",
+      "booking-diagnostic",
       "staff-all",
       "staff-db",
       "staff-schedules-all",
       "staff-schedules-preview-all",
+      "staff-schedules-preview-calendar-review",
       "staff-schedules-preview-completion",
       "staff-schedules-preview-browser-completion",
       "staff-schedules-preview-regressions-completion",
@@ -3105,32 +3332,45 @@ try {
         mode.startsWith("shop-review-") ||
         mode.startsWith("service-") ||
         mode.startsWith("hours-") ||
-        mode.startsWith("staff-"),
+        mode.startsWith("staff-") ||
+        mode.startsWith("booking-"),
       mode === "app-preview",
       mode.startsWith("onboarding-") ||
         mode.startsWith("admin-") ||
         mode.startsWith("shop-review-") ||
         mode.startsWith("service-") ||
         mode.startsWith("hours-") ||
-        mode.startsWith("staff-"),
+        mode.startsWith("staff-") ||
+        mode.startsWith("booking-"),
       mode.startsWith("admin-") ||
         mode.startsWith("shop-review-") ||
         mode.startsWith("service-") ||
         mode.startsWith("hours-") ||
-        mode.startsWith("staff-"),
+        mode.startsWith("staff-") ||
+        mode.startsWith("booking-"),
+      mode.startsWith("booking-"),
     );
+    state.bookingCompileOnly = mode === "booking-compile";
+    state.bookingDatabaseOnly = ["booking-db", "booking-diagnostic"].includes(
+      mode,
+    );
+    state.bookingDiagnostic = mode === "booking-diagnostic";
     state.shopReview =
       mode.startsWith("shop-review-") ||
       mode.startsWith("service-") ||
       mode.startsWith("hours-") ||
-      mode.startsWith("staff-");
+      mode.startsWith("staff-") ||
+      mode.startsWith("booking-");
     state.ownerServices =
       mode.startsWith("service-") ||
       mode.startsWith("hours-") ||
-      mode.startsWith("staff-");
-    state.ownerStaff = mode.startsWith("staff-");
+      mode.startsWith("staff-") ||
+      mode.startsWith("booking-");
+    state.ownerStaff = mode.startsWith("staff-") || mode.startsWith("booking-");
     state.ownerStaffSchedules = mode.startsWith("staff-schedules-");
     state.ownerAvailability = mode.startsWith("staff-schedules-preview-");
+    state.calendarHostReview =
+      mode === "staff-schedules-preview-calendar-review";
     state.availabilityBrowserCompletion =
       mode === "staff-schedules-preview-browser-completion";
     state.availabilityRegressionCompletion =
@@ -3139,7 +3379,10 @@ try {
       mode === "staff-schedules-preview-completion";
     state.staffSchedulesApiOnly = mode === "staff-schedules-api";
     state.staffSchedulesBrowserOnly = mode === "staff-schedules-browser";
-    state.ownerHours = mode.startsWith("hours-") || mode.startsWith("staff-");
+    state.ownerHours =
+      mode.startsWith("hours-") ||
+      mode.startsWith("staff-") ||
+      mode.startsWith("booking-");
     state.hoursApiOnly = ["hours-api", "hours-auth-boundaries"].includes(mode);
     state.hoursBrowserOnly = mode === "hours-browser";
     state.hoursReadFocused = mode === "hours-read-completion";
@@ -3167,7 +3410,7 @@ try {
     if (mode !== "prepare") {
       let failure;
       try {
-        await verify(state);
+        if (!state.booking) await verify(state);
         if (state.onboarding && !state.ownerStaff)
           await reconstructOnboarding(state, {
             root,
@@ -3233,7 +3476,20 @@ try {
             inventory,
             json,
           });
-        if (state.ownerAvailability)
+        if (state.booking)
+          await reconstructBooking(state, {
+            root,
+            directory,
+            owned,
+            connect,
+            saveState,
+            supabase,
+            creationOperation,
+            sourceHashes,
+            inventory,
+            json,
+          });
+        else if (state.ownerAvailability)
           await reconstructAvailability(state, {
             root,
             directory,
@@ -3283,9 +3539,24 @@ try {
             "staff-db",
             "staff-schedules-db",
             "staff-schedules-preview-db",
+            "booking-db",
+            "booking-compile",
+            "booking-diagnostic",
           ].includes(mode)
         ) {
-          if (state.ownerHours && !state.staffBuildReused) {
+          const bookingBuildReused =
+            state.booking &&
+            (await bookingBuildEvidenceReuse(state, {
+              root,
+              sourceHashes,
+              directory,
+              json,
+            }));
+          if (
+            state.ownerHours &&
+            !state.staffBuildReused &&
+            !bookingBuildReused
+          ) {
             await owned(state);
             assert.deepEqual(await sourceHashes(true), state.sourceHashes);
             assert(
@@ -3350,7 +3621,8 @@ try {
         at: new Date().toISOString(),
         project: state.project,
         sourceHashes: state.sourceHashes,
-        verification: "passed",
+        verification: state.bookingDiagnostic ? "diagnostic_only" : "passed",
+        ...(state.bookingDiagnostic ? { acceptance: false } : {}),
         cleanup: "passed",
       });
     }

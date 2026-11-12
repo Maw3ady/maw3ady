@@ -1,5 +1,11 @@
 # REMAINING.md — Prioritized Work
 
+**2026-11-12 transition:** The intended backend is the existing hosted Supabase
+project, with source in the private GitHub repository. The complete booking
+implementation is checkpointed with acceptance still incomplete. Shared clock
+maintenance is ended and is not a dependency of hosted development. See
+[hosted transition](docs/development/HOSTED_SUPABASE.md) for boundaries and results.
+
 This file lists unfinished work in dependency order. Remove or move items only when `IMPLEMENTED.md` and `DONE.md` have been updated with evidence.
 
 ## P0 — Repository and local foundation
@@ -9,6 +15,13 @@ remains incomplete. `ISS-018` requires separately authorized operator maintenanc
 of the shared Docker installation. Do not upgrade/restart it or modify unrelated
 workloads in this sprint. Persistent-project database resets remain prohibited;
 the separately authorized disposable identity reconstruction is verified.
+
+Resolve the [calendar-review preservation discrepancy](docs/development/CALENDAR_HOST_TIMEZONE_REVIEW.md):
+ERP Redis/Postgres stopped unexpectedly during Runtime04, as confirmed by the
+user; attribution remains unestablished.
+The calendar behavior and all 44 application groups pass and owned cleanup is
+verified, but the overall command's failed resource comparison must retain its
+qualification until disposition. Leave the unrelated workloads untouched.
 
 `ISS-017` remains open after compatible repairs:
 the 2026-10-22 production audit has zero findings, but the full audit has 8 high
@@ -101,6 +114,9 @@ its former pending-checkpoint item has been removed from unfinished work.
    those prerequisites or a separately approved and enforceable restricted booking
    domain, operational/customer eligibility, occupancy statuses and notice/horizon
    decisions. A preview cannot certify a resource-free or bookable service.
+   The verified shared concrete-calendar correction closes only its ISS-006
+   subcriterion; transactional booking and the remaining DST requirements still
+   need their own acceptance.
 9. Transactional booking RPC/action with concurrency protection, current
    operational/customer eligibility and all supported occupancy/resource/add-on
    rechecks. A schedule-fit preview reserves nothing and cannot satisfy this gate.
@@ -185,3 +201,55 @@ bounded work is removed from unfinished implementation above. Approval grants no
 publication or wider operational authority. DEC-047–052 separately permit the
 verified private owner-service slice; DEC-053–059 authorize the hours/closures
 implementation now awaiting complete fresh acceptance. G1 and ISS-016–020 stay open.
+
+## Integrated booking work package — active acceptance, 2026-11-02
+
+Complete the one approved B1–B10 package under
+[BOOKING_SYSTEM_CONTRACT.md](docs/development/BOOKING_SYSTEM_CONTRACT.md).
+The concrete bundle and product approval are complete. Required remaining work:
+
+1. Establish the unchanged clock-readiness prerequisites and same-target gate
+   before booking acceptance. Restoration now passes under the explicitly approved
+   exact default-bridge ID and alias exceptions; all five services are running,
+   Apache was not restarted and the maintenance caller hold is released. The fresh
+   Windows prerequisite now reports 2/Sync and passes the unchanged parser; its
+   last successful sync is unchanged and the next peer attempt exceeds the bounded
+   window. A single 150.56-second diagnostic on the persistent database found
+   guest tick 10126-10128, excessive adjusted-clock rate, five inferred backward
+   wall corrections and two DB elapsed-envelope violations. This is not formal
+   disposable-target readiness. The authorized bounded journal slice subsequently
+   returned zero records. Root inspection identified WSL chronyd's actual PHC
+   configuration alongside Ubuntu timesyncd, without attributing the corrections.
+   Resolve the retained debug-shell client, which logged out but has not returned,
+   before dependent runtime work. No forced termination is authorized. The one
+   proposed discriminating step is a separately reviewed, bounded attribution of
+   successful realtime-step writes; no trace package was built or executed and
+   no repair is yet supported. See the
+   [component findings](.supabase/booking-maintenance-20261111-01/CLOCK_COMPONENT_FINDINGS_20261112.md).
+   No further resync, weaker predicate, reset or maintenance cycle is authorized. See the
+   [clock diagnostic](.supabase/booking-maintenance-20261111-01/CLOCK_DIAGNOSTIC_RESULT_20261112.md). The
+   [local pg-meta activation](.supabase/pg-meta-activation-20261111-01/FINAL_REPORT.md) now has a verified candidate exit0 and restored healthy service, but does not
+   establish full maintenance or clock readiness. Recheck the installed file hash
+   before future work: container recreation loses this writable-layer patch.
+   Durable packaging/reapplication requires a separate reviewed decision. All
+   consumed windows and the old process's failed timeout/exit1 remain historical;
+   no retry, forced termination, fixture backdating, rule relaxation or further
+   tracing is authorized. Keep ISS-024 and the complete unfinished scope open.
+2. Finish source-bound database acceptance from the incomplete race group and
+   remaining lifecycle/authority checks. Recreate required fixtures;
+   reuse only independently reviewed, exact-input completed components.
+3. Exercise all observed allocation/writer/authority races and exact lifecycle
+   retries, full deposit/receipt paths and genuine session denials.
+4. Run complete customer-books/owner-sees browsers, responsive accessibility,
+   actual scheduled expiry and every affected regression; correct failures.
+5. Close focused independent review, rerun only affected quality gates, reconcile
+   C01–C22 evidence and final hashes, update current trackers and verify owned
+   resource cleanup before marking the milestone complete.
+
+Fresh targets use fictional locations/accounts and preserve original/stopped
+workloads. The approved exact Storage image is the sole installation exception;
+package pins and workload states remain unchanged. The separately approved tick
+correction did not persist; its narrow attribution attempts and final owned
+registration cleanup are closed with all evidence retained. The older calendar
+Runtime04 ERP-stop discrepancy stays qualified and unattributed.
+[BOOKING_SYSTEM.md](docs/development/BOOKING_SYSTEM.md) and ISS-024 retain details.

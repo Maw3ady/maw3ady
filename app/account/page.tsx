@@ -7,6 +7,7 @@ import { en } from "@/lib/i18n/en";
 import { shopCopy } from "@/lib/i18n/shops";
 import { adminIdentity } from "@/lib/admin/server";
 import { adminCopy } from "@/lib/i18n/admin";
+import { bookingCopy } from "@/lib/i18n/booking";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -37,6 +38,10 @@ export default async function AccountPage() {
           <p>{authCopy.account.description}</p>
         </header>
         <div className="account-grid">
+          <section className="account-card">
+            <h2>{bookingCopy.bookings}</h2>
+            <Link href="/account/bookings">{bookingCopy.bookings}</Link>
+          </section>
           <section
             className="account-card account-profile"
             aria-labelledby="profile-title"

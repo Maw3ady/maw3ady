@@ -801,3 +801,247 @@ See [OWNER_HOURS_AND_CLOSURES.md](docs/development/OWNER_HOURS_AND_CLOSURES.md) 
 - All 124 unit tests, strict TypeScript, lint, configured/scoped formatting, migration rollback/reset/advisors, generated types and production build pass. One focused independent reviewer and follow-ups corrected private page context retention, elapsed-date fixtures, missing test declarations, genuine-session regression setup and guarded provider-fixture timing. Run16/17 failures and missing observations remain qualified; successful reruns do not diagnose them retrospectively. Run18's five remaining suites completed successfully.
 - Fresh resource comparison: initial 41 containers / 63 volumes / 13 networks included interrupted owned Run15. Verified removal of its exact 5 / 1 / 1 resources and cleanup of all three new attempts leaves 36 containers / 62 volumes / 12 networks; all 27 previously stopped containers remain stopped, with zero unrelated metadata/state differences. All owned previews are stopped. Fifteen accepted migrations, the new migration, dependency files, historical artifacts and the accepted EOF whitespace exception remain preserved.
 - [AVAILABILITY.md](docs/development/AVAILABILITY.md) records actual commands/results, failures/corrections, exact evidence mappings, working-file hashes/inventory, limitations, cleanup and final Git state. The complete application, public/customer availability, transactional booking, resources/add-ons, billing/publication, real geography and production retain their separate unfinished scope. Work remains unstaged and uncommitted; no installation, shared infrastructure modification, push or deployment.
+
+
+## 2026-11-02 ? Shared concrete-calendar correction; checkpoint qualified
+
+- Began on clean main at ac2959929538d5bc9b8c27abaf95136a6154aa6d. Reproduced the shared helper normalization error under Paris and New York; UTC/Beirut controls and date-only helpers remained correct for the tested vectors. Corrected only original-instant wall formatting/concrete resolution under the approved hours/staff-schedules contracts. Recurrence, authority, trial/future rules, versions, retries, immutable UTC facts, sixteen migrations and dependency pins remain unchanged.
+- Evidence: red baseline with two host failures, then all 129 unit tests; four Node hosts/four SQL session zones with independent literal UTC/gap/fold/day boundaries; genuine future API commands and 48 browser submissions; 16 hours API, 10 staff-schedules API, 9 hours browser and 6 staff-schedules browser groups. All 44 application groups, reconstruction/types/build, lint and formatting pass. One independent review verified corrected driver/diagnostic findings and all 222 runtime input hashes.
+- All four owned disposable targets/previews were removed. Runtime04 still exited 1: the final resource guard detected ERP Redis/Postgres stops at 15:28:42Z, with cause unestablished and user clarification pending. Other 34 container records, all 27 originally stopped workloads, volume metadata and network identities/other endpoints are preserved. No ERP lifecycle operation was issued; no full preservation pass or causal attribution is claimed.
+- [CALENDAR_HOST_TIMEZONE_REVIEW.md](docs/development/CALENDAR_HOST_TIMEZONE_REVIEW.md) records reproduction, affected/unaffected paths, failures and corrections, commands/results, source/coverage mapping, final hashes/inventory and cleanup qualification. Only the demonstrated shared-helper portion of ISS-006 is closed; overall checkpoint disposition and broader booking/D4 remain open. Historical reports/decisions and original DONE bytes are preserved. Nothing staged, committed, installed, pushed or deployed.
+- Follow-up clarification: the user confirmed the ERP stops were unexpected. Bounded shutdown logs record Redis SIGTERM and PostgreSQL fast shutdown, but identify no initiating actor. The preservation discrepancy remains open; the workloads are left untouched.
+
+
+## 2026-11-02 — Integrated booking design and calendar dependency verification
+
+- Reconfirmed main at `ac2959929538d5bc9b8c27abaf95136a6154aa6d`, empty index and fifteen inherited calendar follow-up paths; preserved existing work, sixteen migrations, dependency/config pins and historical evidence.
+- Completed [BOOKING_SYSTEM_CONTRACT.md](docs/development/BOOKING_SYSTEM_CONTRACT.md): one integrated resource/add-on/operational/customer/availability/transaction/lifecycle/deposit/file/notification design, B1–B10 recommendations/alternatives, complete shared writer protocol and C01–C22 acceptance. Two focused independent design reviews and corrections completed. Product approval remains pending; no new business policy or runtime feature is marked implemented.
+- Independently reproduced the committed calendar defect in Paris/New York and verified the current helper in four hosts. Fresh 21-file/87-test affected units pass; six Runtime04 artifacts each match 222 current inputs. Preserved Runtime04 exit 1, absent completion marker and unexpected ERP-stop qualification; no causal attribution or historical pass is invented.
+- Read-only Docker attempts failed first on sandbox context access and then on the absent existing Linux-engine pipe. No runtime target/preview or shared-infrastructure mutation occurred. [BOOKING_SYSTEM.md](docs/development/BOOKING_SYSTEM.md) records commands, evidence, exact inventory and pending approval/runtime gates (ISS-024). This completes design/verification only, not the integrated booking milestone. Nothing staged, committed, installed, pushed, deployed or sent to real customers.
+
+## 2026-11-05 — Integrated booking continuation: completed substeps, acceptance still open
+
+- Recovered the actual unchanged `main` HEAD `ac2959929538d5bc9b8c27abaf95136a6154aa6d`, empty index, inherited implementation and retained execution evidence. B1–B10 were explicitly approved as DEC-080–089 after the historical design entry above. All sixteen original migrations, dependency/config pins, calendar work and historical failures remain preserved. The separately approved CLI-pinned Storage image is the only installation exception.
+- Continued the existing implementation: corrected repeated read-scope evaluation while retaining authorization/RLS, bounds and the five-second calculation deadline; completed immutable appointment revision reads and UI; isolated current appointment actions from optional history-read timeouts; added missing rollback probes and independently reviewed diagnostics. The maximum supported load read completed in 3,748 ms. A subsequently reached load-fixture alias failure was preserved and corrected; this does not constitute a full database-suite pass.
+- Completed evidence includes four migration rollback probes, twenty-migration clean reset/tracking/advisors/live types, ten catalog SQL groups and twenty-eight booking SQL groups. Full unit evidence is 51 files / 281 tests; strict typecheck, lint, formatting and the actual production build passed. Later test-harness changes require focused checks, with explicit source/artifact reuse mappings rather than repeated unaffected gates. Independent review findings and closure artifacts are retained.
+- Investigated distinct catalog/INSERT failures without weakening trial, authentication or transaction rules. Diagnostic01 recorded a later `clock_timestamp()` 1.498544 seconds earlier than a fresh unchanged database-created shop/trial timestamp; the failed request's exact clock was not captured. The user then requested fresh actual checks: the same configured engine is reachable outside the sandbox, and a new read-only probe captured 24 increasing clock values on one connection with transaction/statement timestamps separate and host/container correlation bounded by latency and precision. No backward step reproduced in that window; acceptance may resume under the user's instruction. Earlier failures and the underlying clock mechanism remain unproven.
+- The five implementation/diagnostic targets plus the platform-only clock target from this continuation were ownership-verified and cleaned up with zero resource differences. The diagnostic observer was explicitly removed and its original catalog restored exactly. Historical Runtime04 unexpected ERP Redis/Postgres stops remain qualified and unattributed. No shared engine, workload or clock was changed.
+- [BOOKING_SYSTEM.md](docs/development/BOOKING_SYSTEM.md) remains the continuing execution/acceptance record. The full C01–C22 milestone, genuine customer-books/owner-sees flow, live receipt/scheduler paths and affected regressions are still open; this entry records completed substeps only. Nothing staged, committed, pushed, deployed or sent to real customers.
+
+## 2026-11-05 — Booking performance and diagnostic continuation, milestone still open
+
+- Integrated05 freshly verified the twenty-policy performance correction and all 26 scoped-table paths, with thirty-two completed booking groups. Maximum load passed in 467 ms, all four overflow bounds rejected within the unchanged deadline, and the ordinary writer with 2,500 historical appointment heads passed in 864 ms. Four rollback probes, fresh reconstruction/types and ten catalog groups also passed. Its later staff-time-off race failure remains preserved and unattributed.
+- Added test-only original-error and raw clock/trial observations, per-case progress and exact-source prefix reuse. Independent review and operator-aware equivalence checks preserve shared fixtures, skipped checks and all 36 original race assertions. Seventeen offline reuse guards pass, including changed inputs/platform and modified copied evidence. No booking, trial, authentication, timestamp or deadline semantics were relaxed.
+- Integrated06 freshly reconstructed and completed eleven additional race cases before a staff-week/create refusal. Same backend 287 recorded a 1.961280-second backward actual clock with advancing host monotonic time and unchanged original trial rows. The original trial-guard error is retained; its private timestamp and the infrastructure mechanism remain unknown. Operator stabilization and a bounded recheck are required before further clock-dependent acceptance.
+- All nine owned continuation targets were cleaned with zero resource differences; all 36 original containers and original volumes/networks were preserved. Historical failures, calendar Runtime04 qualifications and exact evidence-reuse limits remain intact. Full integrated acceptance and every genuine application/Storage/scheduler/regression lane remain open; no staging, commit, push, deployment, shared repair or real communication occurred.
+
+## 2026-11-05 — Bounded read-only clock investigation and repair proposal
+
+- Correlated Docker's host-timestamped backward-clock warning with Integrated06 and inspected Windows synchronization/events plus the already-running WSL distributions. Corrected event-window and final resource-array-ordering diagnostics without erasing their original results; all resource values/states remain preserved.
+- Read shared-kernel tick 10833 µs at USER_HZ=100 and measured adjusted/raw rate growth matching the 8.33% excess. Prepared a guarded, independently reviewed ADJ_TICK-only correction to nominal 10000; no repair, restart, clock change, installation or acceptance rerun occurred. Windows synchronization is separately deficient; no historical setter/cause is invented.
+- The user explicitly states the clock is unrepaired. Full booking acceptance stays blocked pending approval/repair and bounded verification. The exact proposal, running/stopped workload scope, evidence mappings and unchanged security boundaries are recorded in [BOOKING_SYSTEM.md](docs/development/BOOKING_SYSTEM.md).
+
+## 2026-11-05 — Approved runtime tick correction; readiness verification failed
+
+- Verified the exact reviewed script SHA-256, kernel, boot ID, ABI, USER_HZ, root identity and old tick before executing the user's single approved command. At 18:00:24Z, ADJ_TICK changed 10833 to 10000 with its immediate postcondition satisfied. No other adjustment, resync, restart, installation or persistent configuration change was requested.
+- Completed bounded read-only verification: 481 clock samples over 114.5048692 host-monotonic seconds, four fresh accepted synchronization responses, separate host/container offset observations and final zero-mode timex read. Tick returned to 10833 and four backward intervals occurred. Readiness failed; the script's successful exit is not acceptance evidence. No correction replay or blocked acceptance rerun followed.
+- Full before/after comparison preserves 36 containers, 62 volumes, 12 networks, their projected states/restart policies/mounts/networks, and running/stopped WSL distribution states. No disposable target was created in this step. The actor restoring the adjustment remains unresolved; further repair requires separate justification and authorization.
+- Continued independent source/coverage review and reconciled the report, contract and trackers without changing application semantics. The full database tail and all 17 genuine application result gates remain incomplete. Historical failures and evidence-reuse qualifications remain retained; nothing staged, committed, pushed, deployed or sent to real customers.
+- Bounded follow-up identified an active internal WSL chrony/PHC0 discipline, which earlier distribution PID scans could not exclude. Exact-version source makes it a strong candidate for the observed slew/tick restoration, but no actual adjustment syscall was traced. No additional repair is justified yet; no tracing, service stop or further clock change was performed.
+
+## 2026-11-06 — Attribution attempt preserved and booking checkpoint reconciled
+
+- Recorded the later separately approved single private-perf capture: one invocation registered the exact owned probe, failed strict generated event-field validation before any perf consumer opened, and removed the probe. There were no samples, counters, measured armed interval or history additions. The actual generated format was not retained; no writer or historical clock cause is inferred.
+- Independent review verified original tracing/callback digests, 28 workload-component comparisons, 36 containers (5 running, 31 nonrunning), 62 volumes, 12 networks and unchanged WSL/Git state. The generic failed-worker assertion remains preserved separately from successful cleanup and workload comparisons. The single approval is consumed; no retry, broader trace, repair or acceptance followed.
+- Recovered and hashed the current checkpoint before documentation edits: 146 changed Git paths, 340 runtime inputs, 83 protected inputs, 44 evidence records, nine historical cleanup comparisons, 79 approved preparation files and eight failed-capture files all match. No completed acceptance check was rerun. All 17 genuine application result lanes remain unexecuted, alongside the unfinished SQL race/lifecycle/authority tail and final atomicity check.
+- Reconciled current report, authorization exceptions and affected trackers for the newly authorized collector correction preparation and independent review. New collector checks are still pending and activation is unapproved. Original checkpoint/package/failure bytes and historical entries remain intact; full B1–B10/C01–C22 scope is unchanged. No product/test/migration change, dependency installation, guest action, staging, commit, push, deployment or real communication occurred in this documentation task.
+- Recorded the independent exact-kernel source finding: kprobe `$comm` actor metadata requires size 4/signed 1, while the frozen decoder required signed 0. This establishes a source-derived collector defect and qualifies the earlier fixture/static review; the actual first rejected live field remains unknown because its format was not retained. The new correction and verification are pending.
+
+## 2026-11-06 — Tracing cleanup closed; integrated booking environment assessed
+
+- Completed strict collector correction and focused independent verification, then only the separately approved corrected capture. It retained two task-comm `chronyd` requests for tick10055; no tick10833 request, actual clock transition or historical cause was established. Its cleanup refusal on the exact inactive handler suffix remains preserved.
+- Executed the separately approved, independently reviewed cleanup-only command once after all frozen hashes and live ownership/inactivity guards passed. One 49-byte deletion removed the exact owned registration/event group. Two full configuration baselines, active callbacks, permitted history and unchanged journal were verified; all 36 containers, 62 volumes, 12 networks and WSL/Git states matched. Independent execution review passed. The journal retains its original failure object. Tracing cleanup is closed; no further capture or tracing tools are planned.
+- Returned to the complete integrated booking scope. Verified the exact current 146 changed paths, all 340 runtime inputs and 83 protected inputs; retained the full 423-file tracked/nonignored-untracked worktree inventory. Independent reviews map all remaining database groups, all 17 genuine application lanes, all 22 contract items and all four timezone lanes.
+- Read-only discovery found no usable already-authorized independent target. Both Docker contexts use the same affected WSL engine; the registered VirtualBox VM config is missing; native PostgreSQL was not found. The only connected Supabase project is inactive; only project metadata was listed, with no restore or SQL/data query. No VM, service, environment or source transfer was started. A separate prepared Windows x64 host with exact pinned tools is proposed, pending destination/transfer authorization and bounded readiness.
+- Reconciled current report/contract/trackers while preserving historical entries, original checkpoint bytes, trial/Auth/timestamp rules, security boundaries and evidence-reuse qualifications. The original host clock issue remains open; no acceptance result is newly claimed. [BOOKING_SYSTEM.md](docs/development/BOOKING_SYSTEM.md) and its environment assessment record the next step. Nothing staged, committed, pushed, deployed, installed or sent to real customers.
+
+## 2026-11-06 ? Same-target readiness prepared; Maintenance02 halted and restored
+
+- Prepared the explicit 90?180-second read-only gate on the eventual owned booking database before fixtures. Independent review, 39 focused offline readiness cases, 10 affected exact-source reuse checks and scoped static checks pass. Qualified completed evidence stays bounded to its original components; application, trial, Auth and timestamp rules are unchanged. No live clock gate or booking acceptance ran.
+- The later approved one-PC maintenance window halted at Studio container exit143 under its reviewed exit0 guard, although the Docker stop client exited0. All 37 command receipts completed; no stop remains pending. Apache and Kong stopped cleanly, then Studio, Kong and Apache were each restored once.
+- Restoration verification preserves five running and 31 nonrunning containers, exact recorded settings/mounts/ports, 62 volumes, 12 networks, WSL distribution states and Apache/Kong content-response baselines. No WSL shutdown or Windows resync occurred. The window is ended; clarify Studio termination semantics before a new window, without repeating stop or reusing the ended runner.
+- [Maintenance02 report](.supabase/booking-maintenance-20261106-02/FINAL_REPORT.md) and [BOOKING_SYSTEM.md](docs/development/BOOKING_SYSTEM.md) retain the qualified outcome and complete unfinished scope. Historical failures, frozen checkpoints and security boundaries remain intact. Nothing staged, committed, pushed, deployed, installed or sent to real customers.
+
+## 2026-11-10 — Approved maintenance halted at pg-meta; workloads restored
+
+- Completed current Windows/Docker identity, original-store and workload checks,
+  installed shutdown-handler verification, retained-backup verification and new
+  source/evidence/database backups. The user explicitly confirmed saved work,
+  completed requests and quiescent clients/automation; database drain checks passed.
+- Executed the approved stop sequence once. The verified Kong procedure passed
+  with container0; Studio's enabled handler yielded its conditional143; REST
+  yielded its exact conditional255 with SIGTERM evidence and released DB sessions.
+  pg-meta's Docker stop client exited0, but its container exited1 and its fresh
+  log reported `killed by timeout (10000ms)`. All 35 stop-phase child receipts
+  completed; advancement halted before PostgreSQL. No forced signal or retry.
+- Restored pg-meta, REST, Studio and Kong once each. All five original containers
+  are running; the other 31 remain nonrunning. Recorded configuration, full mount
+  multisets, ports, 62 volumes, 12 networks, snippets, database identity/catalog,
+  actual HTTP response hashes, Apache and current WSL/service state are preserved.
+  `wsl-pro.service` is absent from the current running-service list; its historical
+  activation cause remains unknown and it was not targeted.
+- Preserved the original Maintenance02 failed Studio exit0 check and all prior
+  backups/evidence. The current window is ended without a PostgreSQL stop, Docker
+  Desktop quit, WSL shutdown, resync, live clock gate or booking acceptance.
+  ISS-024 and the full unfinished `runRaces`/17-application-gate scope remain open.
+  See the [execution report](.supabase/booking-maintenance-20261110-01/FINAL_REPORT.md).
+
+## 2026-11-10 — pg-meta close cycle reproduced; code remedy verified in isolation
+
+- Finished recording the closing maintenance backup: 588 verified payloads,
+  1,717,738 bytes; its original receipt, manifest and archived payloads are retained.
+- Traced the exact installed pg-meta0.96.6 / Fastify4.29.1 / Avvio8.4.0 /
+  close-with-grace2.2.0 signal path and all four explicit close awaits. The two
+  reciprocal hooks form a circular wait; the10000ms deadline remains unchanged.
+- Reproduced the cycle after both HTTP servers closed in an owned network-none
+  container using the same cached image. Verified the exact hook-removal candidate
+  with a completed fictional in-flight HTTP request and without instrumentation:
+  both candidate cases exited0; the original reproduced its timeout/exit1.
+- Removed all three uniquely owned containers after stopped-state/identity checks;
+  original container records and volume/network inventories match. No database,
+  dependency, shared mount/port or persistent-service change was used. Bounded
+  clock observations are qualified and are not booking acceptance or readiness.
+- Preserved historical failures and documented the exact patch, risks, future
+  verification/restoration steps and the remaining activation constraint: the
+  persistent PID1 still contains the old handlers, so a disk-only copy cannot
+  make its existing shutdown satisfy the required exit0 guard. No automatic
+  retry or acceptance of exit1 is proposed. See the
+  [focused review](.supabase/pg-meta-shutdown-review-20261110-01/PG_META_SHUTDOWN_REVIEW.md).
+
+## 2026-11-11 — Local pg-meta candidate activated and validated
+
+- Completed the separately approved one-use activation with fresh identity, backups
+  and explicit caller hold plus request/database drain evidence. Preserved the
+  initial historical-network comparison and intervening documentation byte drift.
+- Temporarily disabled automatic restart on pg-meta alone. Its old process timed
+  out at10000ms and exited1 after client0; this remains a failed shutdown admitted
+  only by the explicit retirement exception. No additional signal or retry.
+- Installed only the reviewed6432-byte server.js while confirmed stopped, using a
+  single-member archive and verifying SHA-256, UID/GID0:0 and mode0644. Candidate
+  startup and DB read passed; the sole validation stop passed client0/container0
+  without timeout/errors. Final startup/health/DB read passed and the exact
+  unless-stopped policy was restored. Both stop allowances are consumed.
+- All183 journaled runtime/preflight commands completed. PostgreSQL's running
+  incarnation,35 untouched container records,62 volumes and12 network inventory
+  records match the fresh baseline; only the candidate container file changed.
+  Original/current tracker bytes were retained and reconciled without reverting
+  uncommitted work. New private source/evidence and logical backups are verified.
+- The [activation report](.supabase/pg-meta-activation-20261111-01/FINAL_REPORT.md) and local patch manifest record exact hashes, evidence and loss on container
+  recreation. Historical failures remain failed. No WSL maintenance, clock change,
+  booking acceptance, staging, commit or push; ISS-024 and wider gates stay open.
+
+## 2026-11-12 — Controlled host continuation recorded; restoration remains blocked
+
+- Revalidated the saved completed shutdown without repeating stops, Desktop quit
+  or WSL shutdown. Retained PostgreSQL clean-shutdown evidence separately from
+  container exit130 and the original failed deadline/exit0 guards. Verified the
+  exact44 owning-short-ID alias additions, original aliases/all other recorded
+  fields, backups, historical evidence, source and index; cause remains unresolved.
+- Issued the single conditional Windows resync against its existing source from
+  a retained elevated owner. Client0 completed; Leap0/stratum5 with State Machine
+  1/Hold remains inconclusive under the unchanged predicate. No settings changed.
+- Launched Docker Desktop once. Preserved the API500/empty-identity readiness
+  failure; separate read-only recovery verified the original engine/store/version
+  and new shared WSL boot without a second launch or resync.
+- Restoration's network inventory guard halted before any container start. The
+  unused default bridge ID changed; the other11 network records are identical.
+  All36 stopped container snapshots,31 originally nonrunning workloads,62 volume
+  records, target Config/HostConfig hashes, database volume and pg-meta candidate
+  hash/ownership/mode are preserved. Apache is active with original response and
+  configuration. All commands completed; caller hold remains active.
+- Prepared the narrow additional comparison-exception proposal and recorded the
+  actual unavailable Docker services in the [continuation report](.supabase/booking-maintenance-20261111-01/CONTINUATION_RESULT_20261112.md).
+  This is not completed restoration, clock readiness or booking acceptance. No
+  network mutation, recreation, patch reapplication, reset, upgrade or publication.
+
+## 2026-11-12 — Approved restoration complete; caller hold released
+
+- Applied only the separately approved exact unused-default-bridge ID exception
+  while retaining its original failed comparison, baseline and alias exception.
+  Fresh full default-bridge inspection matches the reviewed record; none of36
+  containers is attached or configured to use it, and other network records match.
+- Started PostgreSQL, the same patched pg-meta, REST, Studio and Kong once each in
+  order. All74 command receipts completed. Normal database startup, original
+  system/catalog and data attachments, health/readiness, HTTP response hashes,
+  policies, configured networks/aliases/ports, snippets and patch metadata pass.
+  All31 originally nonrunning containers and62 volume records are preserved.
+- Apache stayed active with its original content/configuration; no start or
+  restart. Released the maintenance caller hold only after restoration and final
+  preservation passed. All417 non-documentation source files and index bytes
+  remained unchanged at restoration; the seven prior tracker updates were pinned.
+- Continued read-only clock prerequisites using the unchanged readiness parser.
+  Windows reports State Machine1/Hold instead of required2, despite Leap0 and
+  stratum5. Both commands completed; no further resync or setting change. The
+  90-180-second same-target database window and booking acceptance were not entered.
+  No disposable target/reset was created to reach this already failing prerequisite.
+- Recorded service restoration separately from incomplete clock readiness in the
+  [result](.supabase/booking-maintenance-20261111-01/RESTORATION_AND_READINESS_RESULT_20261112.md).
+  All historical failures remain retained. No new maintenance cycle, pruning,
+  recreation, patch reapplication, dependency change, staging, commit or push.
+
+## 2026-11-12 — Bounded read-only clock diagnostic completed; readiness still blocked
+
+- Preserved the completed restoration, released caller hold, same five running
+  containers, Apache incarnation, 31 originally nonrunning containers, 62 volume
+  records, exact pg-meta patch and all uncommitted product/index content.
+- Captured one 150.5639277-second diagnostic window with 151 paired guest/DB reads,
+  host monotonic brackets, modes0 tick observations and explicit read-only SQL.
+  No formal disposable-target readiness or booking assertion ran.
+- Windows now reports 2/Sync and both retained snapshots pass the unchanged Windows
+  parser. Microsoft primary documentation supports the existing state criterion;
+  no gate correction was justified or made. Last-good sync remains unchanged;
+  the existing special polling schedule is longer than the permitted window.
+- Measured guest adjusted-clock excess 0.619%-0.979% versus host monotonic,
+  tick 10126-10128, five inferred backward wall corrections of 166-413 ms and two DB
+  elapsed-envelope violations. No directly decreasing adjacent DB samples were
+  observed at this cadence. Readiness remains blocked; the historical 8.33% rate
+  was not reproduced at that magnitude.
+- Retained 345 completed native receipts, source/configuration access denials,
+  original empty event queries and their bounded existing-record follow-up.
+  Proposed only a 200-record existing Ubuntu timesync-journal read for the measured
+  interval before any repair proposal. No restart, resync, tracing, setting change,
+  persistent DB mutation, dependency change, staging, commit or push occurred.
+- Detailed measurements, limitations, primary sources and the one next-action
+  proposal are in the [diagnostic report](.supabase/booking-maintenance-20261111-01/CLOCK_DIAGNOSTIC_RESULT_20261112.md).
+
+## 2026-11-12 — Existing clock-component evidence correlated; repair remains unproven
+
+- Executed the authorized 200-record timesyncd journal slice for14:22:31-14:25:03
+  UTC under the exact shared boot; it returned zero records. Four existing startup
+  messages retain monotonic/boot identities outside the original measurement window.
+- Identified Ubuntu timesyncd and WSL root chronyd PID213 with its actual PHC
+  configuration. Reused all151 pairs from the150.56-second window; retained five
+  inferred backward corrections, no directly decreasing adjacent DB timestamps,
+  and two database elapsed-envelope violations. A later modes0 query returned
+  tick10082; it is not a new stability window or readiness pass.
+- Preserved26 completed receipts and one unresolved elevated debug-shell client:
+  the shell printed its end marker/logout, but Windows PID13516 has not returned;
+  Python owner8904 retains its handle. The missing root `awk` fields, deadline,
+  invalid boot descriptor and non-elevated denial remain recorded. No forced
+  closure or duplicate shell; dependent runtime/Windows follow-ups did not run.
+- No causal repair is justified yet. Proposed only a bounded attribution of
+  successful realtime-step writes, requiring separate tracing review/approval;
+  no new framework, tracing, repair or booking acceptance was executed. Source,
+  gate and index preservation are recorded in the
+  [component findings](.supabase/booking-maintenance-20261111-01/CLOCK_COMPONENT_FINDINGS_20261112.md).
+
+## 2026-11-12 ? Hosted transition preflight and preserved source checkpoint
+
+- Completed one bounded handoff inspection: recorded diagnostic client and owner
+  remain pending. No forced termination, maintenance retry or shared-service change.
+- Verified the existing GitHub remote and repository privacy; fetched main with no
+  divergence. No active GitHub workflows, webhooks or deployments were reported.
+- Preserved 424 source candidates and the original worktree/index patches privately.
+  The integrated booking source remains an unfinished development checkpoint.
+- Inspected the existing hosted project's schemas, migration history and selected
+  exact managed-data counts; hosted deployment and acceptance remain separate work.

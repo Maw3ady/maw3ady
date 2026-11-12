@@ -1,0 +1,9 @@
+.catalog :global(.auth-field) input:not([aria-invalid="true"]),
+.catalog :global(.auth-field) select:not([aria-invalid="true"]),
+.catalog :global(.auth-field) textarea:not([aria-invalid="true"]) {
+  border-color: #748d7e;
+}
+
+.catalog :focus-visible {
+  outline-color: #204a43;
+}

@@ -10,6 +10,8 @@ import { hoursCopy } from "@/lib/i18n/owner-hours";
 import { loadStaffCatalog } from "@/lib/owner-staff/server";
 import { staffCopy } from "@/lib/i18n/owner-staff";
 import { previewCopy } from "@/lib/i18n/availability";
+import { bookingCopy } from "@/lib/i18n/booking";
+import { bookingCatalogCopy as catalogCopy } from "@/lib/i18n/booking-catalog";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 const date = (value: string | null) =>
@@ -102,6 +104,27 @@ export default async function DashboardPage({
                   {copy.outcomes[shop.status]}
                 </span>
                 <h2>{shop.name}</h2>
+                {serviceAccess && (
+                  <nav
+                    aria-label={catalogCopy.settings}
+                    className="flex flex-wrap gap-4"
+                  >
+                    <Link href={`/dashboard/resources?shop=${shop.shop_id}`}>
+                      {catalogCopy.resources}
+                    </Link>
+                    <Link href={`/dashboard/addons?shop=${shop.shop_id}`}>
+                      {catalogCopy.addons}
+                    </Link>
+                    <Link
+                      href={`/dashboard/booking-settings?shop=${shop.shop_id}`}
+                    >
+                      {catalogCopy.settings}
+                    </Link>
+                    <Link href={`/dashboard/appointments?shop=${shop.shop_id}`}>
+                      {bookingCopy.appointments}
+                    </Link>
+                  </nav>
+                )}
                 {serviceAccess && (
                   <Link href={`/dashboard/services?shop=${shop.shop_id}`}>
                     {serviceCopy.title}

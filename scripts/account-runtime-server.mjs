@@ -50,9 +50,27 @@ process.once("message", async (message) => {
         "MAW3ADY_LOCAL_AUTH",
         "MAW3ADY_SUPABASE_ANON_KEY",
         "MAW3ADY_SUPABASE_URL",
+        ...(message.booking === true
+          ? ["MAW3ADY_SUPABASE_SERVICE_ROLE_KEY"]
+          : []),
       ].sort(),
     );
     assert.equal(settings.MAW3ADY_LOCAL_AUTH, "true");
+    if (message.booking === true) {
+      const target = new URL(settings.MAW3ADY_SUPABASE_URL);
+      assert.equal(target.protocol, "http:");
+      assert.equal(target.hostname, "127.0.0.1");
+      assert(Number(target.port) >= 55421 && Number(target.port) <= 55581);
+      assert.equal(
+        JSON.parse(
+          Buffer.from(
+            settings.MAW3ADY_SUPABASE_SERVICE_ROLE_KEY.split(".")[1],
+            "base64url",
+          ),
+        ).role,
+        "service_role",
+      );
+    }
     assert(
       !Object.keys(config.env || {}).length,
       "Build-time environment injection is forbidden",

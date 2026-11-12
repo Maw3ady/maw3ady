@@ -9,6 +9,68 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      addons: {
+        Row: {
+          archived_at: string | null;
+          archived_by: string | null;
+          created_at: string;
+          created_by: string;
+          description: string | null;
+          display_order: number;
+          duration_minutes: number;
+          id: string;
+          is_active: boolean;
+          name: string;
+          price_usd: number;
+          shop_id: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Insert: {
+          archived_at?: string | null;
+          archived_by?: string | null;
+          created_at: string;
+          created_by: string;
+          description?: string | null;
+          display_order: number;
+          duration_minutes: number;
+          id: string;
+          is_active?: boolean;
+          name: string;
+          price_usd: number;
+          shop_id: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Update: {
+          archived_at?: string | null;
+          archived_by?: string | null;
+          created_at?: string;
+          created_by?: string;
+          description?: string | null;
+          display_order?: number;
+          duration_minutes?: number;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          price_usd?: number;
+          shop_id?: string;
+          updated_at?: string;
+          updated_by?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "addons_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       admin_users: {
         Row: {
           created_at: string;
@@ -43,6 +105,285 @@ export type Database = {
             columns: ["created_by"];
             isOneToOne: false;
             referencedRelation: "admin_users";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      appointment_addons: {
+        Row: {
+          addon_id: string;
+          appointment_id: string;
+          revision: number;
+          shop_id: string;
+          snapshot: Json;
+        };
+        Insert: {
+          addon_id: string;
+          appointment_id: string;
+          revision: number;
+          shop_id: string;
+          snapshot: Json;
+        };
+        Update: {
+          addon_id?: string;
+          appointment_id?: string;
+          revision?: number;
+          shop_id?: string;
+          snapshot?: Json;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appointment_addons_addon_id_shop_id_fkey";
+            columns: ["addon_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "addons";
+            referencedColumns: ["id", "shop_id"];
+          },
+          {
+            foreignKeyName: "appointment_addons_appointment_id_shop_id_revision_fkey";
+            columns: ["appointment_id", "shop_id", "revision"];
+            isOneToOne: false;
+            referencedRelation: "appointment_revisions";
+            referencedColumns: ["appointment_id", "shop_id", "revision"];
+          },
+        ];
+      };
+      appointment_history: {
+        Row: {
+          actor_user_id: string | null;
+          appointment_id: string;
+          created_at: string;
+          details: Json;
+          id: string;
+          operation: string;
+          revision: number;
+          shop_id: string;
+          version: number;
+        };
+        Insert: {
+          actor_user_id?: string | null;
+          appointment_id: string;
+          created_at: string;
+          details: Json;
+          id?: string;
+          operation: string;
+          revision: number;
+          shop_id: string;
+          version: number;
+        };
+        Update: {
+          actor_user_id?: string | null;
+          appointment_id?: string;
+          created_at?: string;
+          details?: Json;
+          id?: string;
+          operation?: string;
+          revision?: number;
+          shop_id?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appointment_history_appointment_id_shop_id_revision_fkey";
+            columns: ["appointment_id", "shop_id", "revision"];
+            isOneToOne: false;
+            referencedRelation: "appointment_revisions";
+            referencedColumns: ["appointment_id", "shop_id", "revision"];
+          },
+        ];
+      };
+      appointment_resources: {
+        Row: {
+          appointment_id: string;
+          name_snapshot: string;
+          resource_id: string;
+          resource_type: string;
+          resource_version: number;
+          revision: number;
+          shop_id: string;
+        };
+        Insert: {
+          appointment_id: string;
+          name_snapshot: string;
+          resource_id: string;
+          resource_type: string;
+          resource_version: number;
+          revision: number;
+          shop_id: string;
+        };
+        Update: {
+          appointment_id?: string;
+          name_snapshot?: string;
+          resource_id?: string;
+          resource_type?: string;
+          resource_version?: number;
+          revision?: number;
+          shop_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appointment_resources_appointment_id_shop_id_revision_fkey";
+            columns: ["appointment_id", "shop_id", "revision"];
+            isOneToOne: false;
+            referencedRelation: "appointment_revisions";
+            referencedColumns: ["appointment_id", "shop_id", "revision"];
+          },
+          {
+            foreignKeyName: "appointment_resources_resource_id_shop_id_fkey";
+            columns: ["resource_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "resources";
+            referencedColumns: ["id", "shop_id"];
+          },
+        ];
+      };
+      appointment_revisions: {
+        Row: {
+          appointment_id: string;
+          created_at: string;
+          created_by: string;
+          customer_notes: string | null;
+          occupied_ends_at: string;
+          requested_staff_id: string | null;
+          revision: number;
+          service_id: string;
+          shop_id: string;
+          snapshot: Json;
+          staff_id: string;
+          starts_at: string;
+          total_amount_usd: number;
+          treatment_ends_at: string;
+        };
+        Insert: {
+          appointment_id: string;
+          created_at: string;
+          created_by: string;
+          customer_notes?: string | null;
+          occupied_ends_at: string;
+          requested_staff_id?: string | null;
+          revision: number;
+          service_id: string;
+          shop_id: string;
+          snapshot: Json;
+          staff_id: string;
+          starts_at: string;
+          total_amount_usd: number;
+          treatment_ends_at: string;
+        };
+        Update: {
+          appointment_id?: string;
+          created_at?: string;
+          created_by?: string;
+          customer_notes?: string | null;
+          occupied_ends_at?: string;
+          requested_staff_id?: string | null;
+          revision?: number;
+          service_id?: string;
+          shop_id?: string;
+          snapshot?: Json;
+          staff_id?: string;
+          starts_at?: string;
+          total_amount_usd?: number;
+          treatment_ends_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appointment_revisions_appointment_id_shop_id_fkey";
+            columns: ["appointment_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "appointments";
+            referencedColumns: ["id", "shop_id"];
+          },
+          {
+            foreignKeyName: "appointment_revisions_requested_staff_id_shop_id_fkey";
+            columns: ["requested_staff_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id", "shop_id"];
+          },
+          {
+            foreignKeyName: "appointment_revisions_service_id_shop_id_fkey";
+            columns: ["service_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "services";
+            referencedColumns: ["id", "shop_id"];
+          },
+          {
+            foreignKeyName: "appointment_revisions_staff_id_shop_id_fkey";
+            columns: ["staff_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id", "shop_id"];
+          },
+        ];
+      };
+      appointments: {
+        Row: {
+          cancellation_reason: string | null;
+          cancellation_reason_code: string | null;
+          created_at: string;
+          created_by: string;
+          current_revision: number;
+          customer_id: string;
+          id: string;
+          shop_id: string;
+          status: string;
+          updated_at: string;
+          version: number;
+        };
+        Insert: {
+          cancellation_reason?: string | null;
+          cancellation_reason_code?: string | null;
+          created_at: string;
+          created_by: string;
+          current_revision: number;
+          customer_id: string;
+          id?: string;
+          shop_id: string;
+          status: string;
+          updated_at: string;
+          version: number;
+        };
+        Update: {
+          cancellation_reason?: string | null;
+          cancellation_reason_code?: string | null;
+          created_at?: string;
+          created_by?: string;
+          current_revision?: number;
+          customer_id?: string;
+          id?: string;
+          shop_id?: string;
+          status?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appointments_current_revision_fk";
+            columns: ["id", "current_revision"];
+            isOneToOne: false;
+            referencedRelation: "appointment_revisions";
+            referencedColumns: ["appointment_id", "revision"];
+          },
+          {
+            foreignKeyName: "appointments_customer_id_fkey";
+            columns: ["customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "appointments_shop_id_customer_id_fkey";
+            columns: ["shop_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_customers";
+            referencedColumns: ["shop_id", "customer_id"];
+          },
+          {
+            foreignKeyName: "appointments_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
             referencedColumns: ["id"];
           },
         ];
@@ -88,6 +429,185 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "shops";
             referencedColumns: ["id"];
+          },
+        ];
+      };
+      booking_notifications: {
+        Row: {
+          appointment_id: string;
+          created_at: string;
+          intent_id: string;
+          operation: string;
+          recipient_user_id: string;
+        };
+        Insert: {
+          appointment_id: string;
+          created_at: string;
+          intent_id: string;
+          operation: string;
+          recipient_user_id: string;
+        };
+        Update: {
+          appointment_id?: string;
+          created_at?: string;
+          intent_id?: string;
+          operation?: string;
+          recipient_user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "booking_notifications_appointment_id_fkey";
+            columns: ["appointment_id"];
+            isOneToOne: false;
+            referencedRelation: "appointments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      customers: {
+        Row: {
+          created_at: string;
+          full_name: string;
+          id: string;
+          phone: string;
+          updated_at: string;
+          user_id: string;
+          version: number;
+        };
+        Insert: {
+          created_at: string;
+          full_name: string;
+          id?: string;
+          phone: string;
+          updated_at: string;
+          user_id: string;
+          version?: number;
+        };
+        Update: {
+          created_at?: string;
+          full_name?: string;
+          id?: string;
+          phone?: string;
+          updated_at?: string;
+          user_id?: string;
+          version?: number;
+        };
+        Relationships: [];
+      };
+      deposit_attempts: {
+        Row: {
+          amount_usd: number;
+          appointment_id: string;
+          created_at: string;
+          current_receipt_id: string | null;
+          deposit_id: string;
+          id: string;
+          payment_deadline: string;
+          payment_instructions: string;
+          received_amount_usd: number;
+          refund_cutoff_hours: number;
+          refundable: boolean;
+          review_state: string;
+          revision: number;
+          settlement: string;
+          shop_id: string;
+          updated_at: string;
+          version: number;
+        };
+        Insert: {
+          amount_usd: number;
+          appointment_id: string;
+          created_at: string;
+          current_receipt_id?: string | null;
+          deposit_id: string;
+          id?: string;
+          payment_deadline: string;
+          payment_instructions: string;
+          received_amount_usd?: number;
+          refund_cutoff_hours: number;
+          refundable: boolean;
+          review_state: string;
+          revision: number;
+          settlement?: string;
+          shop_id: string;
+          updated_at: string;
+          version?: number;
+        };
+        Update: {
+          amount_usd?: number;
+          appointment_id?: string;
+          created_at?: string;
+          current_receipt_id?: string | null;
+          deposit_id?: string;
+          id?: string;
+          payment_deadline?: string;
+          payment_instructions?: string;
+          received_amount_usd?: number;
+          refund_cutoff_hours?: number;
+          refundable?: boolean;
+          review_state?: string;
+          revision?: number;
+          settlement?: string;
+          shop_id?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "deposit_attempts_appointment_id_shop_id_revision_fkey";
+            columns: ["appointment_id", "shop_id", "revision"];
+            isOneToOne: false;
+            referencedRelation: "appointment_revisions";
+            referencedColumns: ["appointment_id", "shop_id", "revision"];
+          },
+          {
+            foreignKeyName: "deposit_attempts_deposit_id_shop_id_appointment_id_fkey";
+            columns: ["deposit_id", "shop_id", "appointment_id"];
+            isOneToOne: false;
+            referencedRelation: "deposit_obligations";
+            referencedColumns: ["id", "shop_id", "appointment_id"];
+          },
+        ];
+      };
+      deposit_obligations: {
+        Row: {
+          appointment_id: string;
+          created_at: string;
+          current_attempt_id: string | null;
+          id: string;
+          reference: string;
+          shop_id: string;
+        };
+        Insert: {
+          appointment_id: string;
+          created_at: string;
+          current_attempt_id?: string | null;
+          id?: string;
+          reference: string;
+          shop_id: string;
+        };
+        Update: {
+          appointment_id?: string;
+          created_at?: string;
+          current_attempt_id?: string | null;
+          id?: string;
+          reference?: string;
+          shop_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "deposit_current_attempt_fk";
+            columns: ["current_attempt_id", "shop_id", "appointment_id"];
+            isOneToOne: false;
+            referencedRelation: "deposit_attempts";
+            referencedColumns: ["id", "shop_id", "appointment_id"];
+          },
+          {
+            foreignKeyName: "deposit_obligations_appointment_id_shop_id_fkey";
+            columns: ["appointment_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "appointments";
+            referencedColumns: ["id", "shop_id"];
           },
         ];
       };
@@ -179,6 +699,33 @@ export type Database = {
           },
         ];
       };
+      platform_customer_blocks: {
+        Row: {
+          is_blocked: boolean;
+          reason: string;
+          updated_at: string;
+          updated_by: string;
+          user_id: string;
+          version: number;
+        };
+        Insert: {
+          is_blocked: boolean;
+          reason: string;
+          updated_at: string;
+          updated_by: string;
+          user_id: string;
+          version: number;
+        };
+        Update: {
+          is_blocked?: boolean;
+          reason?: string;
+          updated_at?: string;
+          updated_by?: string;
+          user_id?: string;
+          version?: number;
+        };
+        Relationships: [];
+      };
       platform_settings: {
         Row: {
           annual_price_usd: number;
@@ -202,6 +749,228 @@ export type Database = {
           trial_days?: number;
         };
         Relationships: [];
+      };
+      resource_unavailability: {
+        Row: {
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          created_at: string;
+          created_by: string;
+          ends_at: string;
+          fields: Json;
+          id: string;
+          resolution_version: number;
+          resolved_end_offset: string;
+          resolved_start_offset: string;
+          resource_id: string;
+          shop_id: string;
+          starts_at: string;
+          timezone: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Insert: {
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          created_at: string;
+          created_by: string;
+          ends_at: string;
+          fields: Json;
+          id: string;
+          resolution_version?: number;
+          resolved_end_offset: string;
+          resolved_start_offset: string;
+          resource_id: string;
+          shop_id: string;
+          starts_at: string;
+          timezone: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Update: {
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          created_at?: string;
+          created_by?: string;
+          ends_at?: string;
+          fields?: Json;
+          id?: string;
+          resolution_version?: number;
+          resolved_end_offset?: string;
+          resolved_start_offset?: string;
+          resource_id?: string;
+          shop_id?: string;
+          starts_at?: string;
+          timezone?: string;
+          updated_at?: string;
+          updated_by?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "resource_unavailability_resource_id_shop_id_fkey";
+            columns: ["resource_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "resources";
+            referencedColumns: ["id", "shop_id"];
+          },
+        ];
+      };
+      resources: {
+        Row: {
+          archived_at: string | null;
+          archived_by: string | null;
+          created_at: string;
+          created_by: string;
+          description: string | null;
+          display_order: number;
+          id: string;
+          is_active: boolean;
+          name: string;
+          resource_type: string;
+          shop_id: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Insert: {
+          archived_at?: string | null;
+          archived_by?: string | null;
+          created_at: string;
+          created_by: string;
+          description?: string | null;
+          display_order: number;
+          id: string;
+          is_active?: boolean;
+          name: string;
+          resource_type: string;
+          shop_id: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Update: {
+          archived_at?: string | null;
+          archived_by?: string | null;
+          created_at?: string;
+          created_by?: string;
+          description?: string | null;
+          display_order?: number;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          resource_type?: string;
+          shop_id?: string;
+          updated_at?: string;
+          updated_by?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "resources_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      service_addons: {
+        Row: {
+          addon_id: string;
+          service_id: string;
+          shop_id: string;
+        };
+        Insert: {
+          addon_id: string;
+          service_id: string;
+          shop_id: string;
+        };
+        Update: {
+          addon_id?: string;
+          service_id?: string;
+          shop_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "service_addons_addon_id_shop_id_fkey";
+            columns: ["addon_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "addons";
+            referencedColumns: ["id", "shop_id"];
+          },
+          {
+            foreignKeyName: "service_addons_service_id_shop_id_fkey";
+            columns: ["service_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "service_booking_configuration";
+            referencedColumns: ["service_id", "shop_id"];
+          },
+        ];
+      };
+      service_booking_configuration: {
+        Row: {
+          addons_configured: boolean;
+          deposit_amount_usd: number | null;
+          deposit_applies_to_total: boolean;
+          deposit_refund_deadline_hours: number;
+          deposit_refundable: boolean;
+          is_bookable_online: boolean;
+          payment_deadline_hours: number | null;
+          payment_instructions: string | null;
+          requirements_configured: boolean;
+          requires_deposit: boolean;
+          service_id: string;
+          shop_id: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Insert: {
+          addons_configured?: boolean;
+          deposit_amount_usd?: number | null;
+          deposit_applies_to_total?: boolean;
+          deposit_refund_deadline_hours?: number;
+          deposit_refundable?: boolean;
+          is_bookable_online?: boolean;
+          payment_deadline_hours?: number | null;
+          payment_instructions?: string | null;
+          requirements_configured?: boolean;
+          requires_deposit?: boolean;
+          service_id: string;
+          shop_id: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Update: {
+          addons_configured?: boolean;
+          deposit_amount_usd?: number | null;
+          deposit_applies_to_total?: boolean;
+          deposit_refund_deadline_hours?: number;
+          deposit_refundable?: boolean;
+          is_bookable_online?: boolean;
+          payment_deadline_hours?: number | null;
+          payment_instructions?: string | null;
+          requirements_configured?: boolean;
+          requires_deposit?: boolean;
+          service_id?: string;
+          shop_id?: string;
+          updated_at?: string;
+          updated_by?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "service_booking_configuration_service_id_shop_id_fkey";
+            columns: ["service_id", "shop_id"];
+            isOneToOne: true;
+            referencedRelation: "services";
+            referencedColumns: ["id", "shop_id"];
+          },
+        ];
       };
       service_price_history: {
         Row: {
@@ -247,6 +1016,35 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "services";
             referencedColumns: ["id", "shop_id"];
+          },
+        ];
+      };
+      service_resource_requirements: {
+        Row: {
+          quantity: number;
+          resource_type: string;
+          service_id: string;
+          shop_id: string;
+        };
+        Insert: {
+          quantity: number;
+          resource_type: string;
+          service_id: string;
+          shop_id: string;
+        };
+        Update: {
+          quantity?: number;
+          resource_type?: string;
+          service_id?: string;
+          shop_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "service_resource_requirements_service_id_shop_id_fkey";
+            columns: ["service_id", "shop_id"];
+            isOneToOne: false;
+            referencedRelation: "service_booking_configuration";
+            referencedColumns: ["service_id", "shop_id"];
           },
         ];
       };
@@ -320,6 +1118,41 @@ export type Database = {
             foreignKeyName: "services_shop_id_fkey";
             columns: ["shop_id"];
             isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_booking_publication: {
+        Row: {
+          is_published: boolean;
+          public_description: string | null;
+          shop_id: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Insert: {
+          is_published?: boolean;
+          public_description?: string | null;
+          shop_id: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Update: {
+          is_published?: boolean;
+          public_description?: string | null;
+          shop_id?: string;
+          updated_at?: string;
+          updated_by?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_booking_publication_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: true;
             referencedRelation: "shops";
             referencedColumns: ["id"];
           },
@@ -406,6 +1239,87 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "shop_closures_shop_id_fkey";
+            columns: ["shop_id"];
+            isOneToOne: false;
+            referencedRelation: "shops";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_customer_blocks: {
+        Row: {
+          customer_id: string;
+          is_blocked: boolean;
+          reason: string;
+          shop_id: string;
+          updated_at: string;
+          updated_by: string;
+          user_id: string;
+          version: number;
+        };
+        Insert: {
+          customer_id: string;
+          is_blocked: boolean;
+          reason: string;
+          shop_id: string;
+          updated_at: string;
+          updated_by: string;
+          user_id: string;
+          version: number;
+        };
+        Update: {
+          customer_id?: string;
+          is_blocked?: boolean;
+          reason?: string;
+          shop_id?: string;
+          updated_at?: string;
+          updated_by?: string;
+          user_id?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_customer_blocks_customer_id_user_id_fkey";
+            columns: ["customer_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["id", "user_id"];
+          },
+          {
+            foreignKeyName: "shop_customer_blocks_shop_id_customer_id_fkey";
+            columns: ["shop_id", "customer_id"];
+            isOneToOne: true;
+            referencedRelation: "shop_customers";
+            referencedColumns: ["shop_id", "customer_id"];
+          },
+        ];
+      };
+      shop_customers: {
+        Row: {
+          created_at: string;
+          customer_id: string;
+          shop_id: string;
+        };
+        Insert: {
+          created_at: string;
+          customer_id: string;
+          shop_id: string;
+        };
+        Update: {
+          created_at?: string;
+          customer_id?: string;
+          shop_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_customers_customer_id_fkey";
+            columns: ["customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_customers_shop_id_fkey";
             columns: ["shop_id"];
             isOneToOne: false;
             referencedRelation: "shops";
@@ -706,6 +1620,41 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "shops";
             referencedColumns: ["id"];
+          },
+        ];
+      };
+      staff_booking_publication: {
+        Row: {
+          is_bookable_online: boolean;
+          shop_id: string;
+          staff_id: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Insert: {
+          is_bookable_online?: boolean;
+          shop_id: string;
+          staff_id: string;
+          updated_at: string;
+          updated_by: string;
+          version: number;
+        };
+        Update: {
+          is_bookable_online?: boolean;
+          shop_id?: string;
+          staff_id?: string;
+          updated_at?: string;
+          updated_by?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_booking_publication_staff_id_shop_id_fkey";
+            columns: ["staff_id", "shop_id"];
+            isOneToOne: true;
+            referencedRelation: "staff";
+            referencedColumns: ["id", "shop_id"];
           },
         ];
       };
@@ -1030,6 +1979,41 @@ export type Database = {
         Args: { cursor?: Json; page_size?: number };
         Returns: Json;
       };
+      appointment_booking_services: { Args: { input: Json }; Returns: Json };
+      appointment_reschedule_availability: {
+        Args: { input: Json };
+        Returns: Json;
+      };
+      bookable_availability: { Args: { input: Json }; Returns: Json };
+      booking_appointment_detail: { Args: { input: Json }; Returns: Json };
+      booking_appointment_history: { Args: { input: Json }; Returns: Json };
+      booking_appointment_revision: { Args: { input: Json }; Returns: Json };
+      booking_appointments: { Args: { input: Json }; Returns: Json };
+      booking_command: { Args: { input: Json }; Returns: Json };
+      booking_customer_block: { Args: { input: Json }; Returns: Json };
+      booking_customer_restriction: { Args: { input: Json }; Returns: Json };
+      booking_deposit_attempts: { Args: { input: Json }; Returns: Json };
+      booking_notification_claim: {
+        Args: { batch_size?: number };
+        Returns: Json;
+      };
+      booking_notification_deliver: {
+        Args: { intent_id: string; lease_id: string };
+        Returns: boolean;
+      };
+      booking_receipt_abandon: { Args: { asset_id: string }; Returns: Json };
+      booking_receipt_download: { Args: { asset_id: string }; Returns: Json };
+      booking_receipt_finalize: {
+        Args: { input: Json; verified_claims: Json };
+        Returns: Json;
+      };
+      booking_receipt_orphans: { Args: { batch_size?: number }; Returns: Json };
+      booking_receipt_pending: {
+        Args: { appointment_id: string };
+        Returns: Json;
+      };
+      booking_receipt_removed: { Args: { asset_id: string }; Returns: boolean };
+      booking_receipt_reserve: { Args: { input: Json }; Returns: Json };
       change_owner_service: {
         Args: {
           change: Json;
@@ -1077,6 +2061,12 @@ export type Database = {
         };
         Returns: Json;
       };
+      customer_booking_notifications: { Args: { input?: Json }; Returns: Json };
+      customer_booking_profile: { Args: never; Returns: Json };
+      customer_booking_profile_command: {
+        Args: { input: Json };
+        Returns: Json;
+      };
       decide_shop_application: {
         Args: {
           decision: string;
@@ -1087,8 +2077,12 @@ export type Database = {
         };
         Returns: Json;
       };
+      mutate_owner_booking_catalog: { Args: { input: Json }; Returns: Json };
       mutate_owner_staff_schedule: { Args: { input: Json }; Returns: Json };
       onboarding_catalog: { Args: never; Returns: Json };
+      owner_booking_catalog: { Args: { input: Json }; Returns: Json };
+      owner_booking_settings: { Args: { input: Json }; Returns: Json };
+      owner_resource_unavailability: { Args: { input: Json }; Returns: Json };
       owner_schedule_fit: { Args: { "": Json }; Returns: Json };
       owner_service_catalog: {
         Args: {
@@ -1158,6 +2152,8 @@ export type Database = {
         Returns: Json;
       };
       pending_shop_applications: { Args: never; Returns: Json };
+      public_booking_services: { Args: { input: Json }; Returns: Json };
+      public_shop_booking_profile: { Args: { input: Json }; Returns: Json };
       replace_owner_shop_hours: {
         Args: {
           days: Json;

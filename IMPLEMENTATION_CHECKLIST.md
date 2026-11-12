@@ -1,5 +1,11 @@
 # IMPLEMENTATION_CHECKLIST.md — Maw3ady Delivery Plan
 
+**2026-11-12 transition:** The intended backend is the existing hosted Supabase
+project, with source in the private GitHub repository. The complete booking
+implementation is checkpointed with acceptance still incomplete. Shared clock
+maintenance is ended and is not a dependency of hosted development. See
+[hosted transition](docs/development/HOSTED_SUPABASE.md) for boundaries and results.
+
 This checklist is ordered by dependency. Check an item only when implementation and required evidence exist. Documentation-only completion belongs in `DONE.md`, not as proof that a feature works.
 
 ## Global completion rule for every feature
@@ -217,6 +223,7 @@ S1–S6 are approved in DEC-047–052. Current acceptance is tracked in
 - [x] Verify isolated private staff identities, name/order/lifecycle, same-shop assignments and aggregate versions/receipts/audit/history; [source-bound acceptance](docs/development/OWNER_STAFF.md), with fictional fixtures and ownership cleanup.
 - [x] Approve SS1-SS7 and detailed rules in [OWNER_STAFF_SCHEDULES_CONTRACT.md](docs/development/OWNER_STAFF_SCHEDULES_CONTRACT.md): DEC-067–073, 2026-10-23. Approval is separate from runtime acceptance.
 - [x] Implement and verify approved private staff weekly hours/time off/history with focused isolated acceptance, one review/corrections and ownership cleanup; [evidence](docs/development/OWNER_STAFF_SCHEDULES.md) distinguishes fresh schedule checks, exact component reuse and corrected capture-helper verification from historical images.
+- [x] Reproduce and correct the demonstrated shared concrete-calendar host-zone defect; verify literal UTC/SQL/four-browser-zone expectations and affected regressions. [Focused evidence](docs/development/CALENDAR_HOST_TIMEZONE_REVIEW.md) closes only the shared-helper part of ISS-006; Runtime04's unrelated ERP-stop preservation qualification remains unresolved, and broader booking/D4 gates stay open.
 - [ ] Public/booking staff eligibility and schedule intersection; private catalog assignments alone establish no available slots.
 - [ ] Add-ons and add-on history.
 - [ ] Resources, requirements, and unavailability.
@@ -429,3 +436,35 @@ All 77 runtime hashes match; 34/60/10 baseline resources are preserved and no pr
 remains. Admin business powers, D2 recovery/delegation/provisioning, factor
 replacement/removal and production remain out of scope. Ordinary recovery still
 passes; MFA-account password update is refused with 401/insufficient_aal.
+
+
+## Integrated booking package — 2026-11-02
+
+- [x] Reconfirm main/HEAD/index/worktree; preserve inherited calendar work, sixteen migrations and dependency pins.
+- [x] Independently reproduce the named shared-calendar defect and verify the retained correction: 87 fresh affected units and exact six-artifact/222-input runtime mappings; preserve the historical resource-comparison failure.
+- [x] Produce one concrete [BOOKING_SYSTEM_CONTRACT.md](docs/development/BOOKING_SYSTEM_CONTRACT.md), with product alternatives, complete interface/lifecycle/concurrency/privacy design and C01–C22 acceptance; focused independent design review corrections complete.
+- [x] Obtain the single B1–B10 product decision bundle; explicit approval is recorded as DEC-080–089.
+- [x] Capture fresh reachable-engine ownership baselines and preserve all original resources on completed disposable attempts.
+- [x] Recheck the actual engine and bounded database clock sequence after the user's follow-up: same engine reachable, 24 same-connection clock samples increasing; host/container offset separately qualified. Retain the original failure without claiming historical causation or future stability (ISS-024).
+- [x] Verify the current 26-table scope correction, maximum-load calculation, all four overflow bounds and historical-load ordinary writer check under unchanged deadlines. Integrated05's later race failure remains incomplete acceptance.
+- [x] Preserve original race SQL errors and exact fixture/clock observations; verify unchanged prefix/assertions and qualified component reuse. Integrated06 records eleven fresh race cases and a current same-backend backward clock observation; operator stabilization and remaining live acceptance are required.
+- [x] Verify exact reviewed bytes and preconditions, apply the single explicitly approved runtime tick correction, and complete bounded post-checks. Immediate 10000 reverted to 10833; four backward intervals mean readiness failed. All existing workload states remain unchanged; no acceptance rerun or further repair occurred.
+- [x] Record the later single approved private-perf attribution attempt and independently verify guarded cleanup/preservation. Strict event-field metadata validation failed before perf collection; no samples, counters, history addition or attribution. The approval is consumed and original failure/package bytes remain retained.
+- [x] Prepare and independently review the strict collector correction and focused checks; execute only the separately approved single corrected capture. Preserve its two tick10055 requests, inconclusive tick10833 attribution and cleanup failure.
+- [x] Independently review and execute the separately approved cleanup-only command once; verify owned registration absence, full configuration baseline, callbacks/history, retained journal and workloads. Close tracing cleanup without new captures or tools.
+- [x] Assess current worktree, contract, available independent environments and all 17 application gates. No usable alternate target was found; existing Docker contexts share the affected engine and the connected cloud project is inactive.
+- [x] Prepare and independently review the same-target 90?180-second read-only readiness gate and exact orchestration-only reuse pins; 39 offline readiness cases and 10 affected reuse checks pass. No live readiness result follows.
+- [x] Halt the later approved one-PC Maintenance02 window at Studio container exit143 under the exit0 guard; retain all 37 completed command receipts and verify one-shot restoration of Studio/Kong/Apache with recorded workload/configuration preservation. No WSL shutdown, resync or acceptance occurred.
+- [x] Verify the installed Studio/REST/pg-meta shutdown paths and service-specific exit criteria; preserve the original failed Studio exit0 check. In the separately approved 2026-11-10 window, accept Kong0/Studio143/REST255 only with their full guards; halt on pg-meta1 and its internal10000ms timeout before stopping PostgreSQL. Verify one-shot restoration and original workload/configuration/persistence preservation.
+- [x] Trace the exact installed pg-meta close chain, reproduce the reciprocal-hook wait in an owned network-none container, and verify the minimal hook-removal candidate with pending fictional HTTP work and without instrumentation. Preserve the historical failure and clean up all three owned containers; persistent service unchanged.
+- [x] Execute the separately approved one-use local pg-meta activation: retain old timeout/exit1 as failed shutdown under its explicit retirement exception; verify stopped-container candidate hash/ownership/mode, candidate client0/container0, restored health/DB access, original unless-stopped policy and untouched PostgreSQL/workloads. Track patch loss on recreation; no pending command or further stop allowance.
+- [x] Execute the separately authorized controlled continuation without replaying completed stops/quit/WSL shutdown: verify the exact alias-only exception, one conditional existing-source resync, one normal Desktop launch and original engine/store/new boot. Preserve failed immediate time and launch-readiness checks. Recheck all stopped workloads, volumes, target configuration and pg-meta patch; Apache is active and preserved.
+- [x] Apply the separately approved exact unused-default-bridge ID comparison exception, preserving the original baseline/failure and alias exception. Verify no attached/configured container and unchanged reviewed bridge settings/application networks. Restore PostgreSQL -> same patched pg-meta -> REST -> Studio -> Kong once each; complete startup/identity/health/connectivity/preservation checks, retain Apache without restart and release maintenance caller hold.
+- [x] Complete one bounded read-only clock diagnostic while preserving restored services: 150.56 s / 151 pairs, Windows status/configuration/existing-event evidence and primary-documentation review of State Machine 2. Preserve access denials, prior Hold failure and all raw observations; no repair or booking assertions.
+- [x] Read the authorized exact timesyncd journal slice, retain boot/monotonic identity and correlate existing component evidence with the original window. Zero slice records; WSL chronyd's actual PHC configuration identified; no writer attribution or justified repair. Preserve the partial root inspection and unresolved debug-shell client separately from completed receipts.
+- [ ] Reconcile the owned debug-shell PID13516/owner8904 actual completion before dependent runtime work, without a duplicate command, forced termination or service restart. A proposed bounded realtime-step writer capture requires separate tracing review/approval; no capture package was built or executed.
+- [ ] Pass all unchanged 90-180-second same-target disposable-database clock criteria before booking acceptance (ISS-024). Windows now reports 2/Sync and its unchanged parser passes, but the diagnostic finds tick 10126-10128, excessive adjusted-clock rate, five inferred backward wall corrections and two DB elapsed-envelope violations. Persistent-target diagnostic evidence is not formal readiness. No further resync, reset, maintenance cycle, recreation or patch reapplication.
+- [ ] Finish acceptance of the implemented resource/add-on catalogs and operational/customer/publication prerequisites.
+- [ ] Finish acceptance of implemented truthful bookable availability, transactional booking, appointment/deposit/asset/notification lifecycles and all relevant writer protocols.
+- [ ] Complete independent implementation review, all C01–C22 checks, real customer-books/owner-sees browser acceptance, affected regressions and owned-resource cleanup.
+- [ ] Finalize the single [BOOKING_SYSTEM.md](docs/development/BOOKING_SYSTEM.md) acceptance report with final source hashes, inventory, limitations and Git state; current report records implementation and incomplete runtime acceptance.

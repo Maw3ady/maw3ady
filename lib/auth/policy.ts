@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { authMessages as messages } from "../i18n/auth-server";
+import { bookingReturnPath } from "../booking/return-path";
 
 export const emailSchema = z
   .string()
@@ -34,7 +35,16 @@ export function localReturnPath(input: unknown): string | null {
   // Explicit implemented destinations only. Do not accept encoded paths,
   // protocol-relative URLs, backslashes, query strings or arbitrary callbacks.
   return typeof input === "string" &&
-    ["/account", "/", "/onboarding", "/dashboard", "/admin"].includes(input)
+    ([
+      "/account",
+      "/account/bookings",
+      "/",
+      "/onboarding",
+      "/dashboard",
+      "/dashboard/appointments",
+      "/admin",
+    ].includes(input) ||
+      bookingReturnPath(input) !== null)
     ? input
     : null;
 }

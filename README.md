@@ -6,6 +6,13 @@
 
 ## Current status
 
+**2026-11-12 transition:** The intended backend is the existing hosted Supabase
+project, with source in the private GitHub repository. The complete booking
+implementation is checkpointed with acceptance still incomplete. Shared clock
+maintenance is ended and is not a dependency of hosted development. See
+[hosted transition](docs/development/HOSTED_SUPABASE.md) for boundaries and results.
+
+
 Current local work builds on checkpoint `0b80ef8fff7242356c431b7ea108f1a4a7ad987e`:
 
 - Identity permissions and server-only HttpOnly email/password account flows have
@@ -42,8 +49,10 @@ calendar/history/retry rules. The isolated private milestone is locally verified
 The [ISS-023 review](docs/development/OWNER_HOURS_ISS023_REVIEW.md) permits this bounded
 disposition while retaining Run18/19 as failed runs with unknown causes. See the
 [hours implementation report](docs/development/OWNER_HOURS_AND_CLOSURES.md).
-Staff, public shop
-profiles, availability, booking and the billing lifecycle remain unimplemented. D2 provisioning/recovery/delegation and production gates
+Staff and private schedule-fit preview have isolated local acceptance. Integrated
+public catalog, booking, resources, add-ons and deposit-receipt source now exists;
+its full live acceptance remains incomplete. The billing lifecycle remains
+unimplemented. D2 provisioning/recovery/delegation and production gates
 stay open; MFA-account password recovery remains blocked by the recorded provider
 `401 / insufficient_aal` behavior, with no bypass.
 
@@ -112,7 +121,8 @@ Start with:
 
 | Environment | Application                   | Supabase                                           | Purpose                           |
 | ----------- | ----------------------------- | -------------------------------------------------- | --------------------------------- |
-| Local       | `http://localhost:3000`       | Local Supabase CLI stack                           | Development and integration tests |
+| Development | `http://127.0.0.1:3000`       | Existing hosted project `jaqeqcybxbknzmnlvfhu` | Normal development; persistent data |
+| Isolated acceptance | Owned loopback application | Explicitly disposable Supabase target | Guarded fixtures and destructive checks only |
 | Preview     | Vercel preview URL            | Staging project with isolated test data where safe | Pull-request review               |
 | Staging     | `https://staging.maw3ady.com` | `maw3ady-staging`                                  | Release validation                |
 | Production  | `https://maw3ady.com`         | `maw3ady-production`                               | Live service                      |

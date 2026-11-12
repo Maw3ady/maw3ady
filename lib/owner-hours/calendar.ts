@@ -47,10 +47,44 @@ export function availableLocalToday(instant: string | Date): string | null {
     return null;
   }
 }
+let wallFormatter: Intl.DateTimeFormat | undefined;
+function wallAt(instant: Date): string {
+  // A host-local intermediate Date can normalize valid Beirut wall times into
+  // a host DST gap. Read explicit-zone parts from the original instant instead.
+  wallFormatter ??= new Intl.DateTimeFormat("en-GB", {
+    timeZone: SHOP_ZONE,
+    calendar: "gregory",
+    numberingSystem: "latn",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const parts = Object.fromEntries(
+    wallFormatter.formatToParts(instant).map((part) => [part.type, part.value]),
+  );
+  // The pinned library resolves offset tokens using the original instant.
+  const wall = `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}${formatInTimeZone(instant, SHOP_ZONE, "xxx")}`;
+  if (
+    !/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d[+-]\d{2}:\d{2}$/.test(wall) ||
+    Date.parse(`${wall.slice(0, 16)}:00${wall.slice(16)}`) !==
+      Math.floor(instant.getTime() / 60000) * 60000
+  )
+    throw Error("timezone_unavailable");
+  return wall;
+}
 export function displayInstant(instant: string): string {
   // Retained UTC facts remain usable if this runtime cannot format the zone.
   try {
-    return formatInTimeZone(instant, SHOP_ZONE, "dd MMM yyyy HH:mm xxx");
+    const date = new Date(instant),
+      wall = wallAt(date),
+      month = new Intl.DateTimeFormat("en-US", {
+        timeZone: SHOP_ZONE,
+        month: "short",
+      }).format(date);
+    return `${wall.slice(8, 10)} ${month} ${wall.slice(0, 4)} ${wall.slice(11, 16)} ${wall.slice(16)}`;
   } catch {
     return instant;
   }
@@ -66,11 +100,7 @@ export function resolveTimed(local: string, offset: string): string {
     (Number(offset.slice(1, 3)) * 60 + Number(offset.slice(4))) *
     (offset[0] === "-" ? -1 : 1);
   const instant = new Date(Date.parse(`${local}:00Z`) - minutes * 60000);
-  if (
-    formatInTimeZone(instant, SHOP_ZONE, "yyyy-MM-dd'T'HH:mm") !== local ||
-    formatInTimeZone(instant, SHOP_ZONE, "xxx") !== offset
-  )
-    throw Error("invalid_local_time");
+  if (wallAt(instant) !== local + offset) throw Error("invalid_local_time");
   return instant.toISOString();
 }
 export function timeChoices(local: string): { offset: string; utc: string }[] {

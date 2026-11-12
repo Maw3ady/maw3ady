@@ -468,3 +468,90 @@ The inspected worktree contains partial implementation beyond the historical
 five-tracker/contract checkpoint; preserve it and the original evidence. Current
 results and the precise starting state are recorded in
 [AVAILABILITY.md](docs/development/AVAILABILITY.md#continuation--2026-11-02).
+
+## 2026-11-02 — Approved integrated booking system (B1–B10)
+
+After the concrete bundle and independent design review, the user explicitly said
+“You have approval go ahead.” This approves all detailed rules in
+[BOOKING_SYSTEM_CONTRACT.md](docs/development/BOOKING_SYSTEM_CONTRACT.md), reviewed
+at SHA-256 `067085835e93a6c5ab921b3cf6f19750dca842abdf4143c9a6c3f507b053606b`.
+
+- **DEC-080 (Active, B1):** Exclusive resource units, full quantities and complete
+  service/add-on/buffer occupation; explicit configured absence, lifecycle and
+  dated unavailability with the limits in contract §6.
+- **DEC-081 (Active, B2):** Same-shop add-on compatibility, distinct once-only
+  selections and aggregate duration/price limits; complete service resource set.
+- **DEC-082 (Active, B3):** Explicit separate publication and online flags, exact
+  public projections and consistent original-trial new-sale entitlement.
+- **DEC-083 (Active, B4):** Explicit verified customer setup, contact phone without
+  a verification claim, ten successful bookings per rolling hour, owner shop
+  blocks and current owner-role TOTP admin platform blocks; private reasons.
+- **DEC-084 (Active, B5):** Sixty-minute notice, 15-minute local grid, 30-day
+  inclusive horizon, deterministic Any staff, and retained appointment management
+  after entitlement expiry under the contract's rescheduling restrictions.
+- **DEC-085 (Active, B6):** Retire/unpublish affects new sales; existing snapshots
+  persist. Reject schedule/outage mutations that invalidate live commitments.
+- **DEC-086 (Active, B7):** Transactional cancellation/rescheduling and terminal
+  appointment transitions, current-value quotes, immutable revisions and the
+  specified deposit-credit carry restrictions; failed moves preserve originals.
+- **DEC-087 (Active, B8):** Offline deposits, full chosen payment windows, owner
+  funds confirmation, idempotent expiry/release, explicit refund recording and
+  superseded-attempt late-funds/refund paths. No online payment provider.
+- **DEC-088 (Active, B9):** Current server commercial quote fingerprint and
+  explicit acceptance after commercial changes; independently rechecked private
+  eligibility, schedules and resource configuration.
+- **DEC-089 (Active, B10):** Atomic notification intent, bounded local outbox and
+  fictional sink, private validated receipt lifecycle and current download
+  authority, with all limits, access and cleanup rules in contract §11.
+
+Implement the integrated work package, parallel independent implementation after
+interfaces are settled, focused independent review, corrections and all affected
+acceptance without further feature-by-feature approval. Preserve all sixteen
+committed migrations, dependency pins, calendar follow-up and historical evidence.
+Only isolated fictional local targets and disposable acceptance accounts are
+allowed. No dependency installation, shared infrastructure modification, staging,
+commit, push, deployment or real customer communications is authorized.
+
+### 2026-11-02 — Explicit disposable Storage runtime exception
+
+The user separately approved downloading the exact CLI-bundled image
+`public.ecr.aws/supabase/storage-api:v1.66.4` and using it only in the disposable
+booking acceptance target. Its repository digest is
+`sha256:ead6d49b9873d65a030c6c44b46676f4276b234becd6d7819c254351b5400d95`.
+This is the sole dependency-installation exception for this work package; it
+does not authorize package/pin changes, other downloads or shared-workload changes.
+
+## 2026-11-11 — One-use local pg-meta activation exception consumed
+
+The user separately approved the complete activation/validation/restoration
+procedure and temporary pg-meta-only restart-policy change. The old process's
+existing10000ms timeout/exit1 could be used once for retirement only after fresh
+identity, backups, caller isolation and drain evidence; it remains failed shutdown.
+Candidate validation still required client0/container0 without timeout/errors.
+Every Docker invocation used desktop-linux. Pending starts, stops, copies and
+configuration commands blocked dependent actions; confirmed stopped state was
+required for replacement/startup. No forced termination or automatic retry.
+
+The sequence completed with exactly two stops, verified candidate startup and
+restoration, and the original unless-stopped policy restored. The approval is
+consumed. This writable-layer patch is lost on container recreation; no automatic
+reapplication, durable packaging or new maintenance window is authorized.
+See the [execution and patch record](.supabase/pg-meta-activation-20261111-01/FINAL_REPORT.md).
+
+## DEC-090 ? Existing hosted Supabase and private GitHub are the development targets
+
+**Date:** 2026-11-12. **Status:** Approved by the user.
+
+Use the existing private `Maw3ady/maw3ady` repository and Supabase project
+`jaqeqcybxbknzmnlvfhu` (Maw3ady's Project, eu-west-1). Preserve all product scope,
+security boundaries, migrations and pinned dependencies. The explicit transition
+authorization supersedes earlier task-specific no-staging/commit/push/hosted-change
+restrictions and the requirement that normal development depend on local Docker.
+The original local reset and booking acceptance evidence remains incomplete where
+recorded; a source checkpoint is authorized independently of those blocked gates.
+
+Keep the persistent hosted project out of disposable fixture/reset/cleanup suites.
+Deploy only inspected compatible migrations with accurate tracking and a recovery
+baseline. Existing managed data and settings are preserved. No public deployment,
+new paid resource, production-readiness claim or shared-runtime repair is approved.
+See [hosted development](docs/development/HOSTED_SUPABASE.md).

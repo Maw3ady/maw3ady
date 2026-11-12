@@ -1,10 +1,38 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { authConfig, cookieName, cookieSettings } from "@/lib/auth/config";
-import { authClient } from "@/lib/auth/client";
+import { authClient, authWithinDeadline } from "@/lib/auth/client";
 import type { CookieOptions } from "@supabase/ssr";
 import { authMessages } from "@/lib/i18n/auth-server";
+import {
+  bookingActionBodyLimit,
+  checkBookingActionBody,
+} from "@/lib/booking/middleware-body";
 
 export async function middleware(request: NextRequest) {
+  const actionRequest =
+    request.method === "POST" && request.headers.has("next-action");
+  if (
+    request.nextUrl.pathname.startsWith("/api/") &&
+    !request.nextUrl.pathname.startsWith("/api/booking/") &&
+    !actionRequest
+  )
+    return NextResponse.next();
+  // Next can forward a Server Action through a second middleware invocation.
+  // Preserve its earlier deadline; an untrusted header can only shorten, never
+  // extend, the maximum 30 seconds that includes body and provider work.
+  const now = Date.now();
+  const inherited = request.headers.get("x-maw3ady-booking-deadline");
+  const deadline =
+    inherited && /^[0-9]{13}$/.test(inherited)
+      ? Math.min(Number(inherited), now + 30000)
+      : now + 30000;
+  request.headers.set("x-maw3ady-booking-deadline", String(deadline));
+  const requestSignal =
+    deadline <= now ? AbortSignal.abort() : AbortSignal.timeout(deadline - now);
+  const bookingRequest =
+    request.nextUrl.pathname.startsWith("/api/booking/") ||
+    bookingActionBodyLimit(request.nextUrl.pathname) !== null ||
+    actionRequest;
   const nonce = crypto.randomUUID().replaceAll("-", "");
   const policy = `default-src 'self'; script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'`;
   const secureResponse = (response: NextResponse) => {
@@ -37,6 +65,22 @@ export async function middleware(request: NextRequest) {
   ) {
     return secureResponse(new NextResponse(authMessages.csrf, { status: 403 }));
   }
+  if (request.method === "POST") {
+    const limit = bookingActionBodyLimit(request.nextUrl.pathname);
+    if (limit !== null) {
+      const checked = await checkBookingActionBody(
+        request,
+        limit,
+        requestSignal,
+      );
+      if (checked !== "ok")
+        return secureResponse(
+          new NextResponse(null, {
+            status: checked === "too_large" ? 413 : 503,
+          }),
+        );
+    }
+  }
   // Reject credential-bearing callback parameters entirely. Email codes are
   // submitted by POST; GET URLs never carry session or recovery authority.
   if (
@@ -60,6 +104,8 @@ export async function middleware(request: NextRequest) {
     });
   }
   for (const kind of ["session", "recovery"] as const) {
+    if (bookingRequest && requestSignal.aborted)
+      return secureResponse(new NextResponse(null, { status: 503 }));
     const base = cookieName(kind, settings.secure);
     if (
       !request.cookies
@@ -67,20 +113,30 @@ export async function middleware(request: NextRequest) {
         .some(({ name }) => name === base || name.startsWith(`${base}.`))
     )
       continue;
-    const client = authClient(settings, kind, {
-      getAll: () => request.cookies.getAll(),
-      setAll: (cookies) => {
-        for (const { name, value, options } of cookies) {
-          request.cookies.set(name, value);
-          updates.set(name, {
-            value,
-            options: { ...options, ...cookieSettings(settings.secure) },
-          });
-        }
+    const client = authClient(
+      settings,
+      kind,
+      {
+        getAll: () => request.cookies.getAll(),
+        setAll: (cookies) => {
+          // The SDK can finish a refresh after the request's bounded await has
+          // ended. Such a completion cannot mutate request or response cookies.
+          if (bookingRequest && requestSignal.aborted) return;
+          for (const { name, value, options } of cookies) {
+            request.cookies.set(name, value);
+            updates.set(name, {
+              value,
+              options: { ...options, ...cookieSettings(settings.secure) },
+            });
+          }
+        },
       },
-    });
+      bookingRequest ? requestSignal : undefined,
+    );
     try {
-      const { error } = await client.auth.getUser();
+      const { error } = bookingRequest
+        ? await authWithinDeadline(() => client.auth.getUser(), requestSignal)
+        : await client.auth.getUser();
       if (error && error.status !== undefined && error.status < 500) {
         for (const { name } of request.cookies.getAll())
           if (
@@ -96,9 +152,13 @@ export async function middleware(request: NextRequest) {
           }
       }
     } catch {
+      if (bookingRequest && requestSignal.aborted)
+        return secureResponse(new NextResponse(null, { status: 503 }));
       /* Protected reads and actions separately verify with Auth. */
     }
   }
+  if (bookingRequest && requestSignal.aborted)
+    return secureResponse(new NextResponse(null, { status: 503 }));
   request.headers.set("x-nonce", nonce);
   request.headers.set("Content-Security-Policy", policy);
   const response = secureResponse(
@@ -113,6 +173,9 @@ export const config = {
   // Stable since Next 15.5; the pinned SDK reads Node runtime metadata.
   runtime: "nodejs",
   matcher: [
+    // Actions can be posted to another page and forwarded to their real worker.
+    // Keep ordinary legacy requests outside the new action deadline unchanged.
+    { source: "/:path*", has: [{ type: "header", key: "next-action" }] },
     "/signup",
     "/login",
     "/verify",
@@ -124,5 +187,8 @@ export const config = {
     "/dashboard/:path*",
     "/auth/:path*",
     "/admin/:path*",
+    "/api/booking/:path*",
+    "/:citySlug/:shopSlug",
+    "/:citySlug/:shopSlug/book",
   ],
 };

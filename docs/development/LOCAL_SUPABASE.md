@@ -189,3 +189,16 @@ may reconstruct only its new owned disposable target. This does not enable
 migrations, seeds, Auth, or shop data in `maw3ady-local-65db96c`; this persistent
 configuration and its data remain unchanged. Fictional locations exist only in
 the disposable acceptance fixture phase.
+
+## Local pg-meta patch — 2026-11-11
+
+The existing pg-meta0.96.6 container now contains the separately approved,
+validated server.js shutdown fix. Final service health/DB access passed and its
+original unless-stopped policy is restored. The base image itself is unchanged.
+This writable-layer patch survives restarting the same container but is lost on
+container recreation, including a CLI stop/start workflow that removes containers.
+After recreation, verify image/file identity before relying on clean shutdown;
+do not silently reapply the patch. Packaging or another activation needs a
+separate reviewed decision. The one-use two-stop approval is consumed.
+See the [local patch manifest](../../.supabase/pg-meta-activation-20261111-01/LOCAL_PATCH_MANIFEST.json)
+and [completed activation report](../../.supabase/pg-meta-activation-20261111-01/FINAL_REPORT.md).

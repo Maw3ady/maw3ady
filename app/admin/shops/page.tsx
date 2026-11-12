@@ -22,6 +22,7 @@ export default async function ShopQueue({
   const queue = invalid ? null : await loadReviewQueue(cursor);
   return (
     <main id="main-content" className="account-main" tabIndex={-1}>
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Full navigation discards the private queue and rechecks current admin authority. */}
       <a href="/admin">{copy.admin}</a>
       <h1>{copy.title}</h1>
       <p>{copy.boundary}</p>

@@ -152,10 +152,20 @@ export async function startAccountRuntime({
   state,
   apiUrl,
   anonKey,
+  serviceRoleKey,
   sourceHashes,
   record,
 }) {
   assert(state.application);
+  assert.equal(Boolean(serviceRoleKey), Boolean(state.booking));
+  if (serviceRoleKey) {
+    const target = new URL(apiUrl);
+    assert.equal(target.origin, `http://127.0.0.1:${state.ports[1]}`);
+    assert.equal(
+      JSON.parse(Buffer.from(serviceRoleKey.split(".")[1], "base64url")).role,
+      "service_role",
+    );
+  }
   const appdir = targetDirectory(state.project);
   assert.equal(await fs.realpath(path.dirname(appdir)), path.dirname(appdir));
   const build = path.join(root, ".next");
@@ -244,7 +254,7 @@ export async function startAccountRuntime({
         /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|(?:access_token|refresh_token|token_hash|password)\s*[=:]\s*[^\s,]+/i;
       assert(
         !sensitive.test(output) &&
-          !values
+          ![serviceRoleKey, ...values]
             .filter((value) => typeof value === "string" && value.length >= 6)
             .some((value) => output.includes(value)),
         "Sensitive value appeared in application diagnostics (output suppressed)",
@@ -378,12 +388,16 @@ export async function startAccountRuntime({
       appdir,
       port: state.ports[5],
       config,
+      booking: Boolean(state.booking),
       settings: {
         MAW3ADY_APP_ORIGIN: appUrl,
         MAW3ADY_SUPABASE_URL: apiUrl,
         MAW3ADY_SUPABASE_ANON_KEY: anonKey,
         MAW3ADY_AUTH_SECRET: randomBytes(32).toString("base64url"),
         MAW3ADY_LOCAL_AUTH: "true",
+        ...(serviceRoleKey
+          ? { MAW3ADY_SUPABASE_SERVICE_ROLE_KEY: serviceRoleKey }
+          : {}),
       },
     });
     await ready;

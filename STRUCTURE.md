@@ -500,3 +500,6 @@ is explicitly not a completion receipt. No repair or new trace framework exists.
 - `vercel.json`: Git-triggered deployments disabled until separately authorized.
 - `.env.local` and `.supabase/hosted-transition-20261112-01/`: ignored secrets and
   private recovery/evidence; intentionally absent from GitHub.
+- `.supabase/legacy-retirement-20261112-01/`: ignored command receipts, sanitized
+  comparisons/probes and DPAPI-protected legacy test credentials for ISS-026.
+  The maintained incident outcome is in `docs/development/HOSTED_SUPABASE.md`.

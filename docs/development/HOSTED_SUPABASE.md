@@ -125,6 +125,11 @@ privileged key or cookie secret in `NEXT_PUBLIC_*`. This workstation's file is
 already configured with a publishable key, a server-only secret key and a random
 cookie secret. No database password is required by the application.
 
+Legacy API keys are disabled and the exposed legacy signing credential is revoked.
+The historical environment variable names ending in `ANON_KEY` and
+`SERVICE_ROLE_KEY` hold modern publishable and secret keys on this workstation.
+Never recover this environment by restoring a retired legacy credential.
+
 ```powershell
 npm.cmd run dev
 npm.cmd run verify:hosted
@@ -180,8 +185,70 @@ clock gate or security/concurrency assertion was relaxed.
 
 Approved geography is still absent, so normal onboarding/publication fails closed.
 SMTP, isolated staging/acceptance, reviewed backup restoration, release controls,
-the existing dependency findings and ISS-026 remain open. No production readiness
-or public application deployment is claimed.
+the existing dependency findings remain open. ISS-026 is resolved below.
+No production readiness or public application deployment is claimed.
+
+## Legacy credential retirement (ISS-026)
+
+On 2026-11-12 an initial private tool response exposed the legacy JWT signing
+secret while inspecting Management API configuration. The original receipt and
+private baseline remain sensitive historical evidence. The value was never added
+to Git or browser assets. Output handling was corrected to use non-secret
+allowlists. The owner then explicitly authorized retirement, including possible
+reauthentication or reconfiguration of unknown legacy clients.
+
+Fresh inspection confirmed the application used the project's live modern
+publishable and server-only secret keys. The Storage client is guarded by
+`server-only`; identity checks use Supabase `getUser`/`getClaims`, without an
+application copy of the legacy signing secret. There were no deployed Edge
+Functions, database webhooks or Vault secrets. The three cron jobs and inspected
+application functions contained no outbound HTTP credential consumers. GitHub
+remained private with no workflows, hooks or deployments. Unregistered external
+consumers cannot be ruled out by this inventory.
+
+Following Supabase's [signing-key procedure](https://supabase.com/docs/guides/auth/signing-keys)
+and [API-key migration procedure](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys):
+
+1. Confirmed ES256 was already `in_use` and the legacy HS256 key was
+   `previously_used`; no migration or active-key rotation was needed.
+2. Issued one Management API `PUT /api-keys/legacy?enabled=false` and verified
+   `enabled=false` before the dependent operation.
+3. Issued one `PATCH /config/auth/signing-keys/{legacy-id}` with
+   `{"status":"revoked"}`. Its completion and readback confirmed revocation at
+   20:38:29 UTC. All unrelated signing/API key records and local environment bytes
+   remained unchanged. The active ES256 key remained discoverable through JWKS.
+
+Both legacy API keys changed from HTTP 200 to 401 on the same read-only Auth
+settings endpoint. A fresh anonymous HS256 token without a key ID, signed with
+the exposed credential and limited to 120 seconds, reached public RPC validation
+before retirement (400/PT400) and failed afterward (401/PGRST301, no suitable
+verification key). This verifies signing rejection independently of API-key
+deactivation. Probe tokens never represented a user or privileged role and were
+not persisted. Modern publishable-key controls still reached RPC validation;
+modern server-key Storage reads remained HTTP 200.
+
+The initial REST-root probe and the explicit-key-ID token were already rejected
+before retirement, so those results do not prove revocation. Their failed
+baseline assertion is retained. A corrected inventory included all 65 application
+tables; the earlier narrower inventory is also preserved. Raw receipts and the
+DPAPI-protected legacy API credentials used for rejection tests remain ignored.
+
+Post-retirement verification passed all **15 hosted read-only checks** and **7
+loopback application/browser checks**, including private-data denials, server-only
+Storage access, login/code pages, anonymous account navigation, CSRF rejection
+and an application route reaching the hosted RPC. The owned browser and server
+closed normally. Exact credential scanning found no matches in 84 browser assets.
+Auth, Storage and PostgREST configuration fingerprints were identical, as were
+database table/column/function/trigger/grant/policy/role/job/bucket fingerprints,
+all 20 migration records and application row counts. No schema, dependency or
+application-code changes were needed for this retirement.
+
+There were zero hosted Auth users/sessions and Storage objects. No login,
+refresh, MFA, email delivery, receipt mutation or booking scenario was exercised;
+those tests remain part of isolated acceptance under ISS-025. Unknown legacy
+clients may need reconfiguration. **Never reactivate the exposed credential.**
+Keep verification and RLS intact while updating an affected consumer to modern
+keys. No shared Docker/WSL action or public deployment occurred.
 
 ## Recovery and future migrations
 
@@ -193,6 +260,8 @@ fields captured in the private pre-change configuration, after checking for newe
 operator changes. Do not undo the user's Pro upgrade or overwrite SMTP/provider
 credentials. Database corrections require a new reviewed migration; any removal
 of newly created objects requires checking their current data and dependencies.
+Legacy credential retirement is excluded from rollback: do not restore the
+exposed signing credential or re-enable its associated API keys.
 
 For a future migration, first commit it and obtain isolated acceptance. Prepare a
 fresh ignored CLI work directory with `supabase/hosted-config.toml` copied to

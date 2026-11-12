@@ -1064,3 +1064,27 @@ See [OWNER_HOURS_AND_CLOSURES.md](docs/development/OWNER_HOURS_AND_CLOSURES.md) 
 - Preserved every failed transition probe and its corrections. Default SMTP,
   isolated acceptance, release gates and ISS-026 remain explicitly unresolved.
   Local clock failures are historical, separate and unrepaired.
+
+## 2026-11-12 — Exposed legacy Supabase credentials retired (ISS-026)
+
+- Followed the owner's explicit retirement authorization after fresh key and
+  consumer inspection. The application uses live modern publishable/server-only
+  secret keys; ES256 signing was already active. No migration was necessary.
+- Disabled legacy API keys once, verified completion, then revoked only the
+  previously used HS256 signing credential once and verified the resulting state.
+  Unrelated signing/API keys, environment bytes and Auth/Storage settings matched.
+- Both legacy API keys changed from HTTP 200 to 401. Fresh anonymous JWTs signed
+  with the exposed secret changed from RPC input validation to 401/PGRST301;
+  modern controls still passed. Tokens were short-lived, unprivileged and unsaved.
+- Re-ran all 15 safe hosted checks and 7 owned loopback app/browser checks after
+  retirement; both commands exited 0 and normal owned cleanup completed. Scanned
+  84 browser assets for exact credential values with zero matches. Database
+  metadata fingerprints, all 20 migration records and row counts were unchanged.
+- Preserved the original exposure and failed baseline probes in private evidence;
+  no secret value is included in this record. Known consumers were reviewed, and
+  possible unknown-client disruption was explicitly accepted. Never reactivate
+  the exposed credential or weaken JWT verification/RLS as a fallback.
+- Real-session, email, receipt and booking acceptance remain under ISS-025 and
+  require isolated testing. No user/session, fixture, schema or dependency changes,
+  shared Docker/WSL action or public deployment occurred. See the
+  [retirement record](docs/development/HOSTED_SUPABASE.md#legacy-credential-retirement-iss-026).

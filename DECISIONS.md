@@ -573,3 +573,19 @@ TOTP and refresh-rotation requirements. Default SMTP is still for team-only
 exploration; real customer delivery needs custom SMTP. Pro entitlements do not
 authorize buying add-ons, extra compute or a new paid resource automatically.
 All remaining isolated acceptance and release-security gates stay open.
+
+## DEC-092 — Retire the exposed legacy signing credential without fallback
+
+**Date:** 2026-11-12. **Status:** Explicitly authorized and verified.
+
+Disable legacy `anon`/`service_role` API keys and revoke the exposed, previously
+used HS256 signing credential in the existing hosted project. Preserve the active
+ES256 signing key and unrelated modern API keys, data, schema, Auth and Storage
+settings. The owner accepts reauthentication or configuration changes for any
+unknown legacy consumers. Never reactivate the exposed credential or weaken JWT
+verification/RLS to restore compatibility. Reconfigure an affected consumer to
+the supported modern keys and Supabase verification path.
+
+Credential retirement is separate from full Auth/booking acceptance. Preserve the
+original incident and failed probes; publish only sanitized outcomes. See
+[ISS-026](ISSUES.md) and the [retirement record](docs/development/HOSTED_SUPABASE.md#legacy-credential-retirement-iss-026).

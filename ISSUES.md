@@ -26,21 +26,6 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
 - **Resolution criteria:** The isolated tests and delivery evidence pass without
   relaxed assertions; real geography and the wider release gates remain separate.
 
-### ISS-026 ? Legacy JWT signing secret appeared in private tool output
-
-- **Type:** Credential-handling incident; review before accepting real users.
-- **Evidence:** A read-only Management API response included the legacy JWT signing
-  secret and an initial private tool response printed that field. It was not
-  staged, committed, pushed or included in browser assets. Subsequent output uses
-  an explicit non-secret field allowlist. Current application clients use modern
-  publishable/secret API keys, stored only in ignored environment configuration.
-- **Required action:** Treat the private conversation receipt as sensitive. Review
-  legacy-key consumers and plan legacy signing-secret rotation through Supabase's
-  supported controls, with the old/new client impact and session behavior checked.
-  No rotation was performed automatically or inferred from the modern key setup.
-- **Resolution criteria:** Credential exposure is dispositioned and rotation or an
-  explicit reviewed retention decision is recorded; no secret value is published.
-
 ### ISS-001 — Whish merchant access and API maturity
 
 - **Type:** External blocker/risk
@@ -609,6 +594,29 @@ is tracked in [OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).
 - **Evidence:** [BOOKING_SYSTEM.md](docs/development/BOOKING_SYSTEM.md), currently an explicitly incomplete checkpoint rather than final booking acceptance.
 
 ## Closed issues
+
+### ISS-026 — Exposed legacy signing credential retired
+
+- **Incident:** A read-only Management API response included the legacy JWT signing
+  secret and an initial private tool response printed that field. It was not
+  staged, committed, pushed or included in browser assets. Subsequent output uses
+  an explicit non-secret field allowlist. Retain the original receipt as sensitive
+  historical evidence; this resolution does not erase the exposure.
+- **Authorization and outcome, 2026-11-12:** After explicit owner approval and
+  consumer review, disabled both legacy API keys and revoked the previously used
+  HS256 signing credential. ES256 was already active, so no signing migration was
+  needed. Modern publishable/server-only secret keys and the environment file
+  remained unchanged. Never restore the exposed credential as a fallback.
+- **Verification:** Both legacy API keys changed from HTTP 200 to 401. A fresh,
+  short-lived anonymous JWT signed with the exposed credential changed from
+  reaching RPC input validation to 401/PGRST301. Modern controls, all 15 hosted
+  checks and 7 loopback app/browser checks passed. Auth/Storage configuration,
+  schema/grants/RLS fingerprints, migration history and row counts matched.
+- **Limits:** No hosted users or sessions existed. Real login/refresh/MFA, receipt
+  mutation and booking acceptance still require isolated tests under ISS-025.
+  Unknown external legacy consumers cannot be exhaustively identified; their
+  reauthentication/reconfiguration impact was explicitly accepted by the owner.
+  See the [retirement record](docs/development/HOSTED_SUPABASE.md#legacy-credential-retirement-iss-026).
 
 ### ISS-023 — Historical hours browser failures — bounded acceptance disposition
 

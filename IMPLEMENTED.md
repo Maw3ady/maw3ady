@@ -11,6 +11,14 @@ of hosted development. See [hosted results](docs/development/HOSTED_SUPABASE.md)
 **Snapshot date:** 2026-11-12
 **Truth rule:** A capability is implemented only when working code/configuration exists and its required validation has passed.
 
+**Credential incident resolved:** Both hosted legacy API keys are disabled and
+the exposed HS256 signing credential is revoked (ISS-026). Existing ES256 signing
+and modern publishable/server-only secret keys remain unchanged. Retired-credential
+rejection, 15 hosted checks and 7 loopback app/browser checks passed after retirement.
+Auth/Storage settings, database metadata and row counts were preserved. Real-session
+and booking acceptance remain incomplete; see the
+[retirement record](docs/development/HOSTED_SUPABASE.md#legacy-credential-retirement-iss-026).
+
 **Current local availability:** PostgreSQL, the same patched pg-meta container,
 REST, Studio and Kong are restored in order with verified startup, identity,
 health/readiness, connectivity, policies and preservation. Apache remained active

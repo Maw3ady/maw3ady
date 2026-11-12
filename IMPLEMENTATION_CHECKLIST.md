@@ -23,7 +23,8 @@ This checklist is ordered by dependency. Check an item only when implementation 
 - [x] Read-only hosted API and owned loopback browser/application checks passed.
 - [ ] Custom SMTP and real delivery/Auth lifecycle verified on isolated target.
 - [ ] Full isolated booking/security/concurrency acceptance completed.
-- [ ] ISS-026 and backup-restoration/release prerequisites resolved.
+- [x] ISS-026: legacy API keys disabled, exposed signing credential revoked, rejection and modern paths verified.
+- [ ] Backup-restoration and remaining release prerequisites resolved.
 
 ## Global completion rule for every feature
 

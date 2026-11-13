@@ -5,7 +5,9 @@ temporary project was deleted after sanitized evidence retention. The persistent
 project is protected. The [hosted booking report](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
 records 15 passed, 10 partial, two failed and one unrun email lane. Actual email
 delivery, managed HTTP deadline failures and staging remain open. Fresh 21-file
-reconstruction/types/privileges now pass for the approved 1a21647 inputs; the integrated milestone is not complete. Historical Docker/WSL
+reconstruction/types/privileges and corrected genuine fixtures subsequently passed
+on the approved 369d7a3 target; both scoped HTTP diagnostics failed and its exact
+project was deleted within deadline. The integrated milestone is incomplete. Historical Docker/WSL
 maintenance and clock findings remain separate and were not resumed.
 
 This file lists unfinished work in dependency order. Remove or move items only when `IMPLEMENTED.md` and `DONE.md` have been updated with evidence.
@@ -114,8 +116,8 @@ its former pending-checkpoint item has been removed from unfinished work.
 7. Resolve the unchanged managed booking read/mutation and hours lock-timeout
    failures and provider-dependent email acceptance before claiming full
    integrated acceptance. Fresh 21-file reconstruction now passes on the frozen
-   1a21647 inputs; the diagnostic fixture prerequisite is corrected offline and still needs
-   separately authorized live verification. The [B1–B10/C01–C22 ledger](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
+   1a21647 inputs; the corrected fixture prerequisite subsequently passed on 369d7a3, while both
+   scoped HTTP diagnostics failed. The [B1–B10/C01–C22 ledger](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
    records passed components, failed gates and pending checks.
    The older private schedule-fit preview remains a separate, narrower result.
 8. Demonstrate the complete first vertical slice in separately authorized staging
@@ -227,10 +229,12 @@ distinguishes source-bound passed components, failed gates and pending delivery.
    without inferring ordering from provider/workstation timestamps. Its subsequent
    approved 1a21647 execution passed reconstruction/types/privileges/readiness, then
    failed ordinary fixture shop creation with HTTP503/PT503. Both diagnostic gates
-   were unrun and its exact target was deleted. The offline catalog correction and
-   actual-path regression are now complete. Prepare a new concrete proposal and
-   obtain separate approval before live verification of the corrected setup;
-   see the [fixture review](docs/development/HOSTED_FIXTURE_SETUP.md).
+   were unrun and its exact target was deleted. The corrected fixture setup then
+   passed in the separately approved 369d7a3 attempt, whose read and mutation
+   diagnostics failed again; its exact target is also deleted. Review the updated
+   provider-support package for correlated request/deadline/completion evidence;
+   any further paid attempt requires a new concrete proposal and approval.
+   See the [fixture review](docs/development/HOSTED_FIXTURE_SETUP.md).
    No replacement or automatic replay is authorized. Explaining the historical timestamp
    still needs provider evidence, but is not the ownership prerequisite. Provider
    drain must precede fault removal/recovery/terminal no-write claims, not the

@@ -1,9 +1,10 @@
 # Managed HTTP deadline investigation and verification proposal
 
-Status: the latest approved coordinator execution passed fresh 21-migration/types/
-privilege/readiness checks, then stopped at ordinary shop-creation fixture setup
-with HTTP 503 / PT503. Read and selected booking diagnostics were unrun, and the
-exact project was deleted within its deadline. See the [execution closeout](HOSTED_DIAGNOSTIC_COORDINATOR.md#approved-execution-at-1a21647---closed-after-fixture-prerequisite-failure).
+Status: the latest approved 369d7a3 execution passed fresh 21-migration/types/
+privilege/readiness checks and corrected genuine fixture setup. Both intended
+HTTP diagnostics ran and failed: read 503/PGRST002 at 16.260s and mutation
+TimeoutError/code 23/no response at 30.005s. Fault protection stayed until verified
+within-deadline disposal. See the [execution closeout](HOSTED_DIAGNOSTIC_COORDINATOR.md#approved-execution-at-369d7a3---both-diagnostics-failed-disposal-verified).
 **All three historical hosted failures remain open**. The earlier f14dc7d setup
 failure and consumed approval remain recorded below.
 No product/SQL fix is established. Original database/client deadlines, error
@@ -509,3 +510,41 @@ ID `01a1d6c6-4f55-738f-8a48-2fb4f00b6c67` at `2026-11-13T21:18:03.109Z` and the
 new direct-created project's earlier provider timestamp. Keep the existing
 request-redispatch, effective-deadline and correlated-completion questions
 separate from this fixture prerequisite. The support package is not sent.
+
+## Fresh 369d7a3 evidence for the unsent provider-support package
+
+The [approved closeout](HOSTED_DIAGNOSTIC_COORDINATOR.md) adds fresh evidence from
+owned/deleted project `hhjeosqdzumxekiyvdit` after all 21 migrations, qualified types,
+privileges, readiness and corrected genuine fixtures passed. Both assertions failed:
+
+- Read `POST /rest/v1/rpc/bookable_availability`, 2026-11-13T22:12:27.935Z,
+  request ID `01a1d6f8-208c-75e6-a91f-e32c5b0ddb83`: one client dispatch,
+  complete503/PGRST002 response in 16,260.0482ms, no abort. Retained ERR_ASSERTION
+  does not name the individual barrier/response/timing predicate. Duration exceeds
+  the unchanged 8,500ms upper bound independently of that missing detail.
+- Final `POST /rest/v1/rpc/booking_command`,22:12:45.604Z: one client dispatch,
+  no HTTP status/request ID; headers wait aborted at 30,005.0324ms with
+  TimeoutError/code 23. Outer diagnostic elapsed30,156ms. Database outcome uncertain.
+  The request-scoped after-receipt-insert 12s sleep fault stayed until disposal.
+- Ninety-eight bounded observer samples showed PgSleep rows for three PIDs, each
+  with observed query ages below 10s. Filtering used application/query text, not an
+  HTTP request correlation key. This is not proof of redispatch, rollback or drain.
+
+Ask support to correlate the read request ID and mutation UTC/project window:
+whether/how one HTTP dispatch can produce multiple backend executions; which
+database deadline actually applied to each execution; how PGRST002/schema-cache
+recovery interacts with dispatch and cancellation; and what request-correlated
+completion evidence can establish all execution attempts have ended before fault
+removal, exact-key recovery or terminal no-write acceptance. Do not assume the
+three observed PIDs belong to the same request without provider evidence.
+
+Catalogs showed function availability statement_timeout 5s, booking 10s/lock 5s,
+anon role3s, authenticated 8s, authenticator 8s/lock 8s. These configuration values
+alone do not establish effective request deadlines. Provider creation metadata
+21:26:15.896131Z preceded local POST22:09:12.091Z; its cause remains unknown.
+
+The target was deleted and absence verified 22:13:18.904Z, within the deadline.
+There was no recovery or state-after assertion. Hours65 was excluded. Original
+historical failures, the earlier fixture503 and timing qualifications remain.
+The package is ready for user review and has **not** been sent. No further paid
+attempt is authorized; provider-correlated evidence is the next justified action.

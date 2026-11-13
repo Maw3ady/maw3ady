@@ -603,3 +603,8 @@ is explicitly not a completion receipt. No repair or new trace framework exists.
   regression sensitivity and explicit historical evidence applicability.
 - `.supabase/fixture-bootstrap-review-20261113-01/`: ignored offline checks, baseline
   and ordering failures, historical retention verification, review and publication evidence.
+
+- `.supabase/managed-http-fixture-20261113-01/`: ignored approved 369d7a3 execution,
+  successful corrected fixtures, two failed HTTP diagnostics, bounded observer
+  evidence, retained protection, verified exact disposal and sanitized closeout.
+  Private Management input is removed after absence; latches/evidence remain.

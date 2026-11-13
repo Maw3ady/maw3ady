@@ -1057,3 +1057,17 @@ inputs are unchanged: their successful isolated evidence remains historical and
 source-applicable, while any future target must rerun those gates and readiness.
 The original lane ledger, three managed failures and separate fixture503 remain
 unchanged; actual email delivery and staging are still pending.
+
+## Approved369d7a3 diagnostic closeout
+
+Fresh 21/types/privileges/readiness and corrected genuine fixture setup passed on
+the single owned target. Both intended diagnostics ran: read 503/PGRST002 in
+16,260.0482ms (generic ERR_ASSERTION; individual predicate not retained), then one
+booking mutation with TimeoutError/code 23/no HTTP response in 30,005.0324ms. Both
+response assertions failed. No business/HTTP assertion was weakened. The mutation
+outcome remains uncertain; fault and scheduler protection stayed until disposal.
+No recovery/terminal no-write/hours65 acceptance occurred. Exact target absence
+was verified 22:13:18.904Z within the conservative deadline after evidence retention;
+protected project and preview were preserved. This approval is consumed. The
+historical lane ledger and failures remain; email delivery/staging are pending.
+See the [detailed closeout](HOSTED_DIAGNOSTIC_COORDINATOR.md).

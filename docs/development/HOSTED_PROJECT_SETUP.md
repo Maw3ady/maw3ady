@@ -179,3 +179,10 @@ The reviewed creation/ownership components are unchanged. The separate
 geography transaction before ordinary owner creation, after independent gates.
 It adds actual-path offline coverage without asserting a live database branch
 for the retained PT503. Previous approval is consumed; no new creation is authorized.
+
+The subsequent single approved 369d7a3 execution passed creation/ownership/setup,
+fresh 21/type/privilege checks and the corrected genuine fixtures. Both HTTP
+diagnostics then failed; exact disposal passed with fault protection retained.
+This verifies the setup correction for that target, not the original PT503 branch
+or provider timestamp cause. See the [closeout](HOSTED_DIAGNOSTIC_COORDINATOR.md).
+No further creation is authorized; all earlier receipts remain historical.

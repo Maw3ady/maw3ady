@@ -5,7 +5,9 @@ temporary project was deleted after sanitized evidence retention. The persistent
 project is protected. The [hosted booking report](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
 records 15 passed, 10 partial, two failed and one unrun email lane. Actual email
 delivery, managed HTTP deadline failures and staging remain open. Fresh 21-file
-reconstruction/types/privileges subsequently passed on the approved 1a21647 target; the integrated milestone is not complete. Historical Docker/WSL
+reconstruction/types/privileges and corrected genuine fixtures subsequently passed
+on the approved 369d7a3 target; both scoped HTTP diagnostics failed and its exact
+project was deleted within deadline. The integrated milestone is incomplete. Historical Docker/WSL
 maintenance and clock findings remain separate and were not resumed.
 
 This checklist is ordered by dependency. Check an item only when implementation and required evidence exist. Documentation-only completion belongs in `DONE.md`, not as proof that a feature works.
@@ -55,8 +57,9 @@ This checklist is ordered by dependency. Check an item only when implementation 
 - [x] Correct the missing fictional catalog prerequisite after independent gates;
   exercise real fixture orchestration offline, missing/wrong-order sensitivity,
   rollback/stop/disposal and focused independent review. This is not hosted acceptance.
-- [ ] Verify the corrected fixture path live only after a new concrete proposal
-  and separate approval; previous project authorization is consumed.
+- [x] Execute separately approved 369d7a3 once: corrected genuine fixtures passed;
+  both intended HTTP diagnostics ran and failed. Retain fault/evidence, perform
+  exact disposal within deadline and preserve the preview. Approval consumed.
 - [ ] Resolve all three original managed HTTP failures and prove terminal no-write
   and correlated backend drain on a separately authorized disposable target. The earlier
   [f14dc7d attempt](docs/development/MANAGED_HTTP_DEADLINES.md) stopped before

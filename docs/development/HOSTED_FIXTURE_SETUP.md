@@ -1,8 +1,10 @@
 # Hosted diagnostic fixture correction
 
-This is an offline correction after the published `cc8929fa` closeout. No new
-project or hosted request was made. The previous single-attempt approval is
-consumed; this candidate has no spending authorization.
+This records the offline correction after published `cc8929fa`. A subsequent
+separate approval executed this candidate once: corrected fixture setup passed,
+both HTTP diagnostics failed, and exact disposal passed. See the
+[369d7a3 closeout](HOSTED_DIAGNOSTIC_COORDINATOR.md). That approval is now consumed;
+this document grants no further spending authorization.
 
 ## Established defect and historical limit
 
@@ -104,9 +106,9 @@ and readiness. The old readiness pass is specific to its target/time. No fresh
 browser/build, Docker reset, integration database or hosted acceptance is claimed
 by this tooling-only correction. The existing app and local preview are unchanged.
 
-Live verification is still needed to show this corrected setup reaches scoped
-reads and the final mutation against Supabase. It would not retroactively prove
-the deleted target's PT503 branch. Request-correlated provider evidence would be
+The subsequent approved 369d7a3 run verified that corrected setup reaches scoped
+reads and the final mutation against Supabase; both response assertions failed.
+This does not retroactively prove the prior deleted target's PT503 branch. Request-correlated provider evidence would be
 needed for that attribution and the separate historical HTTP/timestamp questions.
 No provider answer is needed to justify the demonstrated offline dependency fix.
 The provider-support package remains prepared and unsent.

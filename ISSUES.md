@@ -5,7 +5,9 @@ temporary project was deleted after sanitized evidence retention. The persistent
 project is protected. The [hosted booking report](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
 records 15 passed, 10 partial, two failed and one unrun email lane. Actual email
 delivery, managed HTTP deadline failures and staging remain open. Fresh 21-file
-reconstruction/types/privileges now pass for the approved 1a21647 inputs; the integrated milestone is not complete. Historical Docker/WSL
+reconstruction/types/privileges and corrected genuine fixtures subsequently passed
+on the approved 369d7a3 target; both scoped HTTP diagnostics failed and its exact
+project was deleted within deadline. The integrated milestone is incomplete. Historical Docker/WSL
 maintenance and clock findings remain separate and were not resumed.
 
 Use stable IDs. Close an issue only when its resolution criteria are met and evidence is added.
@@ -21,8 +23,9 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
 - **Required action:** Securely configure an existing SMTP provider, then verify
   delivery and Auth lifecycle on a separately authorized isolated target. Resolve
   the unchanged managed booking read/mutation and hours lock-timeout failures
-  below and the new fixture prerequisite; obtain staging evidence under separate
-  scope. Fresh 21-file reconstruction/types/privileges pass on the 1a21647 inputs. SQL06 passes all 50 booking groups / 60 observed races on Node 20, and
+  below; the fixture prerequisite is now corrected and verified on 369d7a3.
+  Obtain staging evidence under separate scope. Fresh 21-file reconstruction/
+  types/privileges pass on the 1a21647 and 369d7a3 inputs. SQL06 passes all 50 booking groups / 60 observed races on Node 20, and
   genuine-session privacy, browser, receipt and scheduler components are recorded
   individually in the hosted report. Do not use the persistent project for
   disposable fixtures. No replacement target or authorization extension is granted.
@@ -150,8 +153,12 @@ fictional catalog after independent checks and before genuine fixture setup.
 The actual coordinator/helper regression rejects the original omission and
 incorrect ordering, and checks rollback/stop/disposal on insertion failure.
 No executable correction was made during the historical frozen execution.
-Live verification of this correction remains pending; no live PT503 branch or
-original deadline cause is established. See [fixture correction](docs/development/HOSTED_FIXTURE_SETUP.md).
+The separately approved 369d7a3 run now verifies this fixture correction live.
+Its read diagnostic failed503/PGRST002 at 16,260.0482ms; its single final mutation
+aborted with TimeoutError/code 23 at 30,005.0324ms and uncertain database outcome.
+Neither the prior PT503 branch nor original deadline causes are established.
+Hours65 remains separate/unrun. Exact disposal and fault retention passed; this
+new approval is consumed. See [fixture correction](docs/development/HOSTED_FIXTURE_SETUP.md).
 
 Retention, one exact DELETE, within-deadline absence, protected-project presence
 and all owned-command exits passed. The later audit helper's virtual owner-claim

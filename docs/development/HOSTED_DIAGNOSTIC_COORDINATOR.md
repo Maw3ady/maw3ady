@@ -1,9 +1,10 @@
 # Executable managed diagnostic coordinator
 
-Current outcome: the approved 1a21647 execution passed reconstruction/types/privileges
-and readiness, then failed the ordinary shop-creation fixture prerequisite. Its
-exact project was deleted within the deadline. See the execution closeout below;
-the one-project approval is consumed.
+Current outcome: the approved 369d7a3 execution passed reconstruction/types/privileges,
+readiness and corrected genuine fixture setup. Both scoped HTTP diagnostics ran
+and failed their original response assertions. The exact project was deleted
+within the deadline after retention, with no recovery. See the latest closeout
+below. This approval and all previous one-project approvals are consumed.
 
 This is an offline implementation from published checkpoint
 `901e41329eec0c769bb76535fde5f5d3e4f91413`. It does not resolve the three historical
@@ -281,3 +282,86 @@ The current candidate manifest supersedes the executed candidate for future
 review only. Its new fingerprint is not covered by the consumed approval.
 The old command inputs/nonce/window above remain historical and must not be
 replayed. No new paid attempt is proposed or authorized by this offline change.
+
+## Approved execution at 369d7a3 - both diagnostics failed, disposal verified
+
+The user approved one execution of
+`369d7a3ded86dd4a2b72f0128b54bd3ca56083ba`, frozen 408-input fingerprint
+`684a74b63ba7bed8b43c13dcc06f0b1b129fadd19c70fc8e97561d859cf5dee2`,
+Micro/eu-west-1 and up to USD 1 total including usage/tax. Current organization
+quote and official pricing remained $10/month / $0.01344/hour. The reviewed
+$0.25 conservative estimate was unchanged; actual invoiced cost remains unknown
+and no provider-enforced cap is claimed. The original creation ceiling of
+2026-11-15T20:00:00Z and absolute deletion ceiling of 2026-11-16T00:00:00Z remained.
+The frozen manifest's preparation-time false authorization flags were not edited;
+the new explicit v2 approval bound this exact published commit and fresh nonce.
+
+The first local wrapper invocation stopped with a Python encoding-header
+SyntaxError before any module statement, Node child, launch intent or creation.
+That failed copy and receipt are retained. A byte-preserving copy of the existing
+wrapper corrected only this ignored local file; tracked candidate inputs were
+unchanged. This was not an uncertain creation or a replay of a paid attempt.
+
+Exactly one new project, `hhjeosqdzumxekiyvdit`, was created from local POST start
+`2026-11-13T22:09:12.091Z`, with direct 201 ownership receipt and exact readbacks.
+Provider createdAt was `2026-11-13T21:26:15.896131Z`; its cause remains unknown.
+The conservative work cutoff was **2026-11-14T00:26:15.896Z**, and deletion limit
+**2026-11-14T01:26:15.896Z**. Ownership relied on the direct-response/before-inventory
+chain, not timestamp ordering. No replacement or extension occurred.
+
+| Intended stage | Actual result |
+| --- | --- |
+| Creation/setup/attestation | Passed exact ownership, Micro/no-add-on, scoped Auth/key configuration and fresh attestation in the original process/lease. |
+| Fresh reconstruction/types | Passed all 21 committed migrations, version tracking, final dry-run and five deliberate SQLSTATE 22012 rollback probes. Application schema types match; provider-only PostgrestVersion qualification remains committed 14.5 versus isolated 14.18. |
+| Receipt privileges | Passed receipt-role validator execution, invalid-text rejection and ordinary API-role denial. |
+| Readiness | Passed 97 same-session samples over 101.2601305 seconds and Auth Date consistency. This does not prove host synchronization or backend drain. |
+| Corrected catalog/genuine fixtures | Passed fresh-only catalog transaction, actual account/MFA/shop/service/staff/schedule/customer/resource/add-on/publication setup. Reached configured deadline reads and both selected diagnostics. This verifies the correction here, not the deleted prior target's PT503 branch. |
+| Lock/read diagnostic | Ran once; HTTP503/PGRST002 after 16,260.0482ms, complete response/no abort. `responseAssertion: failed`, `ERR_ASSERTION`. The receipt does not identify which individual barrier/response/timing predicate threw; the observed request duration independently exceeds8,500ms. |
+| Ordinary positive read | Completed as the prerequisite for slot/quote extraction, pre-state hashes and final mutation preparation; it is not a retry of the failed request or backend-drain proof. |
+| Final booking mutation | Fault committed, one client dispatch, then TimeoutError/code 23 while waiting for headers at 30,005.0324ms; no HTTP status or response request ID. Outer diagnostic elapsed30,156ms, response assertion failed. Database outcome remains uncertain. |
+| Quarantine/disposal | Fault retained, scheduler stayed paused, no recovery or terminal no-write claim. Evidence retained before one exact DELETE; absence independently verified within deadline. |
+
+The read request began `2026-11-13T22:12:27.935Z`, correlation ID
+`01a1d6f8-208c-75e6-a91f-e32c5b0ddb83`. The final mutation began
+`2026-11-13T22:12:45.604Z`; `dispatchCalls: 1`, `signalAborted: true`.
+The existing catalog records showed availability function statement_timeout 5s,
+booking function statement_timeout 10s/lock_timeout 5s; anon role3s,
+authenticated 8s and authenticator 8s/lock_timeout 8s. Catalog configuration does
+not establish the effective deadline of an individual PostgREST request.
+
+The 98 bounded observer samples included PgSleep observations for three backend
+PIDs, with observed query ages below 10 seconds. These samples were selected by
+application/query text and were not tied to an HTTP request ID. They do not prove
+provider redispatch, commit, rollback, cancellation propagation or complete drain.
+No fault removal, state-after/no-write assertion or exact-key recovery followed.
+The original booking39 read/mutation failures remain historical; this adds two
+fresh failed diagnostics. Hours65 was excluded and remains unresolved separately.
+
+Actual coordinator process exit was **2** with `runnerFailed: false`, both
+`responseAssertion: failed`, and `acceptance: incomplete`. This means the
+diagnostic-only orchestration reached cleanup, not that either HTTP gate passed.
+The earlier local Python parser exit1 is a separate failure before Node launch.
+
+Before DELETE, 16 setup/ownership entries and 44 run files were retained; the 47-file
+run-final and 65-file coordinator-final inventories also rehash without mismatch.
+DELETE intent was 22:13:16.082Z; success returned 22:13:18.807Z; absence/protected
+presence was verified 22:13:18.904Z, 246,813.0566ms after local POST start, with
+`deadlineStatus: within` and original monotonic proof available. Independent
+connector inventory listed only healthy protected `jaqeqcybxbknzmnlvfhu`.
+All36 owned children plus coordinator 1492/wrapper 29164 exited. The original
+preview31724/34036 and loopback listener remain; `.env.local` is unchanged.
+
+A post-disposal audit first hit sandbox PermissionError on its deliberately
+ACL-restricted private input. That failure is retained; the same audit completed
+with authorized OS permissions without weakening the ACL. Only this attempt's
+private Management input was then removed. Creation/target latches and sanitized
+evidence remain under `.supabase/managed-http-fixture-20261113-01/`.
+
+No product, migration, type, dependency or assertion changed during execution.
+Prior offline checks remain source-applicable; this closeout is documentation
+only, not a new local regression/build run. No protected write or persistent
+migration query/application, Docker/WSL maintenance or public deployment occurred.
+Email delivery and staging remain pending. The approval is consumed. The next
+justified action is review of the updated, unsent provider-support package for
+request-correlated dispatch/deadline/completion evidence; no automatic rerun or
+new paid project is authorized.

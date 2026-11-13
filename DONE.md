@@ -1339,3 +1339,23 @@ The provider-support package and one approval-only hosted proposal are in docs/d
   typecheck and formatting pass; full suite65files/366tests passes with two workers.
   The first full parallel invocation's coordinator-child failure at its process
   limit is retained separately; all process and HTTP deadlines are unchanged.
+
+## 2026-11-13 - Approved369d7a3 diagnostic lifecycle and qualified closeout
+
+- Executed one Micro/eu-west-1 target under renewed USD 1 authority, unchanged
+ 408-input candidate and original conservative 3h/4h/absolute deadlines.
+- Fresh 21 reconstruction/rollback probes, qualified types, receipt privileges,
+ readiness and corrected genuine fixture setup passed. Both intended diagnostics
+ ran and failed: read 503/PGRST002 16.260s; final mutation TimeoutError/code 23/no response
+ 30.005s with uncertain database outcome. No business/deadline assertion changed.
+- Fault and scheduler stayed protected; no recovery/terminal no-write/hours65
+ probe followed. Retained16 setup / 44 pre-delete / 47 run-final / 65 outer-final entries
+ rehash. One exact DELETE and independent absence/protected-presence verification
+ passed within deadline; coordinator/wrapper/all 36 children exited; preview remains.
+- The pre-Node wrapper encoding failure and post-disposal sandbox credential-read
+ failure are retained separately from the two hosted diagnostic failures. Only
+ the exact private Management input was removed after verified absence.
+- Approval is consumed. The updated provider-support package is unsent; email
+ delivery/staging and the integrated milestone remain incomplete. This closeout
+ changes documentation only and preserves all executed candidate inputs.
+ See [coordinator closeout](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md).

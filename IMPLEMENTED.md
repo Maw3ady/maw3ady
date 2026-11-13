@@ -5,7 +5,9 @@ temporary project was deleted after sanitized evidence retention. The persistent
 project is protected. The [hosted booking report](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
 records 15 passed, 10 partial, two failed and one unrun email lane. Actual email
 delivery, managed HTTP deadline failures and staging remain open. Fresh 21-file
-reconstruction/types/privileges now pass for the approved 1a21647 inputs; the integrated milestone is not complete. Historical Docker/WSL
+reconstruction/types/privileges and corrected genuine fixtures subsequently passed
+on the approved 369d7a3 target; both scoped HTTP diagnostics failed and its exact
+project was deleted within deadline. The integrated milestone is incomplete. Historical Docker/WSL
 maintenance and clock findings remain separate and were not resumed.
 
 **Snapshot date:** 2026-11-13
@@ -618,9 +620,17 @@ The approved 1a21647 coordinator execution now supplies fresh 21-migration
 reconstruction, generated application-schema type equality, receipt-role privilege
 and bounded hosted readiness evidence. It stopped at the ordinary shop-creation
 fixture RPC (HTTP 503/PT503, 1,509.9998 ms); both HTTP deadline diagnostics remain
-unrun. The source-identified missing fictional catalog prerequisite is now corrected
-and covered offline through the real fixture path; live verification remains
-pending. No product or historical deadline fix is claimed. Exact-project cleanup passed
+unrun in that earlier attempt. The source-identified catalog prerequisite was
+corrected and covered offline, then separately verified on the approved 369d7a3
+project. Both scoped HTTP diagnostics ran there and failed; no product or
+historical deadline fix is claimed. Exact-project cleanup passed
 after retention; scheduler jobs stayed paused until disposal. The approval is
 consumed, all owned commands exited and the requested preview remains running.
 See the [qualified closeout](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md).
+
+The latest [369d7a3 closeout](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md)
+adds fresh 21/types/privileges/readiness and genuine fixture success, followed by
+read 503/PGRST002 at 16.260s and an uncertain mutation TimeoutError/code 23 at 30.005s.
+Fault/scheduler protection remained until verified within-deadline disposal.
+Both response assertions failed; email, staging, terminal no-write/recovery and
+hours65 remain pending/unrun. This approval is consumed; the preview is preserved.

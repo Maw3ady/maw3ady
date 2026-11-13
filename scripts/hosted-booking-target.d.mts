@@ -36,6 +36,10 @@ export function authorizeCreationDisposal(
   proof: unknown,
   approval: unknown,
 ): Omit<HostedTarget, "credentials">;
+export function authorizeReceiptDisposal(
+  manifest: unknown,
+  approval: unknown,
+): Omit<HostedTarget, "credentials">;
 export function assertDiagnosticTarget(
   target: unknown,
 ): Omit<HostedTarget, "credentials">;

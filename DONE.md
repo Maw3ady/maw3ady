@@ -1261,3 +1261,34 @@ The provider-support package and one approval-only hosted proposal are in docs/d
   No new approval is requested or implied. The three managed HTTP failures,
   fresh21 verification, actual email delivery and staging remain incomplete.
   Provider-support package stays unsent; no Docker/WSL work or deployment occurred.
+
+## 2026-11-13 ? Executable same-process managed diagnostic coordinator (offline)
+
+- Started from verified local/actual remote `901e41329eec0c769bb76535fde5f5d3e4f91413`;
+  kept the existing owned preview running at `http://127.0.0.1:3000`.
+- Completed explicit creation/setup/attestation/runner/disposal, original elapsed
+  leases, irreversible surrender, strict source/commit/pricing and credential
+  binding, caller-signal preservation, and credential-free interrupted cleanup.
+  No creation/configuration/business mutation/DELETE is automatically replayed.
+- Independent review closed error-retention deletion gating, strict sanitized
+  input and pricing/commit binding, caller abort propagation, late/unknown cleanup
+  reporting and immutable reconciliation evidence. Repeated GET-only cleanup
+  after a genuine child-owner exit rehashes every prior retention manifest.
+- Local gates: 65 files / 366 tests; 19 integrated coordinator scenarios,
+  29 creation scenarios and the unchanged 18 diagnostic scenarios; lint,
+  typecheck and formatting pass. The earlier pre-harness EPERM and setup
+  return-shape test failure are retained; the corrected full suite passes.
+- Frozen 407-input fingerprint `c2e57edd2fe6d41236cdae3b8748dc965e34b7b3b06cac5ba6872fd53651cb04`; 13 executable inputs changed.
+  All 21 migrations, types, product and dependency inputs and original booking
+  assertions remain unchanged. No new build/reset/hosted acceptance is claimed;
+  prior product evidence applies only to identical inputs with its qualifications.
+- [Runnable proposal](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md): one new
+  Micro/eu-west-1 target, $0.25 conservative estimate, requested $1 total including
+  usage/tax; work stops by +3h and retained exact-target cleanup completes by +4h.
+  Earlier provider metadata shortens those bounds. New paid approval is required.
+- No provisioning, hosted write, fixtures, migrations, protected-project change,
+  Docker/WSL maintenance or deployment occurred. Booking39 read, booking39 mutation
+  and hours65 remain separately failed/open; fresh21, email and staging pending.
+  Provider support package unsent. Evidence is ignored under
+  `.supabase/coordinator-review-20261113-01/`; pending approval is false and no
+  Management credential input was created for the proposed attempt.

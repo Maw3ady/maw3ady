@@ -1013,3 +1013,12 @@ including all three failed managed gates and the unrun diagnostic workload.
 The existing local frontend was started for user inspection using unchanged hosted
 configuration; no forms, fixtures, migrations or hosted settings were changed by
 the agent. Local setup tests do not add a hosted acceptance pass.
+
+## Offline coordinator continuation from 901e413
+
+The [complete executable coordinator](HOSTED_DIAGNOSTIC_COORDINATOR.md) now
+connects reviewed v2 creation and setup to the diagnostic runner/disposer in the
+same process, with offline lifecycle regressions and independent review. This
+changes setup/tooling only. The lane ledger and all three historical HTTP failures
+remain unchanged; fresh21/types/privileges and read/mutation provider verification
+require a newly approved project. Email delivery and staging remain pending.

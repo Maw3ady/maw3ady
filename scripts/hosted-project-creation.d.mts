@@ -17,6 +17,17 @@ export interface ProjectDetail extends CreatedProject {
   };
 }
 export const consumedDiagnosticProject: string;
+export function approvalCheck(approval: unknown, now: number): void;
+export function creationLeaseRemaining(
+  lease: object,
+  proof: unknown,
+  approval: unknown,
+): number;
+export function surrenderCreationLease(lease: object): Promise<void>;
+export function creationDisposalClock(lease: object): {
+  elapsedMs: number | null;
+  beforeDeadline: boolean | null;
+};
 export function normalizeProjectReference(body: unknown): string;
 export function normalizeProjectIdentity(body: unknown): ProjectIdentity;
 export function normalizeCreateProject(body: unknown): CreatedProject;

@@ -1,5 +1,9 @@
 # Hosted diagnostic setup corrections
 
+Current continuation: the missing same-process executable is implemented and tested
+offline in [the coordinator report and new proposal](HOSTED_DIAGNOSTIC_COORDINATOR.md).
+The sections below retain the setup-checkpoint evidence; no new paid run is authorized.
+
 Status: prepared and tested offline from published checkpoint
 `6c5e50e83762ee2833cacce97ac7c92c54df19e3`. No new project, spending, migration,
 fixture, Auth configuration, protected-project write or deployment is authorized
@@ -132,7 +136,7 @@ two-worker setting, plus lint and typecheck. Independent review closed the late
 POST window, error attribution, ancestor validation and partial-failure retention
 findings. No test double is provider evidence.
 
-The new [source manifest](MANAGED_HTTP_CANDIDATE.json) pins404 executable/configuration
+The new [source manifest](https://github.com/Maw3ady/maw3ady/blob/901e41329eec0c769bb76535fde5f5d3e4f91413/docs/development/MANAGED_HTTP_CANDIDATE.json) pins404 executable/configuration
 inputs and10 changed executable inputs from6c5, with all21 migrations unchanged.
 Its fingerprint is
 `f18eadd852ba0f3ad48ae3c8a5582adf0bc5631f16efdc27ae45e846866c5dd0`.
@@ -160,7 +164,8 @@ completion. Such guarantees remain necessary before removing fault protection,
 recovering an uncertain mutation or claiming terminal no-write acceptance; they
 are not a blanket prerequisite for independent reconstruction/read diagnostics.
 
-Another attempt requires a concrete reviewed same-process coordinator, exact new
-candidate/approval inputs, current pricing, a new single-project spending/window
-approval and verified cleanup controls. This task does not request or grant that
-approval. Email delivery, staging and the original managed failures remain open.
+The subsequent coordinator implementation completes the executable handoff and
+prepares a separate new proposal. Another attempt still requires exact reviewed
+candidate/approval inputs, current pricing and new explicit single-project
+spending/window approval. The prior approval is consumed. Email delivery, staging
+and the original managed failures remain open.

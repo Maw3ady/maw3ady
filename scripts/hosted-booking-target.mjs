@@ -90,6 +90,35 @@ export function authorizeCreationDisposal(proof, approval) {
   return target;
 }
 
+// Interruption cleanup needs no DB/API credentials. The saved workload binding
+// must agree with the direct creation proof and is quarantined at birth.
+export function authorizeReceiptDisposal(manifest, approval) {
+  const minimal = authorizeCreationDisposal(manifest.creationProof, approval);
+  for (const key of [
+    "projectRef",
+    "projectName",
+    "organizationId",
+    "region",
+    "createdAt",
+    "expiresAt",
+    "nonce",
+  ])
+    assert.equal(manifest[key], minimal.manifest[key]);
+  assert.equal(manifest.version, 1);
+  assert.equal(manifest.purpose, "maw3ady-hosted-booking-acceptance");
+  assert.equal(manifest.approved, true);
+  assert.equal(manifest.kind, "fresh-project");
+  assert.deepEqual(manifest.operations, operations);
+  const target = Object.freeze({
+    ...minimal,
+    manifest: Object.freeze(structuredClone(manifest)),
+  });
+  authorized.add(target);
+  diagnosticTargets.add(target);
+  quarantinedTargets.add(target);
+  return target;
+}
+
 function diagnosticTarget(
   manifest,
   credentials,

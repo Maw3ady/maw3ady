@@ -43,6 +43,7 @@ async function creationInventory(directory, ownerFile) {
     "creation-proof.json",
     "failure.json",
     "owner-settled.json",
+    "lease-surrendered.json",
   ]);
   for (const name of names.sort()) {
     assert(
@@ -73,6 +74,9 @@ export async function disposeUnpreparedCreation({
   approval,
   accessToken,
   transport,
+  verifyExternalEvidence: verifyCoordinatorEvidence = async () => {},
+  disposalClock,
+  observationDirectory,
 }) {
   assert(
     typeof transport === "function" &&
@@ -100,17 +104,36 @@ export async function disposeUnpreparedCreation({
   assert.equal(settled.nonce, owner.nonce);
   assert.equal(settled.candidateFingerprint, owner.candidateFingerprint);
   assert.equal(settled.settled, true);
-  assert.equal(
-    settled.workloadLeaseIssued,
-    false,
-    "Issued workload owner requires normal runner reconciliation",
-  );
   assert(Number.isInteger(owner.ownerPid) && owner.ownerPid > 0);
   if (owner.ownerPid !== process.pid)
     assert(
       !processExists(owner.ownerPid),
       "Creation owner still exists; do not dispose its target",
     );
+  if (settled.workloadLeaseIssued) {
+    const surrendered = await read(
+      path.join(creation, "lease-surrendered.json"),
+    ).catch((error) => {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    });
+    if (surrendered) {
+      assert.equal(surrendered.ownerPid, owner.ownerPid);
+      assert.equal(surrendered.nonce, owner.nonce);
+      assert.equal(
+        surrendered.candidateFingerprint,
+        owner.candidateFingerprint,
+      );
+      assert.equal(surrendered.surrendered, true);
+      assert.equal(surrendered.workloadResumable, false);
+    } else
+      assert(
+        owner.ownerPid !== process.pid && !processExists(owner.ownerPid),
+        "Issued workload owner requires normal runner reconciliation",
+      );
+    // The shared exclusive target latch below still forbids taking over any
+    // claimed/partial runner. Owner absence never authorizes workload resumption.
+  } else assert.equal(settled.workloadLeaseIssued, false);
   const baseline = await read(path.join(creation, "before.json"));
   const intent = await read(path.join(creation, "create-intent.json"));
   const response = await read(path.join(creation, "created.json"));
@@ -154,6 +177,7 @@ export async function disposeUnpreparedCreation({
         inventory ?? observed,
         "Original creation evidence changed",
       );
+      await verifyCoordinatorEvidence();
     };
     const binding = await read(path.join(disposal, "binding.json")).catch(
       (error) => {
@@ -204,20 +228,26 @@ export async function disposeUnpreparedCreation({
       await retainDiagnosticEvidence(disposal);
     }
     await verifyExternalEvidence();
-    await disposeDiagnosticProject({
+    const disposalOutcome = await disposeDiagnosticProject({
       root: repo,
       target,
       directory: disposal,
       accessToken,
       transport,
       verifyExternalEvidence,
+      disposalClock,
+      observationDirectory,
     });
     await verifyExternalEvidence();
-    await retainDiagnosticEvidence(disposal, "final-retention.jsonl");
+    await retainDiagnosticEvidence(
+      observationDirectory ?? disposal,
+      "final-retention.jsonl",
+    );
     return {
       projectRef: response.project.ref,
       deleted: true,
       workloadAuthorized: false,
+      disposal: disposalOutcome,
     };
   } catch (error) {
     const failure = {
@@ -225,7 +255,10 @@ export async function disposeUnpreparedCreation({
       validation: safeCreationFailure(error),
     };
     await save(
-      path.join(disposal, "creation-disposal-failure.json"),
+      path.join(
+        observationDirectory ?? disposal,
+        "creation-disposal-failure.json",
+      ),
       failure,
     ).catch(() => {});
     // Never propagate a provider body, parser excerpt or transport message.

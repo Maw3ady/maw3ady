@@ -125,6 +125,15 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   not claimed: this scope forbids Docker reset and another project.
 - **Resolution criteria:** The isolated tests and delivery evidence pass without
   relaxed assertions; real geography and the wider release gates remain separate.
+- **Offline executable coordinator after 901e413:** The tracked entrypoint now
+  connects v2 creation, scoped preparation, fresh attestation, one original
+  process/elapsed budget, terminal diagnostic quarantine and guarded disposal.
+  Independent offline review covers abort propagation, strict sanitized inputs,
+  full commit/source/cost binding, lease-surrender and retention failure handling.
+  Timestamped disposal reports within/late/unknown separately from target absence.
+  The [new executable proposal](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md)
+  still needs explicit paid approval; no hosted case is relabeled by local tests.
+
 
 ### ISS-001 — Whish merchant access and API maturity
 

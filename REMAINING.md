@@ -223,9 +223,9 @@ distinguishes source-bound passed components, failed gates and pending delivery.
    frozen approval-time guard (`ERR_ASSERTION`). The exact project was deleted;
    the single approval is consumed. Offline [setup corrections](docs/development/HOSTED_PROJECT_SETUP.md)
    address the documented POST/GET mismatch and prepare direct-request ownership
-   without inferring ordering from provider/workstation timestamps. Prepare and
-   review the exact same-process coordinator and fresh proposal before separate
-   approval; no replacement is authorized. Explaining the historical timestamp
+   without inferring ordering from provider/workstation timestamps. The executable same-process coordinator is now implemented and offline-tested;
+   obtain separate approval for its [frozen proposal](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md)
+   before creation. No replacement is authorized. Explaining the historical timestamp
    still needs provider evidence, but is not the ownership prerequisite. Provider
    drain must precede fault removal/recovery/terminal no-write claims, not the
    independent checks. The support package is ready but has not been sent.

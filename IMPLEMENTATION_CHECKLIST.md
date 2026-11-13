@@ -44,12 +44,16 @@ This checklist is ordered by dependency. Check an item only when implementation 
   bounded typed failures, canonical identity, direct-request ownership/elapsed
   leases and failed-enrichment disposal. Preserve the unknown historical field
   and timestamp cause. These checks do not authorize or verify another hosted run.
+- [x] Implement and offline-test the complete same-process v2 coordinator, scoped
+  Auth/key preparation, elapsed lifetime cancellation, irreversible surrender,
+  evidence-gated disposal and GET-only interrupted reconciliation. This is setup
+  verification only; the new spending proposal still needs explicit approval.
 - [ ] Resolve all three original managed HTTP failures, prove terminal no-write
   and correlated backend drain, and complete fresh21-migration/type/privilege
   verification on a separately authorized disposable target. The
   [approved attempt](docs/development/MANAGED_HTTP_DEADLINES.md) stopped before
-  database setup and its single-project approval is consumed. Review the exact
-  v2 coordinator/candidate and obtain new approval before another attempt;
+  database setup and its single-project approval is consumed. Use the reviewed executable
+  v2 coordinator/candidate only after new approval for another attempt;
   provider timestamp ordering is not used as ownership proof.
   Independent fresh21/types/privileges/read diagnostics can precede provider
   drain support. Fault removal, recovery and terminal no-write claims cannot.

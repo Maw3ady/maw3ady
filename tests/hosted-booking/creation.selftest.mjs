@@ -759,10 +759,21 @@ try {
         const f = await partialCreation(mode),
           mock = cleanupMock(f);
         const result = await disposeUnpreparedCreation(mock.options);
+        const observed = Date.parse(result.disposal.observedAt);
+        assert(Number.isFinite(observed) && observed <= Date.now());
+        const deleteBy = epoch + 4 * hour;
         assert.deepEqual(result, {
           projectRef: ref,
           deleted: true,
           workloadAuthorized: false,
+          disposal: {
+            observedAt: result.disposal.observedAt,
+            deleteBy: new Date(deleteBy).toISOString(),
+            elapsedSincePostMs: null,
+            deadlineStatus: observed < deleteBy ? "unknown" : "late",
+            wallBeforeDeadline: observed < deleteBy,
+            monotonicAvailable: false,
+          },
         });
         assert.equal(
           mock.calls.filter((x) => x.startsWith("DELETE")).length,

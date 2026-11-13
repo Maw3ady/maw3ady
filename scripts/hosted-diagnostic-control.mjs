@@ -406,9 +406,21 @@ export async function disposeDiagnosticProject({
   accessToken,
   transport = fetch,
   verifyExternalEvidence = async () => {},
+  disposalClock,
+  observationDirectory = directory,
 }) {
   assertDiagnosticTarget(target); // identity remains usable after expiry/quarantine
   quarantineDiagnosticTarget(target); // disposal never coexists with new workload
+  assert(
+    path
+      .resolve(observationDirectory)
+      .startsWith(path.resolve(root, ".supabase") + path.sep),
+  );
+  assert.equal(
+    await fs.realpath(observationDirectory),
+    path.resolve(observationDirectory),
+  );
+  const observationFile = path.join(observationDirectory, "disposal.jsonl");
   const registry = path.join(
     root,
     ".supabase/managed-diagnostic-targets",
@@ -499,6 +511,24 @@ export async function disposeDiagnosticProject({
   );
   const owned = projects[refs.indexOf(target.manifest.projectRef)];
   const ownedRef = target.manifest.projectRef;
+  const deletionObservation = () => {
+    const observed = Date.now(),
+      clock = disposalClock?.();
+    const wallBeforeDeadline = observed < Date.parse(target.manifest.expiresAt);
+    return {
+      observedAt: new Date(observed).toISOString(),
+      deleteBy: target.manifest.expiresAt,
+      elapsedSincePostMs: clock?.elapsedMs ?? null,
+      deadlineStatus:
+        !wallBeforeDeadline || clock?.beforeDeadline === false
+          ? "late"
+          : clock?.beforeDeadline === true
+            ? "within"
+            : "unknown",
+      wallBeforeDeadline,
+      monotonicAvailable: clock?.beforeDeadline != null,
+    };
+  };
   const intent = path.join(directory, "delete-intent.jsonl");
   // After interruption/uncertain DELETE, GET reconciliation is allowed; another
   // DELETE is not. The one-use intent survives failed responses/process exits.
@@ -511,12 +541,14 @@ export async function disposeDiagnosticProject({
   );
   if (!owned) {
     assert(alreadyIssued, "Missing project without an owned deletion intent");
-    await durableAppend(path.join(directory, "disposal.jsonl"), {
+    const observation = deletionObservation();
+    await durableAppend(observationFile, {
       phase: "absent",
       protectedPresent: true,
       deleteReplayed: false,
+      ...observation,
     });
-    return;
+    return observation;
   }
   assertOwnedProject(owned, target.manifest);
   assert(
@@ -535,13 +567,15 @@ export async function disposeDiagnosticProject({
   );
   try {
     await request("/" + ownedRef, "DELETE");
-    await durableAppend(path.join(directory, "disposal.jsonl"), {
+    await durableAppend(observationFile, {
       phase: "delete_returned_success",
+      at: new Date().toISOString(),
       projectRef: ownedRef,
     });
   } catch (error) {
-    await durableAppend(path.join(directory, "disposal.jsonl"), {
+    await durableAppend(observationFile, {
       phase: "delete_outcome_uncertain",
+      at: new Date().toISOString(),
       failure: safeFailure(error),
     });
     throw error;
@@ -554,10 +588,13 @@ export async function disposeDiagnosticProject({
       new Set(afterRefs).size === afterRefs.length,
   );
   const absent = !afterRefs.includes(ownedRef);
-  await durableAppend(path.join(directory, "disposal.jsonl"), {
+  const observation = deletionObservation();
+  await durableAppend(observationFile, {
     phase: absent ? "absent" : "deletion_pending",
     protectedPresent: true,
     deleteReplayed: false,
+    ...observation,
   });
   assert(absent, "Deletion pending: read-only reconciliation required");
+  return observation;
 }

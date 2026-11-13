@@ -44,13 +44,16 @@ export async function executeDiagnosticPlan(steps) {
   }
 }
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."),
+const defaultRoot = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "..",
+  ),
   exec = promisify(execFile),
   read = async (file) => JSON.parse(await fs.readFile(file, "utf8")),
   write = async (file, value) =>
     fs.writeFile(file, JSON.stringify(value, null, 2) + "\n", { flag: "wx" });
 
-async function sources() {
+export async function diagnosticSources(root = defaultRoot) {
   const files = [
     ...new Set(
       (
@@ -73,6 +76,9 @@ async function sources() {
   const filesHashes = await snapshotHostedSources(root, files);
   return {
     files: filesHashes,
+    head: (
+      await exec("git", ["rev-parse", "HEAD"], { cwd: root, windowsHide: true })
+    ).stdout.trim(),
     fingerprint: hash(
       files.map((p) => p + "\0" + filesHashes[p] + "\n").join(""),
     ),
@@ -96,6 +102,39 @@ export async function main(args = process.argv.slice(2), creationLease) {
     manifest = await read(manifestFile),
     credentials = await read(credentialsFile),
     management = await read(managementFile);
+  const result = await runDiagnostic(
+    {
+      mode,
+      approval,
+      manifest,
+      credentials,
+      management,
+      attestation: mode === "run" ? await read(attestationFile) : null,
+      output,
+    },
+    creationLease,
+  );
+  if (mode === "run") process.exitCode = 2;
+  return result;
+}
+
+// The CLI has no injection switches. Offline tests inject transports/stages here;
+// the live coordinator passes the same in-memory lease and original transport.
+export async function runDiagnostic(inputs, creationLease, runtime = {}) {
+  const {
+    mode = "run",
+    approval,
+    manifest,
+    credentials,
+    management,
+    attestation,
+    output,
+  } = inputs;
+  const root = runtime.root ?? defaultRoot;
+  const sources = () => (runtime.sources ?? diagnosticSources)(root);
+  const retain = runtime.retain ?? retainDiagnosticEvidence;
+  const verifyExternalEvidence =
+    runtime.verifyExternalEvidence ?? (async () => {});
   assert(
     typeof management.accessToken === "string" &&
       management.accessToken.length >= 20,
@@ -113,21 +152,23 @@ export async function main(args = process.argv.slice(2), creationLease) {
   const directory = path.resolve(output),
     ignored = path.join(root, ".supabase") + path.sep;
   assert(directory.startsWith(ignored) && directory !== ignored);
-  const originalFetch = globalThis.fetch;
+  const originalFetch = runtime.transport ?? globalThis.fetch;
+  const previousFetch = globalThis.fetch;
   if (mode === "dispose-unstarted") {
     // A pre-claim source/attestation rejection never dispatches remote workload.
     // Acquire the same exclusive latch; an existing or partial claim refuses
     // this route. This cannot take over a running/interrupted claimed attempt.
     await prepareUnstartedDisposal(root, target, directory, approval);
-    await retainDiagnosticEvidence(directory);
+    await retain(directory);
     await disposeDiagnosticProject({
       root,
       target,
       directory,
       accessToken: management.accessToken,
       transport: originalFetch,
+      verifyExternalEvidence,
     });
-    await retainDiagnosticEvidence(directory, "final-retention.jsonl");
+    await retain(directory, "final-retention.jsonl");
     return;
   }
   if (mode === "dispose") {
@@ -177,19 +218,20 @@ export async function main(args = process.argv.slice(2), creationLease) {
         throw e;
       }))
     )
-      await retainDiagnosticEvidence(directory);
+      await retain(directory);
     await disposeDiagnosticProject({
       root,
       target,
       directory,
       accessToken: management.accessToken,
       transport: originalFetch,
+      verifyExternalEvidence,
     });
-    await retainDiagnosticEvidence(directory, "final-retention.jsonl");
+    await retain(directory, "final-retention.jsonl");
     return;
   }
   assertHostedTarget(target);
-  const live = await read(attestationFile);
+  const live = attestation;
   const identity = normalizeProjectIdentity(live);
   assert.equal(identity.ref, manifest.projectRef);
   assert.equal(identity.name, manifest.projectName);
@@ -221,13 +263,21 @@ export async function main(args = process.argv.slice(2), creationLease) {
   await write(path.join(directory, "binding.json"), { approval, manifest });
   await write(path.join(directory, "source.json"), {
     ...before,
-    head: (
-      await exec("git", ["rev-parse", "HEAD"], { cwd: root, windowsHide: true })
-    ).stdout.trim(),
+    head:
+      runtime.head ??
+      (
+        await exec("git", ["rev-parse", "HEAD"], {
+          cwd: root,
+          windowsHide: true,
+        })
+      ).stdout.trim(),
     node: process.version,
   });
   const control = await claimDiagnosticAttempt(root, target, directory);
-  const connect = guardedConnect(target, (config) => new pg.Client(config));
+  const connect = guardedConnect(
+    target,
+    runtime.makeClient ?? ((config) => new pg.Client(config)),
+  );
   const secrets = new Set([
     management.accessToken,
     credentials.secretKey,
@@ -236,6 +286,7 @@ export async function main(args = process.argv.slice(2), creationLease) {
     decodeURIComponent(new URL(credentials.databaseUrl).password),
   ]);
   const record = async (phase, value) => {
+    await runtime.beforeRecord?.(phase, value);
     let sanitized = JSON.stringify({ phase, value });
     for (const secret of secrets)
       if (secret) sanitized = sanitized.replaceAll(secret, "[redacted]");
@@ -266,13 +317,40 @@ export async function main(args = process.argv.slice(2), creationLease) {
     },
   };
   const oldAccessToken = process.env.SUPABASE_ACCESS_TOKEN;
-  process.env.SUPABASE_ACCESS_TOKEN = management.accessToken;
-  globalThis.fetch = guardedHostedFetch(target, originalFetch);
+  const lifetime = runtime.signal;
+  const onAbort = () => {
+    quarantineDiagnosticTarget(target);
+    // Closing our connections is local settlement, never proof of backend drain.
+    void connect.closeOwned().catch(() => {});
+  };
+  const workloadFetch = guardedHostedFetch(target, (url, init = {}) => {
+    const requestSignal =
+      init.signal ?? (url instanceof Request ? url.signal : undefined);
+    return originalFetch(url, {
+      ...init,
+      ...(lifetime
+        ? {
+            signal: AbortSignal.any([
+              lifetime,
+              ...(requestSignal ? [requestSignal] : []),
+            ]),
+          }
+        : {}),
+    });
+  });
   let runnerFailed = false;
+  let runnerFailureRetained = true,
+    runnerFailure;
+  let completion;
+  let disposal;
   try {
+    process.env.SUPABASE_ACCESS_TOKEN = management.accessToken;
+    globalThis.fetch = workloadFetch;
+    lifetime?.addEventListener("abort", onAbort, { once: true });
+    if (lifetime?.aborted) onAbort();
     await executeDiagnosticPlan({
       reconstruct: async () => {
-        await migrateHostedBooking({
+        await (runtime.migrate ?? migrateHostedBooking)({
           target,
           connect,
           root,
@@ -280,6 +358,7 @@ export async function main(args = process.argv.slice(2), creationLease) {
           record: (value) => record("migration", value),
           metadataOnly: true,
           processRecord: (value) => recordOwnedCommand(directory, value),
+          signal: lifetime,
         });
         await record("reconstruction_and_types", {
           passed: true,
@@ -288,29 +367,34 @@ export async function main(args = process.argv.slice(2), creationLease) {
       },
       privileges: async () => {
         const result = await (
-          await import("../tests/booking/receipt-privileges.mjs")
-        ).run(connect);
+          runtime.privileges ??
+          (await import("../tests/booking/receipt-privileges.mjs")).run
+        )(connect);
         await record("receipt_privileges", { passed: true, checks: result });
       },
       readiness: async () => {
-        const result = await hostedReadiness(target, connect, (value) =>
-          record("readiness_sample", value),
+        const result = await (runtime.readiness ?? hostedReadiness)(
+          target,
+          connect,
+          (value) => record("readiness_sample", value),
         );
         await record("readiness", result);
       },
       readAndTerminalMutation: () =>
-        withPausedBookingJobs(
+        (runtime.pauseJobs ?? withPausedBookingJobs)(
           connect,
           () =>
-            import("../tests/booking/managed-diagnostic.mjs").then((module) =>
-              module.run(options, control),
-            ),
+            runtime.lane
+              ? runtime.lane(options, control)
+              : import("../tests/booking/managed-diagnostic.mjs").then(
+                  (module) => module.run(options, control),
+                ),
           (value) => record("scheduler", value),
           { retainPausedUntilDisposal: true },
         ),
       cleanup: async () => {
         quarantineDiagnosticTarget(target);
-        globalThis.fetch = originalFetch;
+        globalThis.fetch = previousFetch;
         await connect.closeOwned();
         const commands = await reconcileOwnedCommands(directory);
         await write(path.join(directory, "owner-stopped.json"), {
@@ -324,9 +408,13 @@ export async function main(args = process.argv.slice(2), creationLease) {
     });
   } catch (error) {
     runnerFailed = true;
-    await record("runner_failure", safeFailure(error));
+    runnerFailure = safeFailure(error);
+    runnerFailureRetained = false;
+    await record("runner_failure", runnerFailure);
+    runnerFailureRetained = true;
   } finally {
-    globalThis.fetch = originalFetch;
+    globalThis.fetch = previousFetch;
+    lifetime?.removeEventListener("abort", onAbort);
     if (oldAccessToken === undefined) delete process.env.SUPABASE_ACCESS_TOKEN;
     else process.env.SUPABASE_ACCESS_TOKEN = oldAccessToken;
     const after = await sources();
@@ -337,8 +425,10 @@ export async function main(args = process.argv.slice(2), creationLease) {
       .trim()
       .split("\n")
       .map(JSON.parse);
-    await record("completion", {
+    completion = {
       runnerFailed,
+      runnerFailureRetained,
+      ...(runnerFailure ? { runnerFailure } : {}),
       sourceUnchanged,
       socketFailures: connect.failures(),
       readResponseAssertion:
@@ -354,20 +444,29 @@ export async function main(args = process.argv.slice(2), creationLease) {
       exactKeyRecovery: "unrun",
       schedulerRestored: false,
       cleanup: "exact_project_disposal",
-    });
-    await retainDiagnosticEvidence(directory);
-    await disposeDiagnosticProject({
+      orchestrationAborted: lifetime?.aborted ?? false,
+    };
+    await record("completion", completion);
+    assert(
+      runnerFailureRetained,
+      "Original failure receipt was not retained; disposal requires reconciliation",
+    );
+    await verifyExternalEvidence();
+    await retain(directory);
+    disposal = await disposeDiagnosticProject({
       root,
       target,
       directory,
       accessToken: management.accessToken,
       transport: originalFetch,
+      verifyExternalEvidence,
+      disposalClock: runtime.disposalClock,
     });
-    await retainDiagnosticEvidence(directory, "final-retention.jsonl");
+    await retain(directory, "final-retention.jsonl");
     assert(sourceUnchanged, "Inputs changed during diagnostic attempt");
   }
   // Partial observations never produce a success exit for full acceptance.
-  process.exitCode = 2;
+  return { ...completion, disposal, deleted: true, exitCode: 2 };
 }
 
 if (

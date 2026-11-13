@@ -579,3 +579,13 @@ is explicitly not a completion receipt. No repair or new trace framework exists.
 - `.supabase/setup-review-20261113-01/`: ignored frontend ownership, sanitized
   setup reproductions, regression/review and checkpoint evidence. The requested
   frontend stays running; its mutable logs are excluded from sanitized retention.
+
+- `scripts/run-hosted-diagnostic.mjs`: executable v2 same-process creation/setup/
+  diagnostic/disposal coordinator and credential-free disposal reconciliation.
+- `tests/hosted-booking/coordinator.selftest.mjs` and `coordinator.test.ts`:
+  inert integrated lifecycle, failure, elapsed-budget, retention and real child-
+  process reconciliation tests; no provider requests.
+- `docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md`: exact invocation, input
+  contract, bounded scope, cost/deadline proposal and verification qualifications.
+- `.supabase/coordinator-review-20261113-01/`: ignored local check, review, source
+  manifest, preservation and publication receipts for this offline continuation.

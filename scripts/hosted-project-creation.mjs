@@ -1,6 +1,5 @@
-// Reviewed preparation only: no default transport, credential discovery or CLI.
-// Historical provisioner/evidence remain immutable. A future caller needs a new
-// approval and must stay in this process for the entire diagnostic workload.
+// No default transport or credential discovery. The coordinator supplies a new
+// approval and stays in this process for the entire diagnostic workload.
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -206,7 +205,7 @@ export function normalizeProjectDetail(body) {
     ),
   };
 }
-function approvalCheck(approval, now) {
+export function approvalCheck(approval, now) {
   check(
     object(approval) && approval.version === 2 && approval.approved === true,
     "NEW_V2_APPROVAL_REQUIRED",
@@ -549,6 +548,8 @@ export async function prepareDiagnosticCreation({
     });
     const lease = Object.freeze({});
     leases.set(lease, {
+      output,
+      approval,
       proofHash: digest(proof),
       mono,
       monotonicNow,
@@ -556,6 +557,7 @@ export async function prepareDiagnosticCreation({
       started,
       limits,
       used: false,
+      surrendered: false,
     });
     return { proof, lease };
   } catch (error) {
@@ -578,27 +580,71 @@ export async function prepareDiagnosticCreation({
   }
 }
 export function consumeCreationLease(lease, proof, approval) {
-  const limits = validateCreationProof(proof, approval),
-    state = leases.get(lease);
+  const state = leases.get(lease);
   check(
-    state && !state.used && state.proofHash === digest(proof),
+    state && !state.used && !state.surrendered,
     "LIVE_CREATION_OWNER_REQUIRED",
     "lease",
   );
-  const guard = () => {
-    const elapsed = state.monotonicNow() - state.mono,
-      wall = state.wallNow();
-    check(
-      Number.isFinite(elapsed) &&
-        elapsed >= 0 &&
-        wall >= state.started &&
-        wall < limits.workBy &&
-        elapsed < limits.workBy - state.started,
-      "DIAGNOSTIC_WORK_CUTOFF",
-      "lease",
-    );
-  };
+  const guard = () => creationLeaseRemaining(lease, proof, approval);
   guard();
   state.used = true; // Never reset a budget or authorize a second run on re-entry.
   return guard;
+}
+
+// Non-consuming setup checks use the original clocks; they cannot mint a lease.
+export function creationLeaseRemaining(lease, proof, approval) {
+  const limits = validateCreationProof(proof, approval),
+    state = leases.get(lease);
+  check(
+    state && !state.surrendered && state.proofHash === digest(proof),
+    "LIVE_CREATION_OWNER_REQUIRED",
+    "lease",
+  );
+  const elapsed = state.monotonicNow() - state.mono,
+    wall = state.wallNow();
+  const remaining = Math.min(
+    limits.workBy - wall,
+    limits.workBy - state.started - elapsed,
+  );
+  check(
+    Number.isFinite(elapsed) &&
+      elapsed >= 0 &&
+      wall >= state.started &&
+      remaining > 0,
+    "DIAGNOSTIC_WORK_CUTOFF",
+    "lease",
+  );
+  return remaining;
+}
+
+export async function surrenderCreationLease(lease) {
+  const state = leases.get(lease);
+  check(state && !state.surrendered, "LIVE_CREATION_OWNER_REQUIRED", "lease");
+  state.surrendered = true; // Irreversible before persistence; never reauthorize.
+  await writeOnce(path.join(state.output, "lease-surrendered.json"), {
+    ownerPid: process.pid,
+    nonce: state.approval.nonce,
+    candidateFingerprint: state.approval.candidateFingerprint,
+    surrendered: true,
+    workloadResumable: false,
+  });
+}
+
+// Observation only, still available after surrender/expiry; it cannot authorize
+// work or reset either clock. Null denotes an invalid clock, never a pass.
+export function creationDisposalClock(lease) {
+  const state = leases.get(lease);
+  check(state, "LIVE_CREATION_OWNER_REQUIRED", "lease");
+  const elapsedMs = state.monotonicNow() - state.mono;
+  const valid =
+    Number.isFinite(elapsedMs) &&
+    elapsedMs >= 0 &&
+    state.wallNow() >= state.started;
+  return {
+    elapsedMs: valid ? elapsedMs : null,
+    beforeDeadline: valid
+      ? elapsedMs < state.limits.deleteBy - state.started
+      : null,
+  };
 }

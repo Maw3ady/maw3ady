@@ -605,3 +605,11 @@ shared ownership latch. These are offline-tested setup changes, not a fix for th
 three managed HTTP gates. The existing local frontend was started on the approved
 loopback origin for user review; hosted data/configuration were not changed by
 the agent. Fresh hosted verification, actual email delivery and staging stay open.
+
+The [same-process coordinator](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md)
+is now executable and offline-tested: explicit inputs and price/source checks,
+one creation, scoped Auth/keys, fresh attestation, original elapsed lease,
+terminal diagnostic quarantine and evidence-gated disposal. Interrupted cleanup
+needs no database credentials and never resumes work or repeats DELETE. Deletion
+deadline results are separately retained. No hosted acceptance or new spending is
+implied; the protected project and requested local preview are unchanged.

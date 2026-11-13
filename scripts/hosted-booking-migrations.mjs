@@ -31,6 +31,7 @@ export async function migrateHostedBooking({
   record,
   metadataOnly = false,
   processRecord,
+  signal,
 }) {
   assertHostedTarget(target, "migrate");
   assertHostedConnect(target, connect);
@@ -43,6 +44,7 @@ export async function migrateHostedBooking({
       await ownedExec(cli, ["--version"], {
         windowsHide: true,
         timeout: 180000,
+        signal,
       })
     ).stdout.trim(),
     "2.110.0",
@@ -113,6 +115,7 @@ export async function migrateHostedBooking({
         env,
         windowsHide: true,
         timeout: 180000,
+        signal,
         maxBuffer: 8_000_000,
       });
       await fs.writeFile(

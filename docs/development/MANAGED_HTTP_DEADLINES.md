@@ -1,8 +1,9 @@
 # Managed HTTP deadline investigation and verification proposal
 
 Status: the approved diagnostic attempt stopped before workload and its single
-project was deleted. Setup corrections are now prepared offline; see
-[hosted project setup](HOSTED_PROJECT_SETUP.md). **All three hosted failures remain open**.
+project was deleted. Setup corrections and the complete coordinator are prepared
+offline; see [hosted project setup](HOSTED_PROJECT_SETUP.md) and the
+[executable coordinator proposal](HOSTED_DIAGNOSTIC_COORDINATOR.md). **All three hosted failures remain open**.
 No product/SQL fix is established. Original database/client deadlines, error
 contracts, authorization, exact retries, atomicity and concurrency assertions
 remain unchanged. The one-project authorization was consumed; no replacement or

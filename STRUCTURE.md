@@ -589,3 +589,9 @@ is explicitly not a completion receipt. No repair or new trace framework exists.
   contract, bounded scope, cost/deadline proposal and verification qualifications.
 - `.supabase/coordinator-review-20261113-01/`: ignored local check, review, source
   manifest, preservation and publication receipts for this offline continuation.
+
+- `.supabase/managed-http-next-20261113-01/`: ignored approved 1a21647 execution,
+  explicit approval/pricing, direct creation, fresh reconstruction, sanitized
+  fixture PT503, owner/child receipts, retained cleanup and closeout evidence.
+  The exact target is deleted and its private Management input removed; creation
+  and target latches remain to prevent replay. The user preview is preserved.

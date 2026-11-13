@@ -4,8 +4,8 @@
 temporary project was deleted after sanitized evidence retention. The persistent
 project is protected. The [hosted booking report](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
 records 15 passed, 10 partial, two failed and one unrun email lane. Actual email
-delivery, managed HTTP deadline failures, fresh 21-file reconstruction and staging
-remain open; the integrated milestone is not complete. Historical Docker/WSL
+delivery, managed HTTP deadline failures and staging remain open. Fresh 21-file
+reconstruction/types/privileges now pass for the approved 1a21647 inputs; the integrated milestone is not complete. Historical Docker/WSL
 maintenance and clock findings remain separate and were not resumed.
 
 Use stable IDs. Close an issue only when its resolution criteria are met and evidence is added.
@@ -21,8 +21,8 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
 - **Required action:** Securely configure an existing SMTP provider, then verify
   delivery and Auth lifecycle on a separately authorized isolated target. Resolve
   the unchanged managed booking read/mutation and hours lock-timeout failures
-  below; obtain fresh 21-file reconstruction and staging evidence under separate
-  scope. SQL06 passes all 50 booking groups / 60 observed races on Node 20, and
+  below and the new fixture prerequisite; obtain staging evidence under separate
+  scope. Fresh 21-file reconstruction/types/privileges pass on the 1a21647 inputs. SQL06 passes all 50 booking groups / 60 observed races on Node 20, and
   genuine-session privacy, browser, receipt and scheduler components are recorded
   individually in the hosted report. Do not use the persistent project for
   disposable fixtures. No replacement target or authorization extension is granted.
@@ -132,7 +132,27 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   full commit/source/cost binding, lease-surrender and retention failure handling.
   Timestamped disposal reports within/late/unknown separately from target absence.
   The [new executable proposal](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md)
-  still needs explicit paid approval; no hosted case is relabeled by local tests.
+  was subsequently approved and executed once; see the subfinding below. That
+  approval is consumed; no hosted case is relabeled by local tests.
+
+
+#### ISS-025 subfinding - Diagnostic fixture prerequisite after fresh reconstruction
+The approved 1a21647 execution passed fresh21/types/privileges/readiness, then
+`ordinary owner creation` failed at `submit_shop_application`: HTTP503/PT503,
+1,509.9998 ms, one client dispatch, response complete and no abort. The detailed
+first-failure receipt identifies this separately from the high-level Error/null
+code. Both HTTP diagnostic gates were unrun; the original three failures remain.
+Static inspection finds no fictional catalog installation before genuine shop
+creation on the intentionally empty geography baseline. The exact live database
+branch was not recorded; do not infer provider retries/timeouts from this result.
+Resolution: reproduce the empty-catalog dependency offline and review a guarded
+fixture-order correction without changing product assertions or fresh-baseline
+checks. No executable correction was made during this frozen execution.
+
+Retention, one exact DELETE, within-deadline absence, protected-project presence
+and all owned-command exits passed. The later audit helper's virtual owner-claim
+mapping error is retained separately and corrected; all manifests rehash. No
+replacement is authorized. See the [closeout](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md).
 
 
 ### ISS-001 — Whish merchant access and API maturity

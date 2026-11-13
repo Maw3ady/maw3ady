@@ -4,8 +4,8 @@
 temporary project was deleted after sanitized evidence retention. The persistent
 project is protected. The [hosted booking report](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
 records 15 passed, 10 partial, two failed and one unrun email lane. Actual email
-delivery, managed HTTP deadline failures, fresh 21-file reconstruction and staging
-remain open; the integrated milestone is not complete. Historical Docker/WSL
+delivery, managed HTTP deadline failures and staging remain open. Fresh 21-file
+reconstruction/types/privileges now pass for the approved 1a21647 inputs; the integrated milestone is not complete. Historical Docker/WSL
 maintenance and clock findings remain separate and were not resumed.
 
 This file lists unfinished work in dependency order. Remove or move items only when `IMPLEMENTED.md` and `DONE.md` have been updated with evidence.
@@ -112,9 +112,9 @@ its former pending-checkpoint item has been removed from unfinished work.
    catalog eligibility and integrated booking acceptance. Billing/renewal,
    real geography and production still require their own bounded work and approvals.
 7. Resolve the unchanged managed booking read/mutation and hours lock-timeout
-   failures, complete provider-dependent email acceptance and obtain separately
-   authorized fresh 21-file reconstruction before claiming full integrated
-   acceptance. The [B1–B10/C01–C22 ledger](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
+   failures and provider-dependent email acceptance before claiming full
+   integrated acceptance. Fresh 21-file reconstruction now passes on the frozen
+   1a21647 inputs; the diagnostic fixture prerequisite still needs correction. The [B1–B10/C01–C22 ledger](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
    records passed components, failed gates and pending checks.
    The older private schedule-fit preview remains a separate, narrower result.
 8. Demonstrate the complete first vertical slice in separately authorized staging
@@ -223,17 +223,21 @@ distinguishes source-bound passed components, failed gates and pending delivery.
    frozen approval-time guard (`ERR_ASSERTION`). The exact project was deleted;
    the single approval is consumed. Offline [setup corrections](docs/development/HOSTED_PROJECT_SETUP.md)
    address the documented POST/GET mismatch and prepare direct-request ownership
-   without inferring ordering from provider/workstation timestamps. The executable same-process coordinator is now implemented and offline-tested;
-   obtain separate approval for its [frozen proposal](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md)
-   before creation. No replacement is authorized. Explaining the historical timestamp
+   without inferring ordering from provider/workstation timestamps. Its subsequent
+   approved 1a21647 execution passed reconstruction/types/privileges/readiness, then
+   failed ordinary fixture shop creation with HTTP503/PT503. Both diagnostic gates
+   were unrun and its exact target was deleted. Prepare an offline empty-catalog
+   prerequisite regression and review a correction before any separately approved
+   future attempt; see the [closeout](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md).
+   No replacement or automatic replay is authorized. Explaining the historical timestamp
    still needs provider evidence, but is not the ownership prerequisite. Provider
    drain must precede fault removal/recovery/terminal no-write claims, not the
    independent checks. The support package is ready but has not been sent.
-2. Complete fresh 21-file reconstruction on a separately authorized target and
-   separately scope staging migration rehearsal. The approved diagnostic attempt
-   never reached reconstruction. The original 20-file reconstruction plus additive grant/role checks
-   are passed evidence, not a fresh complete reset. No Docker reset or replacement
-   project is authorized by this task.
+2. Scope staging migration rehearsal separately. Fresh 21-file reconstruction,
+   generated schema types and receipt privileges now pass for the unchanged
+   1a21647 inputs; future reuse must state source/provider applicability. This is
+   neither a local Docker reset nor persistent/staging deployment. No replacement
+   project is authorized by the consumed execution approval.
 3. Configure an authorized email provider and verify signup, confirmation,
    recovery and delivery in separately authorized work. Preconfirmed fixtures
    and genuine password/TOTP sessions do not satisfy email acceptance.

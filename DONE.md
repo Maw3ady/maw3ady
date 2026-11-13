@@ -1292,3 +1292,29 @@ The provider-support package and one approval-only hosted proposal are in docs/d
   Provider support package unsent. Evidence is ignored under
   `.supabase/coordinator-review-20261113-01/`; pending approval is false and no
   Management credential input was created for the proposed attempt.
+
+## 2026-11-13 - Approved coordinator execution and guarded disposal (partial acceptance)
+
+- Executed the exact reviewed commit `1a216479d51bc23e464b04f1bb77441aa6caea86`
+  once after fresh local/remote, 407-input, price, CA, owner and nonce verification.
+  One Micro/eu-west-1 project `xhyixwqsntamhimepuxc`; USD 1 total approval, unchanged
+  three-/four-hour limits and conservative earlier-provider-time anchor.
+- Passed all 21 fresh committed migrations/version tracking, five rollback probes,
+  generated schema types (14.5/14.18 PostgREST metadata qualification), receipt
+  role privileges and 97-sample/100.958-second hosted readiness observation.
+- Preserved exact new failure: ordinary shop creation RPC HTTP503/PT503 after
+  1,509.9998 ms, one client dispatch/no abort. Read and selected mutation diagnostics
+  unrun; no fault installed. Source-identified missing fictional catalog setup
+  needs offline regression/review; no live branch or product fix is claimed.
+- Scheduler stayed paused until disposal. All 36 child commands settled and owned
+  connections closed. Sanitized evidence preceded one DELETE; absence verified at
+  2026-11-13T21:18:07.874Z, before 00:29:51.026Z deadline, and independently through
+  provider inventory. Protected project remained healthy; no persistent write.
+- Coordinator/process exit 2 with runnerFailed=true is qualified closeout, not
+  acceptance success. Four retention manifests 16/45/48/66 entries rehash; initial
+  post-disposal audit-helper virtual-label error retained and corrected. Private
+  Management input removed after absence. All owned execution PIDs are absent;
+  existing preview remains running. Original three HTTP failures are unchanged.
+- One-project approval consumed; no replay, recovery, replacement, extension,
+  Docker/WSL work or deployment. Email and staging pending. Details and next
+  justified action: [execution closeout](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md).

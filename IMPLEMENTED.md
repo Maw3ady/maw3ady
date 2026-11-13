@@ -4,8 +4,8 @@
 temporary project was deleted after sanitized evidence retention. The persistent
 project is protected. The [hosted booking report](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
 records 15 passed, 10 partial, two failed and one unrun email lane. Actual email
-delivery, managed HTTP deadline failures, fresh 21-file reconstruction and staging
-remain open; the integrated milestone is not complete. Historical Docker/WSL
+delivery, managed HTTP deadline failures and staging remain open. Fresh 21-file
+reconstruction/types/privileges now pass for the approved 1a21647 inputs; the integrated milestone is not complete. Historical Docker/WSL
 maintenance and clock findings remain separate and were not resumed.
 
 **Snapshot date:** 2026-11-13
@@ -424,7 +424,7 @@ SQL-free with Auth/migrations/seeds disabled.
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
 | GitHub repository controls     | Local Git worktree, `main` branch, and `origin` remote are verified; delivery controls are not evidenced                 | Branch protection/PR workflow documented or enabled and remote CI passes                       |
 | Design system                  | Canonical palette and accessible responsive account forms/shell are implemented                                          | Broader component library and product-screen acceptance                                        |
-| Database schema | Twenty original files reconstruct cleanly; the committed 21st receipt-role grant passes scoped forward application and role checks | Fresh 21-file reset, staging application and remaining behavioral gates are separate |
+| Database schema | All 21 committed migrations reconstruct on the fresh 1a21647 target; generated schema types and receipt privileges pass with retained provider metadata qualification | Staging/persistent application and remaining behavioral gates are separate; no local Docker reset is claimed |
 | RLS and helper functions       | Identity, onboarding, owner-admin review and owner-result contracts verified locally                                     | Broader roles, business lifecycle and production enforcement remain unverified                 |
 | Storage buckets/policies | Fifteen dedicated hosted receipt groups pass, including genuine files, actor/TOTP access, replacement races, expiry and exact orphan cleanup | Staging/production rollout remains separate |
 | Customer authentication        | Local email/password application, recovery/account flows and scoped browser session acceptance pass                      | Google OAuth, broader token lifecycle, business verified-email rules and production acceptance |
@@ -434,7 +434,7 @@ SQL-free with Auth/migrations/seeds disabled.
 | Availability | Complete implementation; hosted SQL components and booking-browser UTC/DST/resource checks pass with retained qualifications | Resolve unchanged managed HTTP deadline failures under ISS-025; staging/release acceptance remains separate |
 | Transactional booking | Hosted genuine customer booking, owner visibility, exact retry, restrictions, reschedule and cancellation pass; full acceptance remains incomplete | SQL06 passes 50 groups / 60 races on Node 20; unchanged PostgREST deadline gates still fail |
 | Appointment dashboard | Customer/owner views and immutable saved terms pass live privacy and responsive checks; history uses fresh document navigation | Email-dependent cases and staging acceptance remain pending |
-| Deposits/receipts | Fifteen receipt groups and the full booking browser pass on the corrected build, including private upload, offline confirmation and refund recording | SQL06 and unattended scheduler64 pass; email, fresh 21-file reconstruction and staging remain separate |
+| Deposits/receipts | Fifteen receipt groups and the full booking browser pass on the corrected build, including private upload, offline confirmation and refund recording | SQL06, unattended scheduler64 and fresh 21-file reconstruction/receipt privileges pass on their recorded inputs; email and staging remain pending |
 | Whish subscription billing     | Not implemented                                                                                                          | Sandbox payment link and verified idempotent webhook update billing state                      |
 | Transactional email            | Not implemented                                                                                                          | Templates and queue/dispatch paths work in staging                                             |
 | Background jobs | Four unattended hosted scheduler groups pass; all three jobs succeed at least twice on independent backends, with exact expiry/upload/in-app effects | Operational rollout and monitoring remain separate |
@@ -613,3 +613,13 @@ terminal diagnostic quarantine and evidence-gated disposal. Interrupted cleanup
 needs no database credentials and never resumes work or repeats DELETE. Deletion
 deadline results are separately retained. No hosted acceptance or new spending is
 implied; the protected project and requested local preview are unchanged.
+
+The approved 1a21647 coordinator execution now supplies fresh 21-migration
+reconstruction, generated application-schema type equality, receipt-role privilege
+and bounded hosted readiness evidence. It stopped at the ordinary shop-creation
+fixture RPC (HTTP 503/PT503, 1,509.9998 ms); both HTTP deadline diagnostics remain
+unrun. The source-identified missing fictional catalog prerequisite needs an
+offline correction/review. No product fix is claimed. Exact-project cleanup passed
+after retention; scheduler jobs stayed paused until disposal. The approval is
+consumed, all owned commands exited and the requested preview remains running.
+See the [qualified closeout](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md).

@@ -1,5 +1,11 @@
 # Hosted integrated booking acceptance
 
+Latest continuation: the approved 1a21647 coordinator passed fresh21 reconstruction,
+schema types, privileges and readiness, then failed ordinary shop fixture creation.
+Both HTTP diagnostics were unrun and the exact project was deleted within deadline.
+See the final section and [closeout](HOSTED_DIAGNOSTIC_COORDINATOR.md); the historical
+lane ledger below and all three original HTTP failures retain their qualifications.
+
 ## Approved target and scope
 
 Inspection on 2026-11-12 found one project, the protected persistent
@@ -1022,3 +1028,21 @@ same process, with offline lifecycle regressions and independent review. This
 changes setup/tooling only. The lane ledger and all three historical HTTP failures
 remain unchanged; fresh21/types/privileges and read/mutation provider verification
 require a newly approved project. Email delivery and staging remain pending.
+
+## Approved 1a21647 coordinator execution - partial verification and cleanup
+
+The [execution closeout](HOSTED_DIAGNOSTIC_COORDINATOR.md) records one newly
+approved Micro target, fresh reconstruction of all 21 committed migrations,
+generated schema-type equality (separate PostgREST metadata qualification),
+receipt-role privileges and hosted readiness passed. The first ordinary owner
+shop creation then returned HTTP 503/PT503 in 1,509.9998 ms. Its sanitized first
+failure is retained; both read and selected booking diagnostics were unrun.
+No fault or selected booking mutation was installed/dispatched. Scheduler jobs
+remained paused until exact-project disposal, not restored. The coordinator exited
+2 with runnerFailed=true and acceptance incomplete. Evidence preceded one DELETE;
+absence was verified at2026-11-13T21:18:07.874Z within the conservative deadline,
+and the protected project remained healthy. All owned commands exited and the
+user preview stays running. The one-project approval is consumed. This adds
+source-bound reconstruction/privilege evidence, not an HTTP lane pass or milestone
+completion. All three historical failures, terminal no-write/recovery, email
+delivery and staging remain open. No persistent migration was applied.

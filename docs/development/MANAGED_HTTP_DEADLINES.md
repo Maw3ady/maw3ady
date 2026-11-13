@@ -1,9 +1,11 @@
 # Managed HTTP deadline investigation and verification proposal
 
-Status: the approved diagnostic attempt stopped before workload and its single
-project was deleted. Setup corrections and the complete coordinator are prepared
-offline; see [hosted project setup](HOSTED_PROJECT_SETUP.md) and the
-[executable coordinator proposal](HOSTED_DIAGNOSTIC_COORDINATOR.md). **All three hosted failures remain open**.
+Status: the latest approved coordinator execution passed fresh 21-migration/types/
+privilege/readiness checks, then stopped at ordinary shop-creation fixture setup
+with HTTP 503 / PT503. Read and selected booking diagnostics were unrun, and the
+exact project was deleted within its deadline. See the [execution closeout](HOSTED_DIAGNOSTIC_COORDINATOR.md#approved-execution-at-1a21647---closed-after-fixture-prerequisite-failure).
+**All three historical hosted failures remain open**. The earlier f14dc7d setup
+failure and consumed approval remain recorded below.
 No product/SQL fix is established. Original database/client deadlines, error
 contracts, authorization, exact retries, atomicity and concurrency assertions
 remain unchanged. The one-project authorization was consumed; no replacement or
@@ -489,3 +491,20 @@ read-only checks before and after the approved attempt; no persistent write
 occurred. The original15passed/10partial/2failed/1unrun lane ledger remains
 historical. No provider message, spend extension or public deployment occurred.
 The single approved project was created and deleted; no replacement is authorized.
+
+## Later 1a21647 execution: separate fixture failure
+
+The [coordinator closeout](HOSTED_DIAGNOSTIC_COORDINATOR.md) records fresh 21-file
+reconstruction/types and receipt privileges now passed on the frozen inputs,
+followed by `submit_shop_application` HTTP 503/PT503 in 1,509.9998 ms during genuine
+fixture setup. Both selected HTTP diagnostic gates were unrun; no booking fault
+or terminal mutation occurred. This is not a reproduction or resolution of any
+of the three failures above. Source inspection identifies an omitted fictional
+catalog prerequisite; offline bootstrap-ordering coverage is the next justified
+step, with no automatic hosted retry. A live branch explanation was not retained.
+
+The sanitized support evidence additionally retains the ordinary-creation request
+ID `01a1d6c6-4f55-738f-8a48-2fb4f00b6c67` at `2026-11-13T21:18:03.109Z` and the
+new direct-created project's earlier provider timestamp. Keep the existing
+request-redispatch, effective-deadline and correlated-completion questions
+separate from this fixture prerequisite. The support package is not sent.

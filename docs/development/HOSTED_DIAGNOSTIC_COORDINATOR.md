@@ -1,5 +1,10 @@
 # Executable managed diagnostic coordinator
 
+Current outcome: the approved 1a21647 execution passed reconstruction/types/privileges
+and readiness, then failed the ordinary shop-creation fixture prerequisite. Its
+exact project was deleted within the deadline. See the execution closeout below;
+the one-project approval is consumed.
+
 This is an offline implementation from published checkpoint
 `901e41329eec0c769bb76535fde5f5d3e4f91413`. It does not resolve the three historical
 HTTP failures or grant spending authorization. The earlier approval is consumed.
@@ -82,9 +87,10 @@ work; this proposal does not promise all three historical failures on one target
   monotonic proof is unavailable and an otherwise timely wall-clock observation
   is qualified as unknown. No timeout or missing receipt is a success.
 
-## Exact proposed command and inputs
+## Historical command and consumed inputs
 
-Run from the repository with Node 20.20.2, after new explicit approval only:
+This records the single approved execution with Node 20.20.2. Its nonce and
+input paths are consumed and cannot be reused; no new execution is authorized:
 
 ```powershell
 & 'C:/Users/USER/AppData/Local/npm-cache/_npx/fcbd4c4b8f6a5cd3/node_modules/node/bin/node.exe' --experimental-websocket scripts/run-hosted-diagnostic.mjs run .supabase/managed-http-next-20261113-01/inputs/approval.json .supabase/managed-http-next-20261113-01/inputs/management.json .supabase/managed-http-next-20261113-01/inputs/pricing.json .supabase/hosted-booking-20261112-01/supabase-ca.crt .supabase/managed-http-next-20261113-01/attempt
@@ -92,8 +98,9 @@ Run from the repository with Node 20.20.2, after new explicit approval only:
 
 The public CA SHA256 is
 `1dcaafbf6fda7f21e34ff35825c1a1354408ea11e5839157e690af851c73453a`.
-The pending approval input is explicitly false; it must receive the user's new
-approval time, final published full commit and frozen fingerprint before execution.
+At preparation, the pending approval input was false. The execution below received
+the user's explicit approval time, published commit and frozen fingerprint; its
+retained input is now true and consumed. Do not relabel it as a pending approval.
 The private Management input has one `accessToken` field, populated securely only
 for authorized execution; it is never copied into the evidence directory or Git.
 Recheck pricing immediately before creation and preserve the new dated receipt.
@@ -110,7 +117,7 @@ incomplete; individual response assertions may have failed. Exit 1 means setup,
 execution or cleanup stopped and its sanitized receipts must be inspected.
 Neither exit denotes full hosted acceptance. `--help` performs no network work.
 
-## Spending and cleanup proposal : approval requested only after review
+## Historical spending and cleanup proposal - consumed by the execution below
 
 Propose one new Micro project in eu-west-1 in organization
 `uvgllpppsdewybxirula`, with **up to USD 1 total additional spending including
@@ -172,3 +179,92 @@ remain: booking39 read 503/PGRST002, booking39 mutation TimeoutError code 23 und
 30-second watchdog, and hours65's generic HTTP failure under its 15-second watchdog.
 No common cause is established. The historical missing response field and timestamp
 discrepancy also remain unknown; the provider-support package is still unsent.
+
+## Approved execution at 1a21647 - closed after fixture prerequisite failure
+
+The user approved exactly one execution of
+`1a216479d51bc23e464b04f1bb77441aa6caea86` with the frozen fingerprint above,
+USD 1 total including usage/tax, and the unchanged creation/work/deletion bounds.
+Local and actual remote HEAD, all 407 inputs, pinned runtimes, public CA, unused
+nonce, absent diagnostic owners and existing preview identity were verified.
+Current pricing remained $10/month / $0.01344/hour; the conservative estimate
+remained $0.25. The actual invoice is not available and no billing-cap enforcement
+is claimed. The original proposal and offline results above are preserved.
+
+Exactly one project, `xhyixwqsntamhimepuxc`, was created as Micro/eu-west-1.
+The local POST began at `2026-11-13T21:14:56.132Z`; direct HTTP 201 identity and
+exact GET readback are retained. Provider creation metadata was
+`2026-11-13T20:29:51.026751Z`, earlier than the local request. Its cause remains
+unknown. Ownership came from the reviewed direct-response/before-inventory chain,
+not timestamp ordering. The earlier timestamp shortened the work cutoff to
+`2026-11-13T23:29:51.026Z` and deletion deadline to `2026-11-14T00:29:51.026Z`.
+
+| Stage | Retained result |
+| --- | --- |
+| Creation/setup | Passed direct ownership, Micro/no-add-on readback, scoped Auth/key preparation, fresh attestation and same-process lease handoff. |
+| Reconstruction | Passed all 21 committed migrations from an empty application baseline, exact version tracking, final dry-run and five deliberate rollback probes. Canonical committed bytes were applied; Windows worktree hashes remain separately frozen. |
+| Generated types | Application schema types match. The sole permitted provider metadata difference is PostgrestVersion: committed 14.5, isolated 14.18. This is not a product type change. |
+| Receipt privileges | Passed receipt-role validator execution, invalid-text rejection and denial for anonymous/authenticated/service API roles. |
+| Readiness | Passed 97 same-session samples over 100.958 seconds and Auth Date consistency. This does not certify host synchronization or backend drain. |
+| Genuine fixture prerequisite | Failed `ordinary owner creation`: one POST to `/rest/v1/rpc/submit_shop_application` at `21:18:03.109Z` returned HTTP 503 / PT503 in 1,509.9998 ms. Response completed; no client abort. Earlier sign-in and MFA requests returned HTTP 200. |
+| Read/final booking diagnostics | Both unrun. No diagnostic fault was installed and no selected booking mutation was dispatched. Hours65 was excluded. |
+| Cleanup | Passed evidence retention, quarantine, owned connection closure and settlement of all 36 child commands; one exact-target DELETE and verified absence within both time limits. |
+
+The high-level runner failure retains `Error` with null code; the separate
+`availability-setup-first-failure.json` identifies the exact owner-creation step,
+HTTP status/code, one client dispatch, request correlation ID and timing. Neither
+is substituted for the other. Coordinator/process exit **2** means diagnostic
+closeout with `runnerFailed: true` and acceptance incomplete; it is not a pass.
+
+The three scheduler jobs were paused and intentionally **not restored** before
+project disposal. The completion is not terminal no-write, backend-drain or
+exact-key-recovery evidence. No further application acceptance or recovery ran.
+The original booking39 read, booking39 mutation and hours65 failures remain open
+and unchanged; this new setup PT503 is a separate fourth failure location.
+
+### Supported next action and limits
+
+Static inspection identifies a missing fixture prerequisite in this candidate:
+the seed-free migrations intentionally leave geography empty, while
+`executeDiagnosticPlan -> managed-diagnostic.run -> setupGenuine -> availability.setup
+-> makeContext -> approvedServiceShop -> reviewApplication` reaches ordinary shop
+creation without invoking the existing `installFictionalCatalog` helper.
+`submit_shop_application` explicitly raises PT503 when no active catalog/locality
+exists; its configuration guard can also raise PT503. The retained request result
+is consistent with the missing catalog, but no live catalog-count or server-side
+branch receipt was taken before disposal. Do not claim a directly observed
+backend branch, provider redispatch or timeout from this response.
+
+The next justified work is an offline empty-database fixture-ordering regression
+and a reviewed correction that reuses the guarded fictional catalog installer
+**after** independent reconstruction/type/privilege checks and **before** genuine
+shop creation. Preserve fresh-baseline assertions, canonical migrations, product
+authorization, database deadlines and no-retry rules. This execution changed no
+executable source and did not validate that prospective correction. Provider
+support is still needed for the separate historical metadata/deadline questions;
+the support package remains unsent. No second execution or replacement is implied.
+
+### Retention and disposal
+
+Before DELETE, 45 run files plus the 16-entry external setup/ownership inventory
+were retained and verified by the coordinator. DELETE returned success at
+`2026-11-13T21:18:07.795Z`; absence and protected-project presence were observed at
+`21:18:07.874Z`, 191,742.9506 ms after local POST start, with `deadlineStatus: within`.
+An independent connector inventory then listed only healthy protected
+`jaqeqcybxbknzmnlvfhu`. The 48-file run-final and 66-file coordinator-final manifests
+also rehash without mismatch. All 36 recorded child PIDs plus coordinator/wrapper
+were absent in the post-run process check. The original preview remains running.
+
+The later independent audit helper initially misread the virtual `owner-claim`
+manifest label as a relative file and stopped with FileNotFoundError. Its failure
+is retained; using the coordinator's exact creation-registry mapping passed.
+This was a post-disposal audit-helper error, not an execution or retention rewrite.
+Only this attempt's private Management input was removed, after verified absence.
+Original evidence, creation/target latches, CA and earlier failed attempts remain.
+Evidence is ignored under `.supabase/managed-http-next-20261113-01/`.
+
+The one-project approval is consumed. No protected write, persistent migration,
+Docker/WSL maintenance, email-delivery acceptance, staging or deployment occurred.
+Persistent migration21 absence retains its earlier read-only qualification; this
+run did not query or apply that persistent migration. Any future hosted execution
+requires a new reviewed candidate and separate approval.

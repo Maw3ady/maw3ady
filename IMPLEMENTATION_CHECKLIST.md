@@ -4,8 +4,8 @@
 temporary project was deleted after sanitized evidence retention. The persistent
 project is protected. The [hosted booking report](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
 records 15 passed, 10 partial, two failed and one unrun email lane. Actual email
-delivery, managed HTTP deadline failures, fresh 21-file reconstruction and staging
-remain open; the integrated milestone is not complete. Historical Docker/WSL
+delivery, managed HTTP deadline failures and staging remain open. Fresh 21-file
+reconstruction/types/privileges subsequently passed on the approved 1a21647 target; the integrated milestone is not complete. Historical Docker/WSL
 maintenance and clock findings remain separate and were not resumed.
 
 This checklist is ordered by dependency. Check an item only when implementation and required evidence exist. Documentation-only completion belongs in `DONE.md`, not as proof that a feature works.
@@ -47,11 +47,16 @@ This checklist is ordered by dependency. Check an item only when implementation 
 - [x] Implement and offline-test the complete same-process v2 coordinator, scoped
   Auth/key preparation, elapsed lifetime cancellation, irreversible surrender,
   evidence-gated disposal and GET-only interrupted reconciliation. This is setup
-  verification only; the new spending proposal still needs explicit approval.
-- [ ] Resolve all three original managed HTTP failures, prove terminal no-write
-  and correlated backend drain, and complete fresh21-migration/type/privilege
-  verification on a separately authorized disposable target. The
-  [approved attempt](docs/development/MANAGED_HTTP_DEADLINES.md) stopped before
+  verification was followed by the single approved execution recorded below. Its
+  approval is now consumed; no replay or replacement is authorized.
+- [x] Execute the approved 1a21647 coordinator once: fresh21 reconstruction, types,
+  receipt privileges and readiness passed; retain the distinct fixture PT503,
+  unrun read/booking diagnostics, paused scheduler and verified exact disposal.
+- [ ] Reproduce and correct the missing fictional catalog prerequisite offline,
+  then review a future candidate before requesting any separate hosted approval.
+- [ ] Resolve all three original managed HTTP failures and prove terminal no-write
+  and correlated backend drain on a separately authorized disposable target. The earlier
+  [f14dc7d attempt](docs/development/MANAGED_HTTP_DEADLINES.md) stopped before
   database setup and its single-project approval is consumed. Use the reviewed executable
   v2 coordinator/candidate only after new approval for another attempt;
   provider timestamp ordering is not used as ownership proof.
@@ -306,7 +311,8 @@ The later B1–B10 / DEC-080–089 contract adds implemented public availability
 resources, add-ons and transactional booking. Checked items below have isolated
 fictional-fixture evidence in [hosted acceptance](docs/development/HOSTED_BOOKING_ACCEPTANCE.md),
 including fresh Node 20 SQL06 and booking-browser58. The managed HTTP deadline,
-actual email, fresh 21-file reconstruction and staging gates remain open.
+actual email and staging gates remain open. Fresh 21-file reconstruction/types/
+privileges now pass for the approved 1a21647 inputs; diagnostic fixture setup failed.
 
 - [x] Approve A1–A6 and detailed private-preview rules before implementation; DEC-074–079.
 - [x] Implement and verify the approved private preview with independent UTC/DST,
@@ -364,7 +370,8 @@ actual email, fresh 21-file reconstruction and staging gates remain open.
 - [x] Cross-shop appointment isolation tests.
 - [x] Critical E2E: customer books and shop sees appointment.
 - [ ] Actual hosted signup/confirmation/recovery delivery passes.
-- [ ] Fresh 21-file reconstruction and staging migration rehearsal pass.
+- [x] Fresh 21-file hosted reconstruction, generated schema types and receipt privileges pass on the 1a21647 inputs.
+- [ ] Staging migration rehearsal passes under separate authorization.
 - [ ] First vertical-slice milestone is demonstrated in staging.
 
 ## Sprint 4 — Deposits, subscriptions, and notifications

@@ -1,8 +1,10 @@
 # Hosted diagnostic setup corrections
 
-Current continuation: the missing same-process executable is implemented and tested
-offline in [the coordinator report and new proposal](HOSTED_DIAGNOSTIC_COORDINATOR.md).
-The sections below retain the setup-checkpoint evidence; no new paid run is authorized.
+Current continuation: the same-process executable was implemented, reviewed and
+subsequently executed once under new explicit approval. Its [closeout](HOSTED_DIAGNOSTIC_COORDINATOR.md)
+records successful creation/setup and fresh reconstruction, then a separate
+ordinary-shop fixture HTTP 503/PT503 and verified exact-project deletion. That
+approval is consumed. The sections below retain the original setup evidence.
 
 Status: prepared and tested offline from published checkpoint
 `6c5e50e83762ee2833cacce97ac7c92c54df19e3`. No new project, spending, migration,

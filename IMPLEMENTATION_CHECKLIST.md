@@ -36,10 +36,16 @@ This checklist is ordered by dependency. Check an item only when implementation 
 - [x] Prepare/offline-test a separate diagnostic-only stop path, including actual
   booking fault retention, one-use target claim, owned child reconciliation and
   disposal-only recovery. This is not fresh hosted acceptance or spending approval.
+- [x] Execute the separately approved one-project creation, preserve provisioner
+  `KeyError` and offline authorization-guard `ERR_ASSERTION`, and verify exact
+  deletion/protected-project preservation after retaining evidence. The full
+  diagnostic runner never started; this completes cleanup, not acceptance.
 - [ ] Resolve all three original managed HTTP failures, prove terminal no-write
   and correlated backend drain, and complete fresh21-migration/type/privilege
   verification on a separately authorized disposable target. The
-  [concrete proposal](docs/development/MANAGED_HTTP_DEADLINES.md) is not approval.
+  [approved attempt](docs/development/MANAGED_HTTP_DEADLINES.md) stopped before
+  database setup and its single-project approval is consumed. Establish the
+  creation-metadata discrepancy before reviewing a future candidate/approval.
   Independent fresh21/types/privileges/read diagnostics can precede provider
   drain support. Fault removal, recovery and terminal no-write claims cannot.
 

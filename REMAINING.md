@@ -218,11 +218,17 @@ distinguishes source-bound passed components, failed gates and pending delivery.
    The reviewed diagnostic-only adapter permits independent reconstruction/types/
    privileges/read diagnostics first and one selected booking mutation last;
    its result always ends the attempt. Hours65 and full acceptance are outside
-   that proposed run. A separate new-project approval is still required. Provider
+   that run. Its approved one-project attempt stopped before database work:
+   provisioner `KeyError`, then reconciled provider creation metadata failed the
+   frozen approval-time guard (`ERR_ASSERTION`). The exact project was deleted;
+   the single approval is consumed. Establish provider creation-time semantics
+   and independently review any supported correction before a new proposal and
+   separate approval. No replacement is authorized. Provider
    drain must precede fault removal/recovery/terminal no-write claims, not the
    independent checks. The support package is ready but has not been sent.
-2. Obtain separately authorized fresh 21-file reconstruction and staging migration
-   rehearsal. The original 20-file reconstruction plus additive grant/role checks
+2. Complete fresh 21-file reconstruction on a separately authorized target and
+   separately scope staging migration rehearsal. The approved diagnostic attempt
+   never reached reconstruction. The original 20-file reconstruction plus additive grant/role checks
    are passed evidence, not a fresh complete reset. No Docker reset or replacement
    project is authorized by this task.
 3. Configure an authorized email provider and verify signup, confirmation,

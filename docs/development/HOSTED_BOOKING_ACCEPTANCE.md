@@ -974,5 +974,34 @@ this entire lane ledger and all three failures. It separates fresh21/types/
 privileges/read observations from uncertain-mutation recovery, and proposes one
 selected booking mutation last with no fault removal/recovery on that target.
 Provider drain remains necessary for terminal no-write acceptance, not for the
-independent diagnostics. This adapter has only offline evidence; no new project,
-hosted pass, persistent migration or delivery/staging acceptance is claimed.
+independent diagnostics. This adapter has only offline evidence; the subsequent
+approved attempt below adds no hosted pass, persistent migration or delivery/
+staging acceptance.
+
+## Subsequent diagnostic attempt — stopped before workload
+
+The user approved the reviewed f14dc7d proposal for one Micro project in eu-west-1,
+USD1 including usage/tax, three hours of work and deletion within four hours.
+Only `exzmfarjmputmkgazqbl` was created. Its provisioner exited1 with sanitized
+`KeyError` during receipt normalization; the actual missing field was not retained.
+Read-only reconciliation found the unique new project without replaying creation.
+The provider timestamp15:59:01Z preceded approval16:13:38Z and POST16:26:38Z.
+The frozen authorization predicate `approvedAt <= createdAt` rejected those real
+timestamps (`ERR_ASSERTION`) in an offline invocation. The full runner never ran;
+no timestamps or guard were changed.
+
+Fresh21 reconstruction, generated types, target privileges, readiness/read and
+selected mutation diagnostics are all **unrun**. No fault or fixture was installed,
+no scheduler was paused, and no recovery or terminal no-write acceptance occurred.
+The original lane ledger and three failed gates above remain unchanged.
+
+The independently reviewed creation-receipt cleanup acquired the exclusive
+disposal-only ownership latch and retained sanitized evidence before one DELETE.
+Deletion and protected-project health were verified at2026-11-13T16:32:11Z, before
+the conservative provider-timestamp-based19:59:01Z deadline. A separate provider
+inventory also confirmed absence. Protected `jaqeqcybxbknzmnlvfhu` still has20
+migrations, no migration21 or receipt-role validator EXECUTE grant, and no
+persistent changes. New ignored evidence is in
+`.supabase/managed-http-live-20261113-01/`; prior retained evidence is unchanged.
+The approval is consumed; no replacement, extension, Docker/WSL maintenance or
+deployment followed. See the [detailed outcome and unsent provider questions](MANAGED_HTTP_DEADLINES.md).

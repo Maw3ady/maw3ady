@@ -561,3 +561,8 @@ is explicitly not a completion receipt. No repair or new trace framework exists.
 - `.supabase/managed-http-diagnostic-20261113-01/`: ignored local checks,
   independent review, exact candidate and source-publication receipts for this
   diagnostic-only continuation; no paid target was provisioned.
+- `.supabase/managed-http-live-20261113-01/`: ignored approved-attempt creation,
+  sanitized normalization/authorization failures, exact target reconciliation,
+  offline cleanup checks, pre-DELETE retention and verified deletion/protected
+  preservation receipts. No database diagnostic ran; private credentials and
+  operational receipts are excluded from Git.

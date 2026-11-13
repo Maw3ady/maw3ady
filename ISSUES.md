@@ -70,11 +70,26 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   selected booking mutation. Every selected dispatch terminates the attempt;
   the committed fault and paused jobs remain until exact-project disposal.
   Durable target/child-command receipts prevent workload re-entry and unsafe
-  interruption cleanup. There is no product fix, paid approval or new hosted
-  result. Provider-correlated drain remains necessary before fault removal,
+  interruption cleanup. There is no product fix or new hosted workload result.
+  The later paid approval was consumed by the stopped attempt below.
+  Provider-correlated drain remains necessary before fault removal,
   exact-key recovery and terminal no-write acceptance; it is not a prerequisite
   for independent reconstruction or bounded read diagnostics. Hours65 is not
   promised on this proposed target.
+- **Approved diagnostic attempt, 2026-11-13:** One Micro project was created under
+  the f14dc7d approval. The provisioning helper exited1 with sanitized `KeyError`
+  during receipt normalization; the actual missing field was not retained. A
+  single new reference was reconciled without retrying creation. Provider
+  `created_at=15:59:01Z` preceded approval16:13:38 and the recorded POST16:26:38.
+  The unchanged `approvedAt <= createdAt` guard failed with `ERR_ASSERTION` in
+  an offline check; the full runner, database setup and every diagnostic remained
+  unrun. No timestamp/guard change, recovery or replacement occurred. After
+  evidence retention, one exact-project DELETE completed and absence was verified
+  at16:32:11Z; protected health,20 migrations and absent migration21/receipt-role
+  grant were unchanged. Provider timestamp semantics and the normalization failure
+  need separate supported diagnosis; neither explains the three HTTP failures.
+  The approval is consumed. The unsent support package includes precise metadata
+  questions; a future candidate/project requires fresh review and authorization.
 - **Diagnostic adapter local gates:**18 explicit offline scenarios,4 focused files/
   31 tests and63 files/364 tests with the established two-worker setting pass,
   as do lint/typecheck/format/build. Independent review closed child-process

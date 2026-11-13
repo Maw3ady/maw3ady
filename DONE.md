@@ -1172,3 +1172,45 @@ The provider-support package and one approval-only hosted proposal are in docs/d
   is established. Fresh21 verification, terminal no-write/full recovery, real
   email delivery and staging remain unexecuted/pending. Persistent migration21
   was absent at the preceding read-only check and has not been applied here.
+
+
+## 2026-11-13 — Approved diagnostic project stopped before workload and deleted
+
+- Verified full local/remote f14dc7dceef974d5fa1c18c2b526d3b8f0e11dc0 and all
+  398 frozen inputs. The user approved exactly one Micro project in eu-west-1,
+  USD1 total including tax/usage, work cutoff T+3h and deletion by T+4h.
+  Rechecked current pricing; the conservative USD0.94 estimate was not a provider
+  billing cap or a final invoice. No larger compute or add-ons were selected.
+- Independently reviewed and offline-checked one-create provisioning and
+  creation-receipt-only cleanup before creation, including exclusive ownership,
+  no database credentials, retention before DELETE and no uncertain replay.
+- One create POST began at16:26:38Z. The provisioner exited1 with sanitized
+  KeyError during receipt normalization; the missing field was not retained.
+  No creation retry occurred. Read-only inventory reconciled the unique new
+  project exzmfarjmputmkgazqbl, exact name/org/region, Micro and PostgreSQL17.
+- Provider created_at15:59:01Z preceded recorded approval16:13:38Z and the POST.
+  The unchanged approvedAt <= createdAt predicate rejected the real timestamps
+  with ERR_ASSERTION in an offline invocation. The complete diagnostic runner
+  never started. No timestamps, source, deadline or acceptance assertion changed.
+  Provider timestamp semantics and the missing create-response field remain
+  unestablished, separate from the three historical managed HTTP failures.
+- Fresh21 migrations, generated types, target privileges, readiness/read and
+  selected booking mutation diagnostics are all unrun. No Auth setup, fixture,
+  injected fault, scheduler pause or recovery occurred. Hours65 stayed excluded.
+- Retained 31 sanitized files before one ownership-verified DELETE. Its exit0
+  completion and target absence/protected health were verified at16:32:11Z,
+  before the conservative provider-timestamp-based19:59:01Z deletion deadline.
+  Independent connector inventory confirms only the protected project remains.
+  Its read-only before/after checks still show20 migrations, migration21 absent
+  and receipt-role validator EXECUTE false. No protected write was performed.
+- Rehashed all2,096 original,84 first-follow-up and76 adapter-follow-up evidence
+  files without mismatch; retained the unchanged108,732-byte DONE history prefix.
+  All398 frozen executable inputs remain unchanged, so earlier local checks keep
+  their source applicability but provide no fresh hosted result. No owned command
+  or port3000 listener remained. New evidence, failures, review and publication
+  receipts are ignored under .supabase/managed-http-live-20261113-01/.
+- The one-project approval is consumed. The provider-support package remains
+  unsent and now separately asks about creation metadata. Original three failed
+  gates, terminal no-write/full recovery, fresh21 verification, real email delivery
+  and staging remain incomplete. No replacement, spending/deadline extension,
+  Docker/WSL maintenance or public deployment occurred.

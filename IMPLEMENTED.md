@@ -571,8 +571,8 @@ This is a qualified development checkpoint, not full milestone or release accept
 
 The [managed deadline follow-up](docs/development/MANAGED_HTTP_DEADLINES.md)
 reproduces and corrects diagnostic loss using offline transports, preserves the
-three failed gates, and prepares a provider-support package plus one unapproved
-hosted proposal. Product/SQL/dependencies and business/concurrency assertions are
+three failed gates, and prepares an unsent provider-support package plus the
+subsequently approved hosted proposal. Product/SQL/dependencies and business/concurrency assertions are
 unchanged. Persistent migration21 and its receipt-role grant are verified absent
 by read-only provider checks; temporary verification was never deployment there.
 
@@ -581,6 +581,17 @@ privilege/read checks before one selected booking mutation, then durably stops
 and retains any committed fault until ownership-verified project disposal. It
 records paused jobs as not restored and prohibits automatic recovery or a second
 attempt on that target. Offline checks cover the actual lane, interruption,
-owned child commands and cleanup boundaries. No hosted execution or product fix
+owned child commands and cleanup boundaries. No hosted workload or product fix
 is claimed. Provider drain is required before future fault removal/recovery/
 terminal no-write acceptance, not before independent reconstruction/diagnostics.
+
+The approved f14dc7d diagnostic attempt created one Micro target, then stopped
+before setup. Its provisioning helper exited1 with sanitized `KeyError`; unique
+project reconciliation preserved the unknown missing field. The provider creation
+timestamp preceded approval and the recorded POST, so the unchanged target guard
+rejected it with `ERR_ASSERTION` in an offline check. The full runner never started.
+Fresh21/types/privileges/read and mutation diagnostics remain unrun. Sanitized
+evidence preceded one ownership-verified DELETE; absence was confirmed at
+2026-11-13T16:32:11Z, before the conservative19:59 deadline. The protected project
+remained healthy with20 migrations and no migration21/receipt-role validator grant.
+The one-project approval is consumed; no replacement, recovery or deployment ran.

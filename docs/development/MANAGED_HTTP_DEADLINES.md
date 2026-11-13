@@ -1,10 +1,60 @@
 # Managed HTTP deadline investigation and verification proposal
 
-Status: diagnostic-only adapter prepared; **all three hosted failures remain open**.
+Status: approved diagnostic attempt stopped before workload; its single project
+was deleted. **All three hosted failures remain open**.
 No product/SQL fix is established. Original database/client deadlines, error
 contracts, authorization, exact retries, atomicity and concurrency assertions
-remain unchanged. This proposal does not authorize provisioning or claim that
-the integrated booking milestone passes.
+remain unchanged. The one-project authorization was consumed; no replacement or
+extension is authorized, and the integrated booking milestone is incomplete.
+
+## Approved execution outcome, 2026-11-13
+
+The user approved the exact proposal/manifest at
+`f14dc7dceef974d5fa1c18c2b526d3b8f0e11dc0`, one Micro project in `eu-west-1`, up to
+USD1 including tax/usage, three hours of test work and deletion within four hours.
+Local/remote hashes, all398 input hashes, current pricing and inactive owned
+commands were verified before one creation request. Protected-project inventory
+contained only `jaqeqcybxbknzmnlvfhu`. The frozen adapter was not changed.
+
+| Stage | Actual outcome |
+| --- | --- |
+| Create request | One POST intent at `2026-11-13T16:26:38.160176Z`. The provisioning helper exited1 at16:26:44 with sanitized `KeyError` during receipt normalization. The missing field and original response body were not retained; do not invent them. No POST retry occurred. |
+| Read-only reconciliation | Exactly one new reference, `exzmfarjmputmkgazqbl`, matched name `maw3ady-http-diagnostic-20261113`, organization and region. It was absent from the earlier inventory. Management readback confirmed Micro at$0.01344/hour and PostgreSQL17.11.0.019. |
+| Authorization precondition | Provider `created_at=2026-11-13T15:59:01.257026Z` predates recorded approval `16:13:38.791287Z` and the creation POST. The unchanged guard requires `approvedAt <= createdAt`; an offline evaluation using these real timestamps and inert credentials rejected with `ERR_ASSERTION`. The complete runner was never launched. |
+| Workload | Unrun: fresh21 reconstruction, generated types, receipt privileges, readiness, genuine fixtures, read diagnostic and selected booking mutation. No application schema, Auth configuration, test fault or scheduler pause was installed. Hours65 remains excluded. |
+| Cleanup | Reviewed creation-receipt-only cleanup acquired the same exclusive per-target latch in disposal-only mode, retained sanitized evidence, then issued exactly one DELETE. Success at16:32:10.495520Z; absence and protected health verified at16:32:11.372923Z and independently through the connector. |
+
+The provider timestamp was preserved, not replaced with local request time.
+Conservative deadlines were derived from it: work cutoff18:59:01Z and hard
+deletion deadline19:59:01Z. No approval was backdated and no guard, business
+assertion, timer or retry rule was relaxed. The timestamp discrepancy is observed;
+preallocation, clock skew or another explanation is **not established**. It has
+no demonstrated causal connection to the three historical HTTP failures.
+
+Before creation, independent review and offline checks closed cleanup gaps for
+preparation failure before database credentials exist and for competing target
+claims. The reviewed operational cleanup needs only the creation receipt,
+approval and Management credential; it cannot take over a runner-owned/partial
+claim. It records owned command completion/absence, exact identity, retained
+hashes and a one-use DELETE intent. Reconciliation never replays DELETE. Its
+source and original create failure are retained under ignored
+`.supabase/managed-http-live-20261113-01/`; private credentials are separate from
+sanitized evidence. The frozen adapter's disposal constructor also enforces the
+timestamp relation, so it was not bypassed with fabricated database credentials.
+No database session or business mutation was attempted on the temporary target.
+
+Price recheck: provider quote$10/month, Micro$0.01344/hour, usage/tax reserve
+included in a conservative$0.94 budget envelope below the authorized$1. This was
+not a provider-enforced cap. Only Micro compute was selected; no add-ons, Auth
+users or Storage objects were created by this attempt. The final invoiced charge
+was not returned and is not claimed. Deletion ended the resource lifetime well
+inside the approved bounds.
+
+Fresh read-only protected-project checks before and after cleanup both return20
+migrations, latest20261102172647, migration21 absent and receipt-role validator
+EXECUTE false. Inventory identity/version/health is unchanged; no protected write
+was issued. Prior failure artifacts and earlier passed components remain intact.
+Email delivery and staging are pending.
 
 ## Starting state and preservation
 
@@ -19,7 +69,7 @@ closeout and failure receipts remain immutable under
 
 The previous temporary project `twfstqbwffpmdelckyvy` was deleted. Its former
 approval cannot authorize a replacement. No project was created or modified in
-this investigation, and Docker/WSL maintenance was not resumed.
+that preceding offline investigation, and Docker/WSL maintenance was not resumed.
 
 The diagnostic-only follow-up starts from freshly verified full local/remote
 `1b25610e5165141b5d7d0938607320556992522f`, with a clean index/worktree and no owned
@@ -215,7 +265,8 @@ executable inputs and21 unchanged migrations; fingerprint
 The initial retention-helper `KeyError: files` (old manifest uses `evidenceSha256`)
 is retained; the corrected verification rehashed both historical sets unchanged.
 The preceding checkpoint's failed/default-worker runs remain historical failures.
-No live diagnostic, reconstruction, delivery or staging result is added here.
+Those local checks added no live diagnostic, reconstruction, delivery or staging
+result. The later approved attempt above stopped before the database workload.
 
 ## Provider-support package ? ready for user review, not sent
 
@@ -227,6 +278,15 @@ is established. Exclude credentials, cookies, JWTs, request bodies, HTML,
 personal data, full SQL text and database dumps.
 
 Questions for Supabase support:
+
+Separately from the three HTTP failures, clarify the creation metadata in the
+approved attempt above: the project was absent from inventory at16:16:22 UTC,
+the single create POST began at16:26:38, and GET returned
+`created_at=2026-11-13T15:59:01.257026Z`. Which timestamps identify allocation,
+assignment to this organization, API creation and the start of billable usage?
+What request-correlated evidence can explain this ordering? Clock skew,
+preallocation and the actual missing create-response field are not established.
+This observation does not establish a common cause for the HTTP failures.
 
 1. For request `01a1d266-44cd-7066-87e2-c57bfa0fc6b4` during
    `2026-11-13T00:54:39.685Z`?`00:54:56.995Z`, what gateway/PostgREST/database
@@ -257,26 +317,31 @@ No request is made to relax errors/timers, enable automatic mutation retries or
 change product behavior. This package is ready for the user to send. The agent
 has not sent it and will not do so without explicit instruction.
 
-## One proposed diagnostic run ? new approval required
+## Approved diagnostic scope — authorization consumed
 
 One new disposable **Micro** project in organization `uvgllpppsdewybxirula`, region
 `eu-west-1`, named `maw3ady-http-diagnostic-20261113`. It must be a newly returned
 reference, never `twfstqbwffpmdelckyvy` or `jaqeqcybxbknzmnlvfhu`. No plan upgrade,
-add-on, SMTP/domain/Vercel/public deployment or persistent-project write. Creation
-is outside the adapter and requires the user's separate approval. Retain creation
-intent/result once; never retry an uncertain create.
+add-on, SMTP/domain/Vercel/public deployment or persistent-project write. The user
+approved this scope at commit f14dc7d; the single creation and verified deletion
+above consumed that approval. The retained plan below is historical scope, not
+permission for another project. Retain creation intent/result once; never retry
+an uncertain create.
 
-Exact inputs are the reviewed commit containing this proposal and
+Exact inputs are the reviewed commit f14dc7d named above and
 [MANAGED_HTTP_CANDIDATE.json](MANAGED_HTTP_CANDIDATE.json). The manifest lists changed
 executable inputs, all21 ordered migrations, generated types and dependency
 hashes; remaining inputs resolve from full checkpoint1b25610 above. Its aggregate
 fingerprint uses exact raw Windows bytes; canonical Git blobs are listed separately.
-Freeze/review a new manifest if any byte changes. Use Node20.20.2, installed
-lockfile, CLI2.110.0, genuine fictional preconfirmed password/TOTP accounts,
+Freeze/review a new manifest if any candidate input byte changes. Use Node20.20.2,
+installed lockfile, CLI2.110.0, genuine fictional preconfirmed password/TOTP accounts,
 UTC storage/Asia-Beirut business time. No Next app/browser is started for this
-small diagnostic. Configure only the new target with the existing reviewed
-`supabase/hosted-config.toml` Auth inputs, including120-second fixture tokens;
-no email-delivery acceptance is implied. Retain actual PostgreSQL/PostgREST/Auth
+small diagnostic. The original proposal called `supabase/hosted-config.toml` an
+Auth input; it is the migration CLI configuration. Before creation, the intended
+Auth setup was traced to the prior reviewed provisioner and approved fixture
+requirements, including120-second tokens and TOTP. No Auth PATCH or configuration
+ran in this attempt; no email-delivery acceptance is implied.
+Retain actual PostgreSQL/PostgREST/Auth
 versions when available, without inventing a managed binary version from SDK
 metadata. The adapter requires PostgreSQL17 and fresh ACTIVE_HEALTHY attestation.
 
@@ -298,8 +363,10 @@ Executable command (paths stand for those exact retained inputs):
 & $node20 --experimental-websocket scripts/test-hosted-diagnostic.mjs run $approval $creation $projectCredentials $managementCredential $attestation $newEvidenceDirectory
 ```
 
-No code edit or guard override is needed after creation. Approval binds the frozen
-candidate, and the runner rejects changed inputs. One pass, in this order:
+The prepared path expected creation metadata to satisfy the frozen guard; that
+expectation was not met. No code edit or override was made. Approval bound the
+frozen candidate, whose runner rejects changed inputs. The authorized sequence
+was one pass, in this order:
 
 1. Verify explicit approval, exact candidate/local/remote source, current pricing,
    creation receipt and cleanup clock. Creation/initial configuration/readback
@@ -407,7 +474,8 @@ ordering. Fresh hosted invocation of this adapter is still unexecuted.
 
 Actual email delivery, staging, all three managed failures, terminal no-write
 and full exact-key recovery acceptance remain pending/failed as recorded. The
-persistent migration21 grant was absent at the preceding read-only observation;
-this follow-up does not deploy it or claim a new persistent check. The original
-15passed/10partial/2failed/1unrun lane ledger remains historical. No provider
-message, new project, spend extension or public deployment has occurred.
+persistent migration21 and receipt-role grant were again verified absent by
+read-only checks before and after the approved attempt; no persistent write
+occurred. The original15passed/10partial/2failed/1unrun lane ledger remains
+historical. No provider message, spend extension or public deployment occurred.
+The single approved project was created and deleted; no replacement is authorized.

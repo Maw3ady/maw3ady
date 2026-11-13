@@ -52,8 +52,11 @@ This checklist is ordered by dependency. Check an item only when implementation 
 - [x] Execute the approved 1a21647 coordinator once: fresh21 reconstruction, types,
   receipt privileges and readiness passed; retain the distinct fixture PT503,
   unrun read/booking diagnostics, paused scheduler and verified exact disposal.
-- [ ] Reproduce and correct the missing fictional catalog prerequisite offline,
-  then review a future candidate before requesting any separate hosted approval.
+- [x] Correct the missing fictional catalog prerequisite after independent gates;
+  exercise real fixture orchestration offline, missing/wrong-order sensitivity,
+  rollback/stop/disposal and focused independent review. This is not hosted acceptance.
+- [ ] Verify the corrected fixture path live only after a new concrete proposal
+  and separate approval; previous project authorization is consumed.
 - [ ] Resolve all three original managed HTTP failures and prove terminal no-write
   and correlated backend drain on a separately authorized disposable target. The earlier
   [f14dc7d attempt](docs/development/MANAGED_HTTP_DEADLINES.md) stopped before

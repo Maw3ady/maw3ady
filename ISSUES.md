@@ -145,9 +145,13 @@ code. Both HTTP diagnostic gates were unrun; the original three failures remain.
 Static inspection finds no fictional catalog installation before genuine shop
 creation on the intentionally empty geography baseline. The exact live database
 branch was not recorded; do not infer provider retries/timeouts from this result.
-Resolution: reproduce the empty-catalog dependency offline and review a guarded
-fixture-order correction without changing product assertions or fresh-baseline
-checks. No executable correction was made during this frozen execution.
+Offline resolution: the guarded runner now installs the existing fresh-only
+fictional catalog after independent checks and before genuine fixture setup.
+The actual coordinator/helper regression rejects the original omission and
+incorrect ordering, and checks rollback/stop/disposal on insertion failure.
+No executable correction was made during the historical frozen execution.
+Live verification of this correction remains pending; no live PT503 branch or
+original deadline cause is established. See [fixture correction](docs/development/HOSTED_FIXTURE_SETUP.md).
 
 Retention, one exact DELETE, within-deadline absence, protected-project presence
 and all owned-command exits passed. The later audit helper's virtual owner-claim

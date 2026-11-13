@@ -1318,3 +1318,24 @@ The provider-support package and one approval-only hosted proposal are in docs/d
 - One-project approval consumed; no replay, recovery, replacement, extension,
   Docker/WSL work or deployment. Email and staging pending. Details and next
   justified action: [execution closeout](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md).
+
+## 2026-11-13 - Offline hosted fixture prerequisite correction
+
+- Reused the existing fresh-only fictional geography transaction after independent
+  reconstruction/types/privileges/readiness and before genuine account/shop setup.
+  No product, SQL, deadline or retry changes.
+- The real coordinator/managed-lane/genuine-helper regression now checks committed
+  catalog dependencies, the remaining setup through reads and final mutation
+  preparation, and failed-insert rollback/closure/stop/guarded disposal. The
+  original omission and deliberate ordering mutations are retained expected
+  failures; independent gates/scheduler remain explicit inert stage doubles.
+- Preserved all 2,653 historical evidence files without mismatch and kept the
+  deleted target's HTTP503/PT503 branch unobserved. Prior fresh21/types/privileges
+  remain applicable to unchanged inputs, not proof on another target.
+- See [fixture review](docs/development/HOSTED_FIXTURE_SETUP.md) for verification,
+  reviewed frozen candidate and remaining live questions. No new project/spend,
+  protected write, Docker/WSL work or deployment; the local preview stays running.
+- Validation: focused10files/38tests (21 internal coordinator groups), lint,
+  typecheck and formatting pass; full suite65files/366tests passes with two workers.
+  The first full parallel invocation's coordinator-child failure at its process
+  limit is retained separately; all process and HTTP deadlines are unchanged.

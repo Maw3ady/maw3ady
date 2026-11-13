@@ -1046,3 +1046,14 @@ user preview stays running. The one-project approval is consumed. This adds
 source-bound reconstruction/privilege evidence, not an HTTP lane pass or milestone
 completion. All three historical failures, terminal no-write/recovery, email
 delivery and staging remain open. No persistent migration was applied.
+
+## Offline correction after the 1a21647 fixture closeout
+
+The [fixture setup review](HOSTED_FIXTURE_SETUP.md) corrects the missing fictional
+geography installation and exercises the actual coordinator/genuine helpers with
+inert boundaries through read/final mutation preparation. Live verification of
+this correction is pending. All21 migration, generated-type and receipt-privilege
+inputs are unchanged: their successful isolated evidence remains historical and
+source-applicable, while any future target must rerun those gates and readiness.
+The original lane ledger, three managed failures and separate fixture503 remain
+unchanged; actual email delivery and staging are still pending.

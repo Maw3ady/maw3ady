@@ -114,7 +114,8 @@ its former pending-checkpoint item has been removed from unfinished work.
 7. Resolve the unchanged managed booking read/mutation and hours lock-timeout
    failures and provider-dependent email acceptance before claiming full
    integrated acceptance. Fresh 21-file reconstruction now passes on the frozen
-   1a21647 inputs; the diagnostic fixture prerequisite still needs correction. The [B1–B10/C01–C22 ledger](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
+   1a21647 inputs; the diagnostic fixture prerequisite is corrected offline and still needs
+   separately authorized live verification. The [B1–B10/C01–C22 ledger](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
    records passed components, failed gates and pending checks.
    The older private schedule-fit preview remains a separate, narrower result.
 8. Demonstrate the complete first vertical slice in separately authorized staging
@@ -226,9 +227,10 @@ distinguishes source-bound passed components, failed gates and pending delivery.
    without inferring ordering from provider/workstation timestamps. Its subsequent
    approved 1a21647 execution passed reconstruction/types/privileges/readiness, then
    failed ordinary fixture shop creation with HTTP503/PT503. Both diagnostic gates
-   were unrun and its exact target was deleted. Prepare an offline empty-catalog
-   prerequisite regression and review a correction before any separately approved
-   future attempt; see the [closeout](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md).
+   were unrun and its exact target was deleted. The offline catalog correction and
+   actual-path regression are now complete. Prepare a new concrete proposal and
+   obtain separate approval before live verification of the corrected setup;
+   see the [fixture review](docs/development/HOSTED_FIXTURE_SETUP.md).
    No replacement or automatic replay is authorized. Explaining the historical timestamp
    still needs provider evidence, but is not the ownership prerequisite. Provider
    drain must precede fault removal/recovery/terminal no-write claims, not the

@@ -1,76 +1,26 @@
 {
-  "version": 3,
+  "version": 4,
   "purpose": "reviewed-executable-managed-http-diagnostic-candidate",
-  "baseCommit": "901e41329eec0c769bb76535fde5f5d3e4f91413",
+  "baseCommit": "cc8929fa3df4ced7f6bea4e15f7b82498af948dd",
   "node": "20.20.2",
   "fingerprintAlgorithm": "SHA256 of sorted path + NUL + raw-file SHA256 + LF; exact Windows worktree bytes",
-  "acceptanceInputCount": 407,
-  "acceptanceFingerprint": "c2e57edd2fe6d41236cdae3b8748dc965e34b7b3b06cac5ba6872fd53651cb04",
+  "acceptanceInputCount": 408,
+  "acceptanceFingerprint": "684a74b63ba7bed8b43c13dcc06f0b1b129fadd19c70fc8e97561d859cf5dee2",
   "changedExecutableInputs": [
     {
-      "path": "scripts/hosted-booking-migrations.mjs",
-      "sha256": "31719ec922e176f720bbdfa1d928aec0ac4a30feb1f5dd9b9e0d2e22857bbf42",
-      "gitBlob": "8c99132f88ad79f924b605d41cedf9dbac8c3b91"
-    },
-    {
-      "path": "scripts/hosted-booking-target.d.mts",
-      "sha256": "2bfa8fa9e070a313986d66f5a9d44cf04aaaeb3b771182212a7e85a3dd32642d",
-      "gitBlob": "8ac0a33510efc735e668c77079cdfc32ce6e745d"
-    },
-    {
-      "path": "scripts/hosted-booking-target.mjs",
-      "sha256": "e6b453cd87549dc2748446d2e73f09f3fad2c8cff45fac46f7eedea6c33d81f7",
-      "gitBlob": "c9e30f17ff3676c83509ed5fc7ed0ed0f81a28bd"
-    },
-    {
-      "path": "scripts/hosted-creation-disposal.d.mts",
-      "sha256": "117dab5cdb7141ca218eebf1101408aa90c3580da5ff9367acc097541bbf8d7b",
-      "gitBlob": "fd64359cda3e625760443b0c4c86e78cdc8f49f3"
-    },
-    {
-      "path": "scripts/hosted-creation-disposal.mjs",
-      "sha256": "04073122d5d69cfb523994077a2211e19bccd6c2d7120e0f4c4da511c2a1719f",
-      "gitBlob": "c3cfc814628372d5b3a8a02348d0503306acad36"
-    },
-    {
-      "path": "scripts/hosted-diagnostic-control.mjs",
-      "sha256": "08490d3e12fa110e159f4bdda174b2c686a5be8a05e436bfbe92dd0783f7a19f",
-      "gitBlob": "474bb8017f90d1b017942131ac0277cc943ca6d8"
-    },
-    {
-      "path": "scripts/hosted-project-creation.d.mts",
-      "sha256": "b5267fa631f9b9a044198039f773afac4b3924d902e3b2aba0332d1372664907",
-      "gitBlob": "84ccad95666ab65ed9be4466bc55f9f173159f75"
-    },
-    {
-      "path": "scripts/hosted-project-creation.mjs",
-      "sha256": "72fd8120eae7dd013900cf2e24e77cf79fe35464d2ad499e81a0564d2101b16d",
-      "gitBlob": "2e0283162cdd2491f301ded6638fd573a08b175c"
-    },
-    {
-      "path": "scripts/run-hosted-diagnostic.mjs",
-      "sha256": "7d178737e8ca705273aa51a3be2cc46092c742942b123d193f8a5c366d6a624c",
-      "gitBlob": "a482d48f80b68e694dd73b49a9801b69f65c13aa"
-    },
-    {
       "path": "scripts/test-hosted-diagnostic.mjs",
-      "sha256": "ae9ef96c869389a4ecdfa132f962b8f6d8e91897ed7aae73dc33b401efd977e5",
-      "gitBlob": "8bd15906e2cbbc067b3fa168f013afaa2772946a"
+      "sha256": "88854f3c4449ed908a83effc0a0a604d487ad3f71c00bc762967dffe9d7c999d",
+      "gitBlob": "5403066ac2ad544c8d21b4f53c7bafaf6ec80d3b"
     },
     {
       "path": "tests/hosted-booking/coordinator.selftest.mjs",
-      "sha256": "8d709c0723038f275293c4dcccdb807ab35fc0fc13e170c57e5193deb0ee5e07",
-      "gitBlob": "5b994d13b012ab936b0475d68e6848755dcdf963"
+      "sha256": "da796567bd77b60e709c29a37a544e881a8830b1b28cca87c5157096e5e7e610",
+      "gitBlob": "083e7b09a81891a4c8a18ca7d61803672515260b"
     },
     {
-      "path": "tests/hosted-booking/coordinator.test.ts",
-      "sha256": "66c0ae94c46eb77c1ad945a25301ad40e953aee71a7f87c05bf46a1cbfc3d2ee",
-      "gitBlob": "80968ef03b6907ae955287ea6efc37e5ed0c5420"
-    },
-    {
-      "path": "tests/hosted-booking/creation.selftest.mjs",
-      "sha256": "90f6cbaaa837f62a4707ced1d9d83f76c19bcae2e11937477de37154dfe16d86",
-      "gitBlob": "9880e4629d10616810df0ae8ef1d0afbf6128c0e"
+      "path": "tests/hosted-booking/fixture-backend.mjs",
+      "sha256": "e60d295215763811e333f75a9a79cf59315eb0cccd9579c4a5a93dd43f8b2f8c",
+      "gitBlob": "cfb8f15c737e28506c0094a3aa3b5be30b0b45b1"
     }
   ],
   "unchangedInputs": "Resolve remaining non-Markdown inputs from baseCommit; raw full manifest retained locally. Git blob OIDs identify canonical content separately from worktree byte hashes.",
@@ -224,16 +174,17 @@
     "terminal no-write acceptance"
   ],
   "pendingBeforeHostedUse": [
-    "fresh explicit one-project/spend/window approval bound to this exact candidate and published full commit",
-    "current pricing recheck within30 minutes before creation and secure explicit Management input",
-    "fresh21 reconstruction/types/privileges and bounded read then one selected terminal mutation remain unrun"
+    "new concrete proposal and explicit one-project/spend/window approval bound to this candidate and published full commit",
+    "current pricing recheck and secure explicit Management input",
+    "fresh target reconstruction/types/privileges/readiness, then scoped reads and selected booking mutation; offline fixture correction has no hosted verification"
   ],
   "executionAuthorized": false,
   "requiredApprovalVersion": 2,
   "supersedesCandidate": {
-    "commit": "f14dc7dceef974d5fa1c18c2b526d3b8f0e11dc0",
-    "fingerprint": "a6495a1afe500ebb73cc7dc47fd9185b9be40b495ad6eeecc7c544ae7c1cf8d6",
-    "singleProjectApproval": "consumed"
+    "commit": "1a216479d51bc23e464b04f1bb77441aa6caea86",
+    "fingerprint": "c2e57edd2fe6d41236cdae3b8748dc965e34b7b3b06cac5ba6872fd53651cb04",
+    "singleProjectApproval": "consumed",
+    "closeoutCommit": "cc8929fa3df4ced7f6bea4e15f7b82498af948dd"
   },
   "setupModules": [
     "scripts/hosted-project-creation.mjs",
@@ -244,7 +195,8 @@
   "historicalUnknowns": [
     "actual missing field in old create response",
     "cause of provider/workstation timestamp discrepancy",
-    "causes of all three managed HTTP failures"
+    "causes of all three managed HTTP failures",
+    "deleted target submit_shop_application PT503 database branch; missing fixture prerequisite is source-proven, branch unobserved"
   ],
   "previousSetupCandidate": {
     "commit": "901e41329eec0c769bb76535fde5f5d3e4f91413",
@@ -253,7 +205,12 @@
   },
   "reconciliationEntryPoint": "scripts/run-hosted-diagnostic.mjs reconcile <management.json> <existing-output-directory>",
   "sameProcessCoordinatorComplete": true,
-  "proposal": {
+  "preservedFailures": [
+    "booking39 read503/PGRST002",
+    "booking39 mutation TimeoutError23 under30000ms watchdog; elapsed unretained",
+    "hours65 generic HTTP failure under15000ms watchdog; cause/elapsed unretained"
+  ],
+  "previousConsumedProposal": {
     "nonce": "9e4be563851b367c5d4f860d9bc3f2e00ee2bea767802437",
     "projectName": "maw3ady-http-diagnostic-9e4be563851b",
     "organizationId": "uvgllpppsdewybxirula",
@@ -265,11 +222,13 @@
     "workHours": 3,
     "deleteHours": 4,
     "latestAbsoluteDeleteBy": "2026-11-16T00:00:00Z",
-    "authorization": "pending"
+    "authorization": "consumed; historical, cannot replay"
   },
-  "preservedFailures": [
-    "booking39 read503/PGRST002",
-    "booking39 mutation TimeoutError23 under30000ms watchdog; elapsed unretained",
-    "hours65 generic HTTP failure under15000ms watchdog; cause/elapsed unretained"
-  ]
+  "proposalStatus": "offline corrected candidate only; no new paid proposal or authorization",
+  "fixturePreparation": "fresh-only fictional geography transaction after reconstruction/types/privileges/readiness, before scheduler pause and genuine account/shop setup",
+  "historicalEvidenceApplicability": {
+    "reconstructionTypesPrivileges": "passed for unchanged migration/type/generator/privilege inputs; new targets still rerun all gates",
+    "readiness": "passed only for deleted target/time",
+    "liveCorrectionVerification": "pending"
+  }
 }

@@ -30,6 +30,7 @@ import { withPausedBookingJobs } from "./booking-harness.mjs";
 import { hostedFixtureProvider } from "./hosted-booking-fixtures.mjs";
 import { snapshotHostedSources } from "./hosted-booking-source.mjs";
 import { normalizeProjectIdentity } from "./hosted-project-creation.mjs";
+import { installFictionalCatalog } from "../tests/onboarding/acceptance.mjs";
 
 // Exported for offline orchestration tests. There is no continuation after the
 // single read+terminal-mutation lane, and no full-acceptance lane is imported.
@@ -380,8 +381,18 @@ export async function runDiagnostic(inputs, creationLease, runtime = {}) {
         );
         await record("readiness", result);
       },
-      readAndTerminalMutation: () =>
-        (runtime.pauseJobs ?? withPausedBookingJobs)(
+      readAndTerminalMutation: async () => {
+        // Reconstruction intentionally leaves geography empty. Install only on
+        // this guarded fresh target, after independent checks and before any
+        // genuine shop submission. Never adopt/reuse an existing catalog here.
+        await record("fictional_catalog", { phase: "intent", reuse: false });
+        await installFictionalCatalog(connect);
+        await record("fictional_catalog", {
+          phase: "completed",
+          passed: true,
+          reuse: false,
+        });
+        return (runtime.pauseJobs ?? withPausedBookingJobs)(
           connect,
           () =>
             runtime.lane
@@ -391,7 +402,8 @@ export async function runDiagnostic(inputs, creationLease, runtime = {}) {
                 ),
           (value) => record("scheduler", value),
           { retainPausedUntilDisposal: true },
-        ),
+        );
+      },
       cleanup: async () => {
         quarantineDiagnosticTarget(target);
         globalThis.fetch = previousFetch;

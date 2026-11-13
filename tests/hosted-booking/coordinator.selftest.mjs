@@ -14,6 +14,7 @@ import {
 } from "../../scripts/hosted-diagnostic-control.mjs";
 import { assertHostedTarget } from "../../scripts/hosted-booking-target.mjs";
 import { assertDeadlineResponse } from "../booking/deadline-assertions.mjs";
+import { fixtureBackend } from "./fixture-backend.mjs";
 
 // Explicit inert transports and DB objects only. No Supabase account or socket.
 const childOwner = process.argv[2] === "--owner-child";
@@ -33,7 +34,7 @@ async function check(name, fn) {
   checked++;
   console.log("passed: " + name);
 }
-async function fixture() {
+async function fixture({ genuine = false, failCatalog = false } = {}) {
   const localRoot = path.join(root, "case-" + ++serial);
   await fs.mkdir(path.join(localRoot, "docs/development"), { recursive: true });
   const fingerprint = "a".repeat(64);
@@ -92,6 +93,9 @@ async function fixture() {
     queryCount: 0,
   };
   const interrupt = new AbortController();
+  const backend = genuine
+    ? fixtureBackend(state.stages, { failCatalog })
+    : null;
   const transport = async (url, init) => {
     assert.equal(init.redirect, "error");
     assert(init.signal instanceof AbortSignal);
@@ -99,6 +103,8 @@ async function fixture() {
     const u = new URL(url),
       route = u.pathname + u.search;
     state.calls.push(init.method + " " + route);
+    if (backend && u.origin === `https://${ref}.supabase.co`)
+      return backend.transport(route, init);
     if (state.override) {
       const response = await state.override(route, init);
       if (response) return response;
@@ -198,7 +204,7 @@ async function fixture() {
   });
   const runner = {
     head: "0".repeat(40),
-    makeClient,
+    makeClient: backend?.makeClient ?? makeClient,
     async migrate({ target, connect, signal }) {
       state.stages.push("reconstruct21_and_types");
       assertHostedTarget(target, "migrate");
@@ -264,6 +270,9 @@ async function fixture() {
       );
     },
   };
+  // No lane override: the real runner imports managed-diagnostic.run and all
+  // genuine/availability/admin/review/service helpers below it.
+  if (backend) delete runner.lane;
   const options = {
     root: localRoot,
     directory,
@@ -290,7 +299,16 @@ async function fixture() {
     pins: async () => ({ node: "v20.20.2", cli: "2.110.0" }),
     wait: async () => {},
   };
-  return { options, runtime, state, project, directory, localRoot, interrupt };
+  return {
+    options,
+    runtime,
+    state,
+    project,
+    directory,
+    localRoot,
+    interrupt,
+    backend,
+  };
 }
 async function noSecrets(directory, needles) {
   for (const item of await fs.readdir(directory, { withFileTypes: true })) {
@@ -316,6 +334,89 @@ if (childOwner) {
   process.disconnect();
 } else
   try {
+    await check(
+      "fresh real fixture path reaches read and terminal preparation with committed prerequisites",
+      async () => {
+        const f = await fixture({ genuine: true });
+        const result = await coordinateDiagnostic(f.options, f.runtime);
+        if (result.runnerFailed) {
+          const failure = await read(
+            path.join(f.directory, "run/availability-setup-first-failure.json"),
+          ).catch(() => null);
+          const lastRequest = failure?.events.findLast(
+            (e) => e.path === "/rest/v1/rpc/submit_shop_application",
+          );
+          console.log(
+            JSON.stringify({
+              fixtureBoundaryEvents: f.backend.events,
+              snapshot: f.backend.snapshot(),
+              submitStatus: lastRequest?.status,
+              submitCode: lastRequest?.code,
+            }),
+          );
+        }
+        assert.equal(
+          result.runnerFailed,
+          false,
+          "real fixture path must finish setup",
+        );
+        assert.equal(result.deleted, true);
+        assert.equal(
+          result.readResponseAssertion,
+          "failed",
+          "instant inert response cannot pass original timing assertion",
+        );
+        assert.equal(result.mutationResponseAssertion, "failed");
+        assert.equal(result.acceptance, "incomplete");
+        assert.deepEqual(f.backend.snapshot(), {
+          catalogCommitted: true,
+          accounts: 3,
+          reads: 2,
+          mutations: 1,
+          fault: true,
+        });
+        assert.deepEqual(f.backend.events.slice(0, 4), [
+          "catalog_version",
+          "catalog_localities",
+          "catalog_neighborhoods",
+          "catalog_committed",
+        ]);
+        assert(
+          f.backend.events.indexOf("catalog_committed") <
+            f.backend.events.indexOf("/rest/v1/rpc/submit_shop_application"),
+        );
+        assert(f.backend.events.includes("mutation_pre_state"));
+        assert(f.backend.connections.every((c) => c.closed));
+        await noSecrets(f.directory, [
+          secret,
+          f.state.password,
+          "JBSWY3DPEHPK3PXP",
+          "inert-refresh-",
+        ]);
+      },
+    );
+    await check(
+      "catalog insertion failure rolls back and disposes before any account or dependent diagnostic",
+      async () => {
+        const f = await fixture({ genuine: true, failCatalog: true });
+        const result = await coordinateDiagnostic(f.options, f.runtime);
+        assert.equal(result.runnerFailed, true);
+        assert.equal(result.deleted, true);
+        assert.equal(result.readResponseAssertion, "unrun");
+        assert.equal(result.mutationResponseAssertion, "unrun");
+        assert.deepEqual(f.backend.snapshot(), {
+          catalogCommitted: false,
+          accounts: 0,
+          reads: 0,
+          mutations: 0,
+          fault: false,
+        });
+        assert.deepEqual(f.backend.events, ["catalog_version", "rollback"]);
+        assert(f.backend.connections.every((c) => c.closed));
+        assert.equal(f.state.deletes, 1);
+        await noSecrets(f.directory, [secret, f.state.password]);
+      },
+    );
     await check(
       "complete same-process setup, actual runner control and deletion; timing remains failed",
       async () => {

@@ -268,3 +268,16 @@ Docker/WSL maintenance, email-delivery acceptance, staging or deployment occurre
 Persistent migration21 absence retains its earlier read-only qualification; this
 run did not query or apply that persistent migration. Any future hosted execution
 requires a new reviewed candidate and separate approval.
+
+## Subsequent offline fixture correction
+
+The [fixture setup review](HOSTED_FIXTURE_SETUP.md) documents the corrected
+fresh-only geography installation after independent gates and before genuine
+setup. The actual coordinator/fixture regression now detects omitted or wrongly
+ordered prerequisites and insertion failure stops dependent work. The original
+execution/503 receipt and all three historical HTTP failures above are preserved.
+
+The current candidate manifest supersedes the executed candidate for future
+review only. Its new fingerprint is not covered by the consumed approval.
+The old command inputs/nonce/window above remain historical and must not be
+replayed. No new paid attempt is proposed or authorized by this offline change.

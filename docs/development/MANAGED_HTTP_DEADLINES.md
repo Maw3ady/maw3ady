@@ -500,8 +500,9 @@ followed by `submit_shop_application` HTTP 503/PT503 in 1,509.9998 ms during gen
 fixture setup. Both selected HTTP diagnostic gates were unrun; no booking fault
 or terminal mutation occurred. This is not a reproduction or resolution of any
 of the three failures above. Source inspection identifies an omitted fictional
-catalog prerequisite; offline bootstrap-ordering coverage is the next justified
-step, with no automatic hosted retry. A live branch explanation was not retained.
+catalog prerequisite; the [offline correction](HOSTED_FIXTURE_SETUP.md) now
+adds the guarded bootstrap and real-path ordering regression. Live verification
+is pending, with no automatic hosted retry. A live branch explanation was not retained.
 
 The sanitized support evidence additionally retains the ordinary-creation request
 ID `01a1d6c6-4f55-738f-8a48-2fb4f00b6c67` at `2026-11-13T21:18:03.109Z` and the

@@ -171,3 +171,11 @@ prepares a separate new proposal. Another attempt still requires exact reviewed
 candidate/approval inputs, current pricing and new explicit single-project
 spending/window approval. The prior approval is consumed. Email delivery, staging
 and the original managed failures remain open.
+
+## Later fixture orchestration correction
+
+The reviewed creation/ownership components are unchanged. The separate
+[fixture correction](HOSTED_FIXTURE_SETUP.md) installs the existing fictional
+geography transaction before ordinary owner creation, after independent gates.
+It adds actual-path offline coverage without asserting a live database branch
+for the retained PT503. Previous approval is consumed; no new creation is authorized.

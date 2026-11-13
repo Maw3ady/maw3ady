@@ -595,3 +595,11 @@ is explicitly not a completion receipt. No repair or new trace framework exists.
   fixture PT503, owner/child receipts, retained cleanup and closeout evidence.
   The exact target is deleted and its private Management input removed; creation
   and target latches remain to prevent replay. The user preview is preserved.
+
+- `tests/hosted-booking/fixture-backend.mjs`: stateful inert SQL/HTTP boundaries
+  used by the real coordinator/fixture regression, checking committed catalog
+  dependencies and setup through read/final mutation preparation.
+- `docs/development/HOSTED_FIXTURE_SETUP.md`: prerequisite order, offline correction,
+  regression sensitivity and explicit historical evidence applicability.
+- `.supabase/fixture-bootstrap-review-20261113-01/`: ignored offline checks, baseline
+  and ordering failures, historical retention verification, review and publication evidence.

@@ -618,8 +618,9 @@ The approved 1a21647 coordinator execution now supplies fresh 21-migration
 reconstruction, generated application-schema type equality, receipt-role privilege
 and bounded hosted readiness evidence. It stopped at the ordinary shop-creation
 fixture RPC (HTTP 503/PT503, 1,509.9998 ms); both HTTP deadline diagnostics remain
-unrun. The source-identified missing fictional catalog prerequisite needs an
-offline correction/review. No product fix is claimed. Exact-project cleanup passed
+unrun. The source-identified missing fictional catalog prerequisite is now corrected
+and covered offline through the real fixture path; live verification remains
+pending. No product or historical deadline fix is claimed. Exact-project cleanup passed
 after retention; scheduler jobs stayed paused until disposal. The approval is
 consumed, all owned commands exited and the requested preview remains running.
 See the [qualified closeout](docs/development/HOSTED_DIAGNOSTIC_COORDINATOR.md).

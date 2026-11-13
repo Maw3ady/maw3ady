@@ -24,6 +24,7 @@ export function authorizeDiagnosticTarget(
   credentials: unknown,
   approval: unknown,
   now?: number,
+  creationLease?: object,
 ): HostedTarget;
 export function authorizeDiagnosticDisposal(
   manifest: unknown,
@@ -31,7 +32,13 @@ export function authorizeDiagnosticDisposal(
   approval: unknown,
   now?: number,
 ): HostedTarget;
-export function assertDiagnosticTarget(target: unknown): HostedTarget;
+export function authorizeCreationDisposal(
+  proof: unknown,
+  approval: unknown,
+): Omit<HostedTarget, "credentials">;
+export function assertDiagnosticTarget(
+  target: unknown,
+): Omit<HostedTarget, "credentials">;
 export function quarantineDiagnosticTarget(target: unknown): void;
 export function assertHostedTarget(
   target: unknown,

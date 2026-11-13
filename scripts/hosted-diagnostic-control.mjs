@@ -5,6 +5,11 @@ import { createHash, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import {
+  normalizeProjectIdentity,
+  normalizeProjectReference,
+  safeCreationFailure,
+} from "./hosted-project-creation.mjs";
+import {
   assertDiagnosticTarget,
   assertHostedTarget,
   quarantineDiagnosticTarget,
@@ -28,6 +33,9 @@ export const safeFailure = (error) => ({
     (typeof error?.code === "string" && /^[A-Z0-9]{5}$/.test(error.code))
       ? error.code
       : null,
+  ...(safeCreationFailure(error).stage !== "operation"
+    ? { setup: safeCreationFailure(error) }
+    : {}),
 });
 
 async function durableAppend(file, value, flag = "a") {
@@ -382,12 +390,13 @@ export async function retainDiagnosticEvidence(
 }
 
 export function assertOwnedProject(project, manifest) {
-  assert(project && project.id !== persistentProject);
-  assert.equal(project.id, manifest.projectRef);
-  assert.equal(project.name, manifest.projectName);
-  assert.equal(project.organization_id, manifest.organizationId);
-  assert.equal(project.region, manifest.region);
-  assert.equal(Date.parse(project.created_at), Date.parse(manifest.createdAt));
+  const identity = normalizeProjectIdentity(project);
+  assert.notEqual(identity.ref, persistentProject);
+  assert.equal(identity.ref, manifest.projectRef);
+  assert.equal(identity.name, manifest.projectName);
+  assert.equal(identity.organizationSlug, manifest.organizationId);
+  assert.equal(identity.region, manifest.region);
+  assert.equal(identity.createdAt, manifest.createdAt);
 }
 
 export async function disposeDiagnosticProject({
@@ -396,6 +405,7 @@ export async function disposeDiagnosticProject({
   directory,
   accessToken,
   transport = fetch,
+  verifyExternalEvidence = async () => {},
 }) {
   assertDiagnosticTarget(target); // identity remains usable after expiry/quarantine
   quarantineDiagnosticTarget(target); // disposal never coexists with new workload
@@ -480,11 +490,15 @@ export async function disposeDiagnosticProject({
     return method === "GET" ? response.json() : null;
   };
   const projects = await request("");
+  await verifyExternalEvidence();
+  assert(Array.isArray(projects));
+  const refs = projects.map(normalizeProjectReference);
   assert(
-    Array.isArray(projects) && projects.some((p) => p.id === persistentProject),
+    refs.includes(persistentProject) && new Set(refs).size === refs.length,
     "Protected project presence required",
   );
-  const owned = projects.find((p) => p.id === target.manifest.projectRef);
+  const owned = projects[refs.indexOf(target.manifest.projectRef)];
+  const ownedRef = target.manifest.projectRef;
   const intent = path.join(directory, "delete-intent.jsonl");
   // After interruption/uncertain DELETE, GET reconciliation is allowed; another
   // DELETE is not. The one-use intent survives failed responses/process exits.
@@ -512,7 +526,7 @@ export async function disposeDiagnosticProject({
   await durableAppend(
     intent,
     {
-      projectRef: owned.id,
+      projectRef: ownedRef,
       nonce: target.manifest.nonce,
       at: new Date().toISOString(),
       retained: true,
@@ -520,10 +534,10 @@ export async function disposeDiagnosticProject({
     "wx",
   );
   try {
-    await request("/" + owned.id, "DELETE");
+    await request("/" + ownedRef, "DELETE");
     await durableAppend(path.join(directory, "disposal.jsonl"), {
       phase: "delete_returned_success",
-      projectRef: owned.id,
+      projectRef: ownedRef,
     });
   } catch (error) {
     await durableAppend(path.join(directory, "disposal.jsonl"), {
@@ -533,8 +547,13 @@ export async function disposeDiagnosticProject({
     throw error;
   }
   const after = await request("");
-  assert(Array.isArray(after) && after.some((p) => p.id === persistentProject));
-  const absent = !after.some((p) => p.id === owned.id);
+  assert(Array.isArray(after));
+  const afterRefs = after.map(normalizeProjectReference);
+  assert(
+    afterRefs.includes(persistentProject) &&
+      new Set(afterRefs).size === afterRefs.length,
+  );
+  const absent = !afterRefs.includes(ownedRef);
   await durableAppend(path.join(directory, "disposal.jsonl"), {
     phase: absent ? "absent" : "deletion_pending",
     protectedPresent: true,

@@ -95,6 +95,19 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   as do lint/typecheck/format/build. Independent review closed child-process
   ownership and unstarted-disposal gaps. Historical failures below remain
   preserved; no hosted failure has been resolved by these local checks.
+- **Offline setup correction after6c5:** The documented POST response omits the
+  database object required by the failed helper. The exact old snapshot function
+  reproduces `KeyError: database` against a synthetic documented shape; the
+  actual historical missing field remains unknown. New endpoint-specific
+  normalization, bounded field/type diagnostics, canonical identity handling and
+  a versioned direct-POST/before-inventory/GET ownership chain are prepared and
+  tested offline. Work requires the original process's non-serializable elapsed
+  lease; partial preparation can use strictly disposal-only ownership. The earlier
+  provider timestamp is metadata, not proof of request ordering. See
+  [setup evidence and limits](docs/development/HOSTED_PROJECT_SETUP.md).
+  Another paid attempt still requires a reviewed coordinator, exact candidate,
+  fresh pricing and new approval. No product fix, hosted pass or provider response
+  is claimed; the original three gates, email delivery and staging remain open.
 - **Local verification qualification:** Full363-test/62-file regression passes
   with the checkpoint's existing `--maxWorkers=2` setting; lint, typecheck,
   formatting and build pass. Two default-worker runs each retain the existing

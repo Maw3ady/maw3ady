@@ -29,6 +29,7 @@ import { hostedReadiness } from "./hosted-booking-readiness.mjs";
 import { withPausedBookingJobs } from "./booking-harness.mjs";
 import { hostedFixtureProvider } from "./hosted-booking-fixtures.mjs";
 import { snapshotHostedSources } from "./hosted-booking-source.mjs";
+import { normalizeProjectIdentity } from "./hosted-project-creation.mjs";
 
 // Exported for offline orchestration tests. There is no continuation after the
 // single read+terminal-mutation lane, and no full-acceptance lane is imported.
@@ -78,7 +79,7 @@ async function sources() {
   };
 }
 
-export async function main(args = process.argv.slice(2)) {
+export async function main(args = process.argv.slice(2), creationLease) {
   assert.equal(process.versions.node.split(".")[0], "20");
   const [
     mode,
@@ -102,7 +103,13 @@ export async function main(args = process.argv.slice(2)) {
   );
   const target = (
     mode === "run" ? authorizeDiagnosticTarget : authorizeDiagnosticDisposal
-  )(manifest, credentials, approval);
+  )(manifest, credentials, approval, Date.now(), creationLease);
+  if (mode === "run")
+    assert.equal(
+      approval.version,
+      2,
+      "Fresh version2 approval and live creation owner required",
+    );
   const directory = path.resolve(output),
     ignored = path.join(root, ".supabase") + path.sep;
   assert(directory.startsWith(ignored) && directory !== ignored);
@@ -183,11 +190,12 @@ export async function main(args = process.argv.slice(2)) {
   }
   assertHostedTarget(target);
   const live = await read(attestationFile);
-  assert.equal(live.id, manifest.projectRef);
-  assert.equal(live.name, manifest.projectName);
-  assert.equal(live.organization_id, manifest.organizationId);
-  assert.equal(live.region, manifest.region);
-  assert.equal(Date.parse(live.created_at), Date.parse(manifest.createdAt));
+  const identity = normalizeProjectIdentity(live);
+  assert.equal(identity.ref, manifest.projectRef);
+  assert.equal(identity.name, manifest.projectName);
+  assert.equal(identity.organizationSlug, manifest.organizationId);
+  assert.equal(identity.region, manifest.region);
+  assert.equal(identity.createdAt, manifest.createdAt);
   assert.equal(live.status, "ACTIVE_HEALTHY");
   assert(/^17\./.test(live.databaseVersion));
   assert(

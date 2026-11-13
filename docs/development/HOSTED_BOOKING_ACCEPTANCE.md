@@ -1005,3 +1005,11 @@ persistent changes. New ignored evidence is in
 `.supabase/managed-http-live-20261113-01/`; prior retained evidence is unchanged.
 The approval is consumed; no replacement, extension, Docker/WSL maintenance or
 deployment followed. See the [detailed outcome and unsent provider questions](MANAGED_HTTP_DEADLINES.md).
+
+The later [offline setup correction](HOSTED_PROJECT_SETUP.md) reproduces the
+documented POST/GET schema mismatch and prepares direct-request ownership without
+using cross-system timestamp order as proof. It preserves this entire ledger,
+including all three failed managed gates and the unrun diagnostic workload.
+The existing local frontend was started for user inspection using unchanged hosted
+configuration; no forms, fixtures, migrations or hosted settings were changed by
+the agent. Local setup tests do not add a hosted acceptance pass.

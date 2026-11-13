@@ -1,66 +1,61 @@
 {
-  "version": 1,
-  "purpose": "review-ready-managed-http-diagnostic-candidate",
-  "baseCommit": "1b25610e5165141b5d7d0938607320556992522f",
+  "version": 2,
+  "purpose": "offline-reviewed-managed-http-setup-candidate",
+  "baseCommit": "6c5e50e83762ee2833cacce97ac7c92c54df19e3",
   "node": "20.20.2",
   "fingerprintAlgorithm": "SHA256 of sorted path + NUL + raw-file SHA256 + LF; exact Windows worktree bytes",
-  "acceptanceInputCount": 398,
-  "acceptanceFingerprint": "a6495a1afe500ebb73cc7dc47fd9185b9be40b495ad6eeecc7c544ae7c1cf8d6",
+  "acceptanceInputCount": 404,
+  "acceptanceFingerprint": "f18eadd852ba0f3ad48ae3c8a5582adf0bc5631f16efdc27ae45e846866c5dd0",
   "changedExecutableInputs": [
     {
-      "path": "scripts/booking-harness.mjs",
-      "sha256": "1a884eae4d42f68673c2f3acca3e2d53c07b5eae8985ab34ae9d1c7842b2582a",
-      "gitBlob": "951cb4511e6a977adb32e2927f7e8231f3d29da3"
-    },
-    {
-      "path": "scripts/hosted-booking-migrations.mjs",
-      "sha256": "e671e6f487ad94d8e951a72c085a864f7baf3e6345f50a69cd49110838d588cb",
-      "gitBlob": "ab7925fa3955d0d18704bcf8ddac9824ace99ca7"
-    },
-    {
       "path": "scripts/hosted-booking-target.d.mts",
-      "sha256": "ba9520b8afcc49ac878a47f90b289d2aa3186d84af42fc67d9252cd03c6c6de1",
-      "gitBlob": "e736602c0eabd6d0b0b23c59111872d08242c102"
+      "sha256": "478ca0dfcc96967ba6988362f0b014c5226e53aeb0d545214fcb5b1f67d41f15",
+      "gitBlob": "c68d929ab57ad10eaef7e008eab7d09ca76e571d"
     },
     {
       "path": "scripts/hosted-booking-target.mjs",
-      "sha256": "def7277af20d11f24a18c685dd873cc549c28cb8e4328c2b6e7a3910e6a6ec0d",
-      "gitBlob": "f2006d6eae9e7b9c10d2b787b5afdc346a2e91f4"
+      "sha256": "95552eaabeb8e98e30e2fe95387ece236b237a7b49fcf41aa4143a681bb7d100",
+      "gitBlob": "e12b0196d91f6f75b188562bf36f5201afada724"
+    },
+    {
+      "path": "scripts/hosted-creation-disposal.d.mts",
+      "sha256": "255462a0a65987d9e891d1547924469853f2c6a533ddac3632166cc7f87bed19",
+      "gitBlob": "ed3aa06e0bf8d66ed1d0fb7dd1dd3db059d6a723"
+    },
+    {
+      "path": "scripts/hosted-creation-disposal.mjs",
+      "sha256": "da9e973ffe138202c578ad3d9f3778448890ad087b4a789def4b5243952324a5",
+      "gitBlob": "a76befcf4adbdfc39fb6a0f3b5ec8e1382443792"
     },
     {
       "path": "scripts/hosted-diagnostic-control.mjs",
-      "sha256": "428f11fea8d16548d4c009c16050da256f2a26c2e46db026eb35fa8326bb73cb",
-      "gitBlob": "9d0f53c60ca891093e3f75e3f414d85331874134"
+      "sha256": "60a388ea8f8e9993a65bf70f904b27927094b3e78a14c1f70fe3d3ee1bed5a05",
+      "gitBlob": "ee6dda8e560f80d5b71755a76900ce01f5c73125"
+    },
+    {
+      "path": "scripts/hosted-project-creation.d.mts",
+      "sha256": "7da7e83742af2f2179a8309bd7dd575391d541fe197ba4277a6bb60c6922f828",
+      "gitBlob": "6ccef1ad3d7248d6ee8434aef49d2845dfb46c33"
+    },
+    {
+      "path": "scripts/hosted-project-creation.mjs",
+      "sha256": "6b90e7c1e7f8f6ed3383a220ce0196a6efe840db0c94d7f87f4365d13eaf0984",
+      "gitBlob": "8ee5bd2f6ee1a15e0d023eea6b55d5ca10fe4823"
     },
     {
       "path": "scripts/test-hosted-diagnostic.mjs",
-      "sha256": "eadac0c2bb63bb02d39d3da0f1d1526f684a1081eaee5c48efa14b40661f5dca",
-      "gitBlob": "8b89b913c82284c97ef013abaf85370ea779f4e7"
+      "sha256": "a16c2049858297aaa45f33e5e851ba25f3a13bb3c1045fc90bd4242f7792b073",
+      "gitBlob": "934be8d9b95a84e7cc8e66b5d268a8233e389ffc"
     },
     {
-      "path": "tests/booking/api.mjs",
-      "sha256": "f32c207db92bfb4f7f2ee5c6b6f2860843e6eb37b28b496d3784e5737f851ee2",
-      "gitBlob": "f0cde20b4cd014a0bf088a0ea088adc7ea9c3eef"
+      "path": "tests/hosted-booking/creation.selftest.mjs",
+      "sha256": "5fc88968c24882e3e78a95242cb28a463b8cb71214a0826d4f90e31341688d7f",
+      "gitBlob": "c319534395f002fd4cdb0be6471bf9e8572761cd"
     },
     {
-      "path": "tests/booking/deadline-assertions.mjs",
-      "sha256": "527ad5be40712446573ad0db81341182eb8164c81e06cc1bad701b93873e5948",
-      "gitBlob": "b7013591d353017409da717d8d17b2551f1296c5"
-    },
-    {
-      "path": "tests/booking/managed-diagnostic.mjs",
-      "sha256": "2a22d166461d7d94b4ee03648b546cd8f51690f3336c38ca7aaf2866e463e7d1",
-      "gitBlob": "e7bb0b3ab3e4f48c981476cc92a6cdb72cbfb0ed"
-    },
-    {
-      "path": "tests/hosted-booking/diagnostic.selftest.mjs",
-      "sha256": "403ab419bfa6a74452cc49f825b3d21efc9c3cc5dfc434b27ce46f127829d4f9",
-      "gitBlob": "b0a738bb4714b71aec1ec0438dfaee154fafc9a0"
-    },
-    {
-      "path": "tests/hosted-booking/diagnostic.test.ts",
-      "sha256": "1b49a81f9f68ee21e36a7796d0c31fabbf9b2c79a3e324d7099ba0b2bfbed454",
-      "gitBlob": "14b60cfc354fb2577b2c2058bafe173b3a021e1c"
+      "path": "tests/hosted-booking/creation.test.ts",
+      "sha256": "d0264f4dc56db281979f75ff159fc2928fdc693923b22fa5ef16272c017f72ac",
+      "gitBlob": "3eb68406b840302274e04e100f0fcb7fcd064fcc"
     }
   ],
   "unchangedInputs": "Resolve remaining non-Markdown inputs from baseCommit; raw full manifest retained locally. Git blob OIDs identify canonical content separately from worktree byte hashes.",
@@ -190,7 +185,7 @@
   ],
   "productSqlDependenciesUnchanged": true,
   "hostedExecutionAuthorized": false,
-  "entryPoint": "scripts/test-hosted-diagnostic.mjs",
+  "entryPoint": "scripts/test-hosted-diagnostic.mjs main(args, same-process creation lease); no standalone provisioning transport",
   "selectedTerminalMutation": "booking_command",
   "independentChecks": [
     "fresh21",
@@ -214,8 +209,25 @@
     "terminal no-write acceptance"
   ],
   "pendingBeforeHostedUse": [
-    "explicit new project/spend/window approval",
-    "single creation receipt and fresh identity/Auth configuration attestation",
-    "fresh21 reconstruction/types/privileges and bounded diagnostic sequence; execution not yet verified"
+    "review exact real transport, secure credentials/Auth preparation and same-process coordinator with deadline/cleanup supervision",
+    "current pricing and explicit new single-project/spend/window approval bound to this exact candidate",
+    "fresh21 reconstruction/types/privileges and bounded read then one selected terminal mutation; all remain unrun"
+  ],
+  "executionAuthorized": false,
+  "requiredApprovalVersion": 2,
+  "supersedesCandidate": {
+    "commit": "f14dc7dceef974d5fa1c18c2b526d3b8f0e11dc0",
+    "fingerprint": "a6495a1afe500ebb73cc7dc47fd9185b9be40b495ad6eeecc7c544ae7c1cf8d6",
+    "singleProjectApproval": "consumed"
+  },
+  "setupModules": [
+    "scripts/hosted-project-creation.mjs",
+    "scripts/hosted-creation-disposal.mjs"
+  ],
+  "ownership": "exclusive nonce-bound intent, complete before inventory, direct201 receipt before GET, exact GET, one-use original-process monotonic lease; no timestamp ordering inference",
+  "historicalUnknowns": [
+    "actual missing field in old create response",
+    "cause of provider/workstation timestamp discrepancy",
+    "causes of all three managed HTTP failures"
   ]
 }

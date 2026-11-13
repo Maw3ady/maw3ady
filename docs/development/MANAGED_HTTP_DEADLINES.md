@@ -1,13 +1,20 @@
 # Managed HTTP deadline investigation and verification proposal
 
-Status: approved diagnostic attempt stopped before workload; its single project
-was deleted. **All three hosted failures remain open**.
+Status: the approved diagnostic attempt stopped before workload and its single
+project was deleted. Setup corrections are now prepared offline; see
+[hosted project setup](HOSTED_PROJECT_SETUP.md). **All three hosted failures remain open**.
 No product/SQL fix is established. Original database/client deadlines, error
 contracts, authorization, exact retries, atomicity and concurrency assertions
 remain unchanged. The one-project authorization was consumed; no replacement or
 extension is authorized, and the integrated booking milestone is incomplete.
 
 ## Approved execution outcome, 2026-11-13
+
+This section records the consumed f14dc7d attempt. The later offline setup work
+preserves its original receipts and outcomes. It demonstrates a POST/GET schema
+mismatch without inventing the historical missing field, and prepares a versioned
+direct-request ownership proof rather than treating cross-system timestamps as
+causal ordering. No new hosted verification follows from those local corrections.
 
 The user approved the exact proposal/manifest at
 `f14dc7dceef974d5fa1c18c2b526d3b8f0e11dc0`, one Micro project in `eu-west-1`, up to
@@ -328,8 +335,10 @@ above consumed that approval. The retained plan below is historical scope, not
 permission for another project. Retain creation intent/result once; never retry
 an uncertain create.
 
-Exact inputs are the reviewed commit f14dc7d named above and
-[MANAGED_HTTP_CANDIDATE.json](MANAGED_HTTP_CANDIDATE.json). The manifest lists changed
+The consumed attempt's exact inputs are the reviewed commit f14dc7d named above and
+its [historical manifest](https://github.com/Maw3ady/maw3ady/blob/f14dc7dceef974d5fa1c18c2b526d3b8f0e11dc0/docs/development/MANAGED_HTTP_CANDIDATE.json).
+The current candidate file instead pins the later offline setup correction and
+grants no execution approval. The historical manifest lists changed
 executable inputs, all21 ordered migrations, generated types and dependency
 hashes; remaining inputs resolve from full checkpoint1b25610 above. Its aggregate
 fingerprint uses exact raw Windows bytes; canonical Git blobs are listed separately.

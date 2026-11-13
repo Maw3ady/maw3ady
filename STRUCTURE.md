@@ -566,3 +566,16 @@ is explicitly not a completion receipt. No repair or new trace framework exists.
   offline cleanup checks, pre-DELETE retention and verified deletion/protected
   preservation receipts. No database diagnostic ran; private credentials and
   operational receipts are excluded from Git.
+- `scripts/hosted-project-creation.mjs` and declarations: endpoint-specific
+  Management response normalization, bounded typed diagnostics, exclusive v2
+  creation receipts and same-process elapsed leases; no default transport/CLI.
+- `scripts/hosted-creation-disposal.mjs` and declarations: failed-enrichment
+  direct-receipt cleanup without DB credentials; shared target latch, retention,
+  one DELETE and read-only uncertain-outcome reconciliation.
+- `tests/hosted-booking/creation.test.ts` and `creation.selftest.mjs`: focused
+  offline schema, ownership, timestamp, containment and partial-cleanup coverage.
+- `docs/development/HOSTED_PROJECT_SETUP.md`: supported corrections, unresolved
+  historical facts, local review access and future authorization boundaries.
+- `.supabase/setup-review-20261113-01/`: ignored frontend ownership, sanitized
+  setup reproductions, regression/review and checkpoint evidence. The requested
+  frontend stays running; its mutable logs are excluded from sanitized retention.

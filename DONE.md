@@ -1214,3 +1214,50 @@ The provider-support package and one approval-only hosted proposal are in docs/d
   gates, terminal no-write/full recovery, fresh21 verification, real email delivery
   and staging remain incomplete. No replacement, spending/deadline extension,
   Docker/WSL maintenance or public deployment occurred.
+
+
+## 2026-11-13 — Local app review and offline diagnostic setup corrections
+
+- Verified clean main and actual private remote at full checkpoint
+  6c5e50e83762ee2833cacce97ac7c92c54df19e3. Verified free port3000 and existing
+  approved hosted configuration; protected provider project healthy. Started
+  Node20.20.2 frontend at http://127.0.0.1:3000 and left it running for the user.
+  Anonymous public/account-route GET checks pass; no form, fixture, migration,
+  account creation, hosted setting or project provisioning was performed.
+- Reviewed current Supabase POST/GET documentation. Isolated the exact historical
+  snapshot function without its credential imports: a synthetic documented POST
+  response without database reproduces KeyError: database. The actual historical
+  missing field remains unknown; original source/failure records are unchanged.
+- Added endpoint-specific normalization and bounded operation/stage/field/type
+  failures, canonical ref/organization_slug handling with strict legacy fallback,
+  and durable direct-POST identity before GET enrichment. No complete responses,
+  arbitrary key names, credentials or error bodies are logged; no mutation retry.
+- Prepared v2 ownership using an exclusive nonce/name/candidate intent, complete
+  pre-POST inventory, direct201 identity and exact GET. Cross-system timestamp
+  order is not authorization proof. Same-process one-use monotonic leases retain
+  local deadlines, shortened by earlier provider cutoffs; old approvals cannot
+  start new work. Both deleted references and the protected project are denied.
+- Added strictly disposal-only cleanup after failed enrichment, without DB
+  credentials or workload operations. Requires settled creation ownership,
+  original direct receipt and exact GET, shared target latch, complete creation
+  failure/partial-proof hash inventory before DELETE and read-only reconciliation
+  after an uncertain DELETE. Missing/changed evidence never grants cleanup.
+- Independent review closed late dispatch-window, diagnostic attribution,
+  ancestor/junction and partial-evidence retention findings. Fresh final checks
+  pass29 setup scenarios and64 files/365 tests with maxWorkers=2, including the
+  unchanged18 diagnostic scenarios; lint and typecheck pass. Earlier local checks
+  and all historical hosted failures remain separately retained.
+- Current unapproved manifest pins404 inputs/10 changed executable inputs from
+  6c5 and21 unchanged migrations; fingerprint
+  f18eadd852ba0f3ad48ae3c8a5582adf0bc5631f16efdc27ae45e846866c5dd0.
+  Product, SQL, generated types, dependencies and booking assertions are unchanged.
+  Previous product build/runtime evidence keeps only its exact-source applicability;
+  this is not a fresh production build, reset, hosted or end-to-end acceptance.
+- No provider answer is needed for the supported schema fix or direct-request
+  ownership proof. The historical timestamp cause remains unexplained; provider
+  completion guarantees are still needed before fault removal/uncertain recovery/
+  terminal no-write claims. A reviewed real transport/same-process coordinator,
+  current pricing and fresh paid approval are prerequisites to another attempt.
+  No new approval is requested or implied. The three managed HTTP failures,
+  fresh21 verification, actual email delivery and staging remain incomplete.
+  Provider-support package stays unsent; no Docker/WSL work or deployment occurred.

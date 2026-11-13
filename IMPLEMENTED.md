@@ -595,3 +595,13 @@ evidence preceded one ownership-verified DELETE; absence was confirmed at
 2026-11-13T16:32:11Z, before the conservative19:59 deadline. The protected project
 remained healthy with20 migrations and no migration21/receipt-role validator grant.
 The one-project approval is consumed; no replacement, recovery or deployment ran.
+
+The subsequent [setup correction](docs/development/HOSTED_PROJECT_SETUP.md)
+separates documented POST identity from GET database metadata, keeps bounded
+field/type errors, and prepares v2 ownership using an exclusive intent, complete
+before inventory, direct POST receipt, exact GET and a one-use in-process elapsed
+lease. Failed enrichment has a credential-free, disposal-only path through the
+shared ownership latch. These are offline-tested setup changes, not a fix for the
+three managed HTTP gates. The existing local frontend was started on the approved
+loopback origin for user review; hosted data/configuration were not changed by
+the agent. Fresh hosted verification, actual email delivery and staging stay open.

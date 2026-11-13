@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import {
+  consumedDiagnosticProject,
+  consumeCreationLease,
+  validateCreationProof,
+} from "./hosted-project-creation.mjs";
 
 export const persistentProject = "jaqeqcybxbknzmnlvfhu";
 // The one project created under the 2026-11-12 approval. A replacement needs
@@ -10,6 +15,7 @@ const authorized = new WeakSet();
 const diagnosticTargets = new WeakSet();
 const quarantinedTargets = new WeakSet();
 const connections = new WeakMap();
+const creationGuards = new WeakMap();
 const digest = (value) => createHash("sha256").update(value).digest("hex");
 const operations = ["migrate", "fixtures", "application", "storage-cleanup"];
 
@@ -34,8 +40,16 @@ export function authorizeDiagnosticTarget(
   credentials,
   approval,
   now = Date.now(),
+  creationLease,
 ) {
-  return diagnosticTarget(manifest, credentials, approval, now, false);
+  return diagnosticTarget(
+    manifest,
+    credentials,
+    approval,
+    now,
+    false,
+    creationLease,
+  );
 }
 
 export function authorizeDiagnosticDisposal(
@@ -47,7 +61,81 @@ export function authorizeDiagnosticDisposal(
   return diagnosticTarget(manifest, credentials, approval, now, true);
 }
 
-function diagnosticTarget(manifest, credentials, approval, now, disposal) {
+// Known direct-POST ownership plus a fresh exact GET can authorize disposal
+// after failed enrichment, before DB credentials exist. This capability is
+// quarantined at birth; it has no credentials or permitted workload operations.
+export function authorizeCreationDisposal(proof, approval) {
+  const limits = validateCreationProof(proof, approval);
+  const target = Object.freeze({
+    manifest: Object.freeze({
+      version: 2,
+      purpose: "maw3ady-diagnostic-creation-disposal",
+      projectRef: limits.project.ref,
+      projectName: limits.project.name,
+      organizationId: limits.project.organizationSlug,
+      region: limits.project.region,
+      createdAt: limits.project.createdAt,
+      expiresAt: new Date(limits.deleteBy).toISOString(),
+      nonce: approval.nonce,
+      creationProof: structuredClone(proof),
+      operations: Object.freeze([]),
+    }),
+    apiUrl: `https://${limits.project.ref}.supabase.co`,
+    appUrl: "http://127.0.0.1:3000",
+    expires: limits.workBy,
+  });
+  authorized.add(target);
+  diagnosticTargets.add(target);
+  quarantinedTargets.add(target);
+  return target;
+}
+
+function diagnosticTarget(
+  manifest,
+  credentials,
+  approval,
+  now,
+  disposal,
+  creationLease,
+) {
+  assert.notEqual(
+    manifest.projectRef,
+    consumedDiagnosticProject,
+    "Consumed diagnostic target cannot be reused",
+  );
+  if (approval?.version === 2) {
+    const proof = manifest.creationProof;
+    const limits = validateCreationProof(proof, approval);
+    assert.equal(manifest.projectRef, limits.project.ref);
+    assert.equal(manifest.projectName, limits.project.name);
+    assert.equal(manifest.organizationId, limits.project.organizationSlug);
+    assert.equal(manifest.region, limits.project.region);
+    assert.equal(manifest.nonce, approval.nonce);
+    assert.equal(manifest.createdAt, limits.project.createdAt);
+    assert.equal(Date.parse(manifest.expiresAt), limits.deleteBy);
+    assert(disposal || now < limits.workBy, "Diagnostic work cutoff reached");
+    const guard = disposal
+      ? null
+      : consumeCreationLease(creationLease, proof, approval);
+    const target = authorizeExactTarget(
+      manifest,
+      credentials,
+      {
+        projectRef: limits.project.ref,
+        projectName: limits.project.name,
+        lifetimeStartedAt: limits.anchor,
+        workExpires: limits.workBy,
+        disposal,
+      },
+      now,
+    );
+    diagnosticTargets.add(target);
+    if (guard) creationGuards.set(target, guard);
+    if (disposal) quarantinedTargets.add(target);
+    return target;
+  }
+  // Historical v1 semantics stay intact for retained evidence/offline regression.
+  // The live entry point requires v2; old approval files cannot start new work.
   assert.equal(approval?.purpose, "maw3ady-managed-http-diagnostic");
   assert.equal(
     approval.approved,
@@ -144,12 +232,13 @@ function authorizeExactTarget(manifest, credentials, identity, now) {
   assert.match(manifest.nonce ?? "", /^[a-f0-9]{48}$/);
   assert.deepEqual(manifest.operations, operations);
   const created = Date.parse(manifest.createdAt),
-    expires = Date.parse(manifest.expiresAt);
+    expires = Date.parse(manifest.expiresAt),
+    lifetimeStarted = identity.lifetimeStartedAt ?? created;
   assert(Number.isFinite(created) && Number.isFinite(expires));
   assert(
-    created <= now &&
+    lifetimeStarted <= now &&
       (identity.disposal || now < expires) &&
-      expires - created <= 86400000,
+      expires - lifetimeStarted <= 86400000,
     "Acceptance approval expired or invalid",
   );
   const apiUrl = `https://${manifest.projectRef}.supabase.co`;
@@ -242,6 +331,7 @@ export function assertHostedTarget(
   assert.notEqual(target.manifest.projectRef, persistentProject);
   assert(operations.includes(operation), "Unknown acceptance operation");
   assert(now < target.expires, "Acceptance approval expired");
+  creationGuards.get(target)?.();
   return target;
 }
 

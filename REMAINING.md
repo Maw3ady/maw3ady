@@ -221,9 +221,12 @@ distinguishes source-bound passed components, failed gates and pending delivery.
    that run. Its approved one-project attempt stopped before database work:
    provisioner `KeyError`, then reconciled provider creation metadata failed the
    frozen approval-time guard (`ERR_ASSERTION`). The exact project was deleted;
-   the single approval is consumed. Establish provider creation-time semantics
-   and independently review any supported correction before a new proposal and
-   separate approval. No replacement is authorized. Provider
+   the single approval is consumed. Offline [setup corrections](docs/development/HOSTED_PROJECT_SETUP.md)
+   address the documented POST/GET mismatch and prepare direct-request ownership
+   without inferring ordering from provider/workstation timestamps. Prepare and
+   review the exact same-process coordinator and fresh proposal before separate
+   approval; no replacement is authorized. Explaining the historical timestamp
+   still needs provider evidence, but is not the ownership prerequisite. Provider
    drain must precede fault removal/recovery/terminal no-write claims, not the
    independent checks. The support package is ready but has not been sent.
 2. Complete fresh 21-file reconstruction on a separately authorized target and

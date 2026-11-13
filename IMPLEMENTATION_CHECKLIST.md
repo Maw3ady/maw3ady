@@ -1,16 +1,16 @@
 # IMPLEMENTATION_CHECKLIST.md — Maw3ady Delivery Plan
 
-**2026-11-12 hosted development:** The complete source checkpoint is on private
-GitHub. All 20 original migrations are applied to the existing hosted Supabase
-project; Auth configuration, private Storage and read-only application connections
-are verified. The organization is Pro; code-email templates and leaked-password
-protection are configured. Booking/actor/concurrency acceptance remains incomplete
-and requires an isolated target. Shared clock maintenance is ended, independently
-of hosted development. See [hosted results](docs/development/HOSTED_SUPABASE.md).
+**2026-11-13 hosted booking:** The authorized isolated run is closed and its
+temporary project was deleted after sanitized evidence retention. The persistent
+project is protected. The [hosted booking report](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
+records 15 passed, 10 partial, two failed and one unrun email lane. Actual email
+delivery, managed HTTP deadline failures, fresh 21-file reconstruction and staging
+remain open; the integrated milestone is not complete. Historical Docker/WSL
+maintenance and clock findings remain separate and were not resumed.
 
 This checklist is ordered by dependency. Check an item only when implementation and required evidence exist. Documentation-only completion belongs in `DONE.md`, not as proof that a feature works.
 
-## Hosted transition evidence
+## Historical hosted transition evidence — 2026-11-12
 
 - [x] Full source checkpoint pushed to the verified private repository.
 - [x] Entire outgoing history and staged files reviewed for credentials/artifacts.
@@ -79,7 +79,7 @@ This checklist is ordered by dependency. Check an item only when implementation 
 
 - [x] Create the root layout and minimal marketing home route.
 - [ ] Create the remaining canonical route groups with their first scoped features.
-- [x] Add error, loading, and not-found boundaries.
+- [x] Add error/not-found boundaries and pending form states; remove the root streamed loading boundary to preserve strict HTTP404.
 - [x] Add `/api/health` with no secret/config leakage.
 - [x] Add English strings module and logical-direction styling baseline.
 - [x] Add design tokens using the canonical palette.
@@ -236,17 +236,17 @@ S1–S6 are approved in DEC-047–052. Current acceptance is tracked in
 - [x] Execute the current private weekly-hours/closure SQL/API/Auth/browser matrix, including scoped `not_after`/unconfirmation fixtures and the genuine read-refresh correction; ISS-022 closed. See [OWNER_HOURS_AND_CLOSURES.md](docs/development/OWNER_HOURS_AND_CLOSURES.md).
 - [x] Private shop weekly hours and closures verified on isolated fictional fixtures; ISS-023 closed by reviewed disposition, with Run18/19 causes unknown. See [OWNER_HOURS_ISS023_REVIEW.md](docs/development/OWNER_HOURS_ISS023_REVIEW.md).
 - [x] Private owner services, exact durations/prices/buffers/order, activation/archive, immutable receipts/audit/history and original-trial write boundary.
-- [ ] Public service visibility and online-bookable state.
+- [x] Explicit service/staff online flags and shop publication; SQL06/browser58 verify eligible public visibility.
 - [x] Approve ST1–ST7 and detailed rules in [OWNER_STAFF_CONTRACT.md](docs/development/OWNER_STAFF_CONTRACT.md); DEC-060–066, 2026-10-23. Approval alone is not acceptance.
 - [x] Verify isolated private staff identities, name/order/lifecycle, same-shop assignments and aggregate versions/receipts/audit/history; [source-bound acceptance](docs/development/OWNER_STAFF.md), with fictional fixtures and ownership cleanup.
 - [x] Approve SS1-SS7 and detailed rules in [OWNER_STAFF_SCHEDULES_CONTRACT.md](docs/development/OWNER_STAFF_SCHEDULES_CONTRACT.md): DEC-067–073, 2026-10-23. Approval is separate from runtime acceptance.
 - [x] Implement and verify approved private staff weekly hours/time off/history with focused isolated acceptance, one review/corrections and ownership cleanup; [evidence](docs/development/OWNER_STAFF_SCHEDULES.md) distinguishes fresh schedule checks, exact component reuse and corrected capture-helper verification from historical images.
 - [x] Reproduce and correct the demonstrated shared concrete-calendar host-zone defect; verify literal UTC/SQL/four-browser-zone expectations and affected regressions. [Focused evidence](docs/development/CALENDAR_HOST_TIMEZONE_REVIEW.md) closes only the shared-helper part of ISS-006; Runtime04's unrelated ERP-stop preservation qualification remains unresolved, and broader booking/D4 gates stay open.
-- [ ] Public/booking staff eligibility and schedule intersection; private catalog assignments alone establish no available slots.
-- [ ] Add-ons and add-on history.
-- [ ] Resources, requirements, and unavailability.
-- [ ] Public and private Storage buckets with path conventions.
-- [ ] Image/document type and size validation.
+- [x] Public booking staff eligibility and full shop/staff schedule intersection; SQL06/browser58 provide current evidence beyond private catalog assignments.
+- [x] Approved add-ons, explicit compatibility and immutable history; catalog/booking/browser evidence in the hosted ledger.
+- [x] Approved exclusive resources, explicit requirements and unavailability; full-interval allocation and conflict races pass.
+- [ ] Public photo Storage remains unfinished; private receipt bucket/path policies pass receipt69.
+- [ ] Public-photo validation remains unfinished; actual receipt PNG/JPEG/WebP/PDF and size/type denials pass receipt69.
 
 ### UI and public data
 
@@ -255,9 +255,9 @@ S1–S6 are approved in DEC-047–052. Current acceptance is tracked in
 - [x] Protected private owner staff catalog/assignment forms: browser, responsive/keyboard/contrast, exact retry and affected route/action checks pass; no invitations, delegation, photos or public profiles.
 - [x] Private owner hours/closures management locally verified; historical failures retained under the bounded ISS-023 disposition. No public availability or booking capability is implied.
 - [ ] Photo upload and cleanup.
-- [ ] Active-shop public profile at `/[citySlug]/[shopSlug]`.
-- [ ] Public data projection exposes only intended fields.
-- [ ] Inactive/pending/suspended shops are not publicly discoverable.
+- [x] Explicitly published eligible-shop profile at `/[citySlug]/[shopSlug]`; private active state alone never publishes.
+- [x] Exact public booking projection exposes only intended fields; API39 privacy components pass despite its failed deadline gates.
+- [x] Ineligible/unpublished shops expose no public booking profile; strict document HTTP404 and private-field denials pass.
 
 ### Sprint 2 tests/gate
 
@@ -271,12 +271,12 @@ S1–S6 are approved in DEC-047–052. Current acceptance is tracked in
 
 ## Sprint 3 — Availability and transactional booking
 
-Approved A1–A6 / DEC-074–079 in
-[AVAILABILITY_CONTRACT.md](docs/development/AVAILABILITY_CONTRACT.md) restrict
-the implementation to a private one-date schedule-fit preview. Its actual
-[acceptance status](docs/development/AVAILABILITY.md) is separate from approval.
-Resources, add-ons and occupancy remain dependencies of full availability.
-All wider customer/booking gates below stay unchecked.
+A1–A6 / DEC-074–079 cover the separately accepted private schedule-fit preview.
+The later B1–B10 / DEC-080–089 contract adds implemented public availability,
+resources, add-ons and transactional booking. Checked items below have isolated
+fictional-fixture evidence in [hosted acceptance](docs/development/HOSTED_BOOKING_ACCEPTANCE.md),
+including fresh Node 20 SQL06 and booking-browser58. The managed HTTP deadline,
+actual email, fresh 21-file reconstruction and staging gates remain open.
 
 - [x] Approve A1–A6 and detailed private-preview rules before implementation; DEC-074–079.
 - [x] Implement and verify the approved private preview with independent UTC/DST,
@@ -287,67 +287,69 @@ All wider customer/booking gates below stay unchecked.
 
 ### Executable scheduling specification
 
-- [ ] Define slot request/response contracts.
-- [ ] Define blocking appointment statuses.
-- [ ] Define total duration from service, add-ons, and buffers.
-- [ ] Define shop-local date/time conversion and UTC output.
-- [ ] Define spring-forward invalid-time behavior.
-- [ ] Define fall-back duplicated-time disambiguation.
-- [ ] Define “Any available” deterministic assignment.
-- [ ] Define resource quantity allocation.
+- [x] Define slot request/response contracts.
+- [x] Define blocking appointment statuses.
+- [x] Define total duration from service, add-ons, and buffers.
+- [x] Define shop-local date/time conversion and UTC output.
+- [x] Define spring-forward invalid-time behavior.
+- [x] Define fall-back duplicated-time disambiguation.
+- [x] Define “Any available” deterministic assignment.
+- [x] Define resource quantity allocation.
 
 ### Availability implementation
 
-- [ ] Load only active/bookable shop/service/staff records.
-- [ ] Intersect shop and staff hours.
-- [ ] Exclude closures with true overlap logic.
-- [ ] Exclude staff time off with true overlap logic.
-- [ ] Exclude blocking appointments with true overlap logic.
-- [ ] Enforce required resource capacity for the full interval.
-- [ ] Generate 15-minute slots in shop-local time.
-- [ ] Return UTC slot boundaries and minimal public data.
-- [ ] Keep raw schedules inaccessible to anonymous users.
-- [ ] Add safe caching rules that do not imply reservation.
+- [x] Load only active/bookable shop/service/staff records.
+- [x] Intersect shop and staff hours.
+- [x] Exclude closures with true overlap logic.
+- [x] Exclude staff time off with true overlap logic.
+- [x] Exclude blocking appointments with true overlap logic.
+- [x] Enforce required resource capacity for the full interval.
+- [x] Generate 15-minute slots in shop-local time.
+- [x] Return UTC slot boundaries and minimal public data.
+- [x] Keep raw schedules inaccessible to anonymous users.
+- [x] Add safe caching rules that do not imply reservation.
 
 ### Transactional booking
 
-- [ ] Add customers, shop customers, appointments, appointment add-ons, and appointment resources.
-- [ ] Add server-side booking validation.
-- [ ] Require authenticated, verified customer.
-- [ ] Check customer/shop/platform blocks.
-- [ ] Recheck all availability inside a database transaction/RPC.
-- [ ] Lock or otherwise serialize relevant staff/resource allocation.
-- [ ] Assign actual staff/resource records transactionally.
-- [ ] Insert only after all checks pass.
-- [ ] Return stable conflict/error codes without leaking private schedules.
-- [ ] Queue booking confirmation notification idempotently.
-- [ ] Show the appointment in customer and authorized shop views.
-- [ ] Add cancellation rules and audit behavior required for the vertical slice.
+- [x] Add customer contact/shop associations, appointments, immutable add-on terms and appointment resource allocations.
+- [x] Add server-side booking validation.
+- [x] Require authenticated, verified customer.
+- [x] Check customer/shop/platform blocks.
+- [x] Recheck all availability inside a database transaction/RPC.
+- [x] Lock or otherwise serialize relevant staff/resource allocation.
+- [x] Assign actual staff/resource records transactionally.
+- [x] Insert only after all checks pass.
+- [ ] Complete the exact managed HTTP failure-code/deadline contract (ISS-025); ordinary conflicts and private-data denials pass.
+- [x] Queue booking confirmation notification idempotently.
+- [x] Show the appointment in customer and authorized shop views.
+- [x] Add cancellation rules and audit behavior required for the vertical slice.
 
 ### Sprint 3 tests/gate
 
-- [ ] Unit tests for hours, duration, buffers, overlap, closures, time off, staff, and resources.
-- [ ] Asia/Beirut timezone round-trip tests.
-- [ ] DST spring-forward and fall-back tests.
-- [ ] Integration tests for public slot output and private raw tables.
-- [ ] Concurrent booking conflict test.
-- [ ] Cross-shop appointment isolation tests.
-- [ ] Critical E2E: customer books and shop sees appointment.
+- [x] Unit tests for hours, duration, buffers, overlap, closures, time off, staff, and resources.
+- [x] Asia/Beirut timezone round-trip tests.
+- [x] DST spring-forward and fall-back tests.
+- [x] Integration tests for public slot output and private raw tables.
+- [x] Concurrent booking conflict test.
+- [x] Cross-shop appointment isolation tests.
+- [x] Critical E2E: customer books and shop sees appointment.
+- [ ] Actual hosted signup/confirmation/recovery delivery passes.
+- [ ] Fresh 21-file reconstruction and staging migration rehearsal pass.
 - [ ] First vertical-slice milestone is demonstrated in staging.
 
 ## Sprint 4 — Deposits, subscriptions, and notifications
 
 ### Deposits
 
-- [ ] Add shop/service deposit configuration.
-- [ ] Add deposit, receipt, and deposit-audit tables/policies.
-- [ ] Calculate amount and deadline server-side.
-- [ ] Start deposit bookings as `pending_deposit` while holding the slot.
-- [ ] Upload one allowed private receipt with validated content/size.
-- [ ] Allow customer replacement before confirmation only.
-- [ ] Generate short-lived signed URLs for authorized actors.
-- [ ] Shop owner/manager confirms or rejects with audit event.
-- [ ] Idempotent deadline job cancels expired pending bookings and releases slots.
+- [x] Add shop/service deposit configuration.
+- [x] Add deposit, receipt, and deposit-audit tables/policies.
+- [x] Calculate amount and deadline server-side.
+- [x] Start deposit bookings as `pending_deposit` while holding the slot.
+- [x] Upload one allowed private receipt with validated content/size.
+- [x] Allow customer replacement before confirmation only.
+- [x] Generate short-lived signed URLs for authorized actors.
+- [x] Current owner alone confirms/rejects funds with audit; owner records actual full refund (B8). Manager receipt-read eligibility remains separate (B10).
+- [x] Idempotent deadline job cancels expired pending bookings and releases slots.
 
 ### Subscription billing
 
@@ -365,18 +367,19 @@ All wider customer/booking gates below stay unchecked.
 - [ ] Select email provider and record decision.
 - [ ] Verify sending domain.
 - [ ] Implement email templates and queue.
-- [ ] Implement idempotent dispatcher with retry/error state.
+- [x] Implement and verify the in-app dispatcher with retry/error state; real email transport remains pending.
 - [ ] Implement booking, reminder, cancellation, deposit, approval, and billing emails.
 - [ ] Monitor queue lag and failure rate.
 
 ### Sprint 4 tests/gate
 
-- [ ] Receipt bucket access tests.
-- [ ] Deposit deadline idempotency tests.
+- [x] Receipt bucket access tests with genuine actors and private Storage.
+- [x] Deposit deadline idempotency tests, both confirmation/expiry orders and actual scheduled workers.
 - [ ] Billing lifecycle tests.
 - [ ] Whish signature, duplicate, replay, and malformed-payload tests.
-- [ ] Notification retry/idempotency tests.
-- [ ] Deposit and billing critical E2E flows.
+- [x] In-app notification retry/idempotency tests; real email delivery remains pending.
+- [x] Deposit critical E2E: genuine private upload, owner confirmation, cancellation and full refund recording.
+- [ ] Billing critical E2E flows.
 
 ## Sprint 5 — Marketplace completeness and hardening
 
@@ -480,8 +483,8 @@ passes; MFA-account password update is refused with 401/insufficient_aal.
 - [x] Apply the separately approved exact unused-default-bridge ID comparison exception, preserving the original baseline/failure and alias exception. Verify no attached/configured container and unchanged reviewed bridge settings/application networks. Restore PostgreSQL -> same patched pg-meta -> REST -> Studio -> Kong once each; complete startup/identity/health/connectivity/preservation checks, retain Apache without restart and release maintenance caller hold.
 - [x] Complete one bounded read-only clock diagnostic while preserving restored services: 150.56 s / 151 pairs, Windows status/configuration/existing-event evidence and primary-documentation review of State Machine 2. Preserve access denials, prior Hold failure and all raw observations; no repair or booking assertions.
 - [x] Read the authorized exact timesyncd journal slice, retain boot/monotonic identity and correlate existing component evidence with the original window. Zero slice records; WSL chronyd's actual PHC configuration identified; no writer attribution or justified repair. Preserve the partial root inspection and unresolved debug-shell client separately from completed receipts.
-- [ ] Reconcile the owned debug-shell PID13516/owner8904 actual completion before dependent runtime work, without a duplicate command, forced termination or service restart. A proposed bounded realtime-step writer capture requires separate tracing review/approval; no capture package was built or executed.
-- [ ] Pass all unchanged 90-180-second same-target disposable-database clock criteria before booking acceptance (ISS-024). Windows now reports 2/Sync and its unchanged parser passes, but the diagnostic finds tick 10126-10128, excessive adjusted-clock rate, five inferred backward wall corrections and two DB elapsed-envelope violations. Persistent-target diagnostic evidence is not formal readiness. No further resync, reset, maintenance cycle, recreation or patch reapplication.
+- [ ] Reconcile the owned debug-shell PID13516/owner8904 actual completion before dependent local runtime work, without a duplicate command, forced termination or service restart. A proposed bounded realtime-step writer capture requires separate tracing review/approval; no capture package was built or executed.
+- [ ] Pass all unchanged 90-180-second same-target disposable-database clock criteria before local booking acceptance (ISS-024). The separately approved hosted lane uses its own bounded readiness evidence and does not resume this maintenance. Windows now reports 2/Sync and its unchanged parser passes, but the diagnostic finds tick 10126-10128, excessive adjusted-clock rate, five inferred backward wall corrections and two DB elapsed-envelope violations. Persistent-target diagnostic evidence is not formal readiness. No further resync, reset, maintenance cycle, recreation or patch reapplication.
 - [ ] Finish acceptance of the implemented resource/add-on catalogs and operational/customer/publication prerequisites.
 - [ ] Finish acceptance of implemented truthful bookable availability, transactional booking, appointment/deposit/asset/notification lifecycles and all relevant writer protocols.
 - [ ] Complete independent implementation review, all C01–C22 checks, real customer-books/owner-sees browser acceptance, affected regressions and owned-resource cleanup.

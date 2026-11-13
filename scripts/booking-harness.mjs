@@ -12,6 +12,7 @@ export const bookingMigrations = [
   "20261102172642_booking_catalog_and_publication.sql",
   "20261102172645_booking_transactions_and_availability.sql",
   "20261102172647_booking_receipts_and_notifications.sql",
+  "20261113014500_booking_receipt_constraint_permission.sql",
 ];
 const bookingJobs = new Map([
   [
@@ -30,7 +31,7 @@ const bookingJobs = new Map([
 // Only the three jobs installed by this milestone on the already owned target
 // pause for deterministic deadline fixtures. Preserve every other job exactly.
 export async function withPausedBookingJobs(connect, action, record) {
-  const db = await connect();
+  let db = await connect();
   const read = async () =>
     (
       await db.query(
@@ -52,6 +53,9 @@ export async function withPausedBookingJobs(connect, action, record) {
       assert.equal(job.username, identity.current_user);
       assert.equal(job.active, true);
     }
+    // Persist the recovery baseline before any scheduler mutation. A process
+    // interruption while draining a job must not lose its original definition.
+    await record({ phase: "pause-intent", original, restored: false });
     await db.query("begin");
     try {
       for (const job of jobs)
@@ -82,8 +86,20 @@ export async function withPausedBookingJobs(connect, action, record) {
   } finally {
     try {
       if (paused) {
+        let current,
+          cleanupConnectionReplaced = false;
+        try {
+          current = await read();
+        } catch {
+          // Only reconnect for restoration after an idle connection loss.
+          // Never replay a business query or change the captured job identity.
+          await db.end().catch(() => {});
+          db = await connect();
+          cleanupConnectionReplaced = true;
+          current = await read();
+        }
         assert.deepEqual(
-          await read(),
+          current,
           original.map((job) =>
             bookingJobs.has(job.jobname) ? { ...job, active: false } : job,
           ),
@@ -97,7 +113,12 @@ export async function withPausedBookingJobs(connect, action, record) {
             job.active,
           ]);
         assert.deepEqual(await read(), original);
-        await record({ original, restored: true, final: await read() });
+        await record({
+          original,
+          restored: true,
+          final: await read(),
+          cleanupConnectionReplaced,
+        });
       }
     } finally {
       await db.end();
@@ -218,7 +239,7 @@ async function probeBookingMigrations(state, h) {
         rollback: true,
       });
       // Establish only the next probe's prerequisite. The CLI clean reset below
-      // independently reconstructs all twenty migrations and their tracking.
+      // independently reconstructs all selected migrations and their tracking.
       await db.query(sql);
       await fs.copyFile(
         path.join(h.root, "supabase/migrations", file),

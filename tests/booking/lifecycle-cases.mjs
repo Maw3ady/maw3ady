@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { waitForDatabaseDeadline } from "../../scripts/acceptance-deadline.mjs";
 
 export async function appointmentFacts(db, id) {
   const result = {};
@@ -304,14 +305,17 @@ export async function runLifecycleCases(h) {
         JSON.stringify(input),
       ])
     ).rows[0].value;
-    const deadline = (
-      await db.query(
-        "select payment_deadline from public.deposit_attempts where id=$1",
-        [pending.attempt_id],
-      )
-    ).rows[0].payment_deadline.getTime();
-    await new Promise((resolve) =>
-      setTimeout(resolve, Math.max(0, deadline - Date.now() + 150)),
+    await waitForDatabaseDeadline(
+      async () =>
+        Number(
+          (
+            await db.query(
+              "select extract(epoch from payment_deadline-clock_timestamp())*1000+150 remaining_ms from public.deposit_attempts where id=$1",
+              [pending.attempt_id],
+            )
+          ).rows[0].remaining_ms,
+        ),
+      8000,
     );
     const waiting = caught(job(second));
     await observedBlocked(observer, pid);

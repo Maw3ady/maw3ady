@@ -62,6 +62,7 @@ export async function snapshot(f, shop) {
   return result;
 }
 export async function runOwnerStaffApiTests(options) {
+  const hostedPending = [];
   const f = await adminFixture(options),
     checks = [],
     p = await staffSchema();
@@ -1420,82 +1421,91 @@ export async function runOwnerStaffApiTests(options) {
     const aal2 = await reviewActor(f, null),
       aal2shop = await approvedServiceShop(f, reviewer, aal2);
     ok(await create(aal2, aal2shop), "genuine AAL2 ordinary owner");
-    // Provider-generated OTP-only sessions remain read/write/recovery-ineligible.
-    const otpOwner = {
-      email: `fictional-staff-${randomUUID()}@example.test`,
-      password: `Fixture!9${randomUUID()}`,
-    };
-    f.secrets.push(otpOwner.password);
-    otpOwner.id = ok(
-      await f.request("/auth/v1/signup", { body: otpOwner }),
-      "OTP fixture signup",
-    ).id;
-    assert(
-      (
-        await f.request("/auth/v1/token?grant_type=password", {
-          body: otpOwner,
-        })
-      ).status >= 400,
-    );
-    const confirmation = f.remember(
-      ok(
-        await f.request("/auth/v1/verify", {
-          body: {
-            type: "signup",
-            email: otpOwner.email,
-            token: await f.mailCode(otpOwner),
-          },
-        }),
-        "OTP confirmation",
-      ),
-    );
-    otpOwner.session = await f.login(otpOwner);
-    const otpShop = await approvedServiceShop(f, reviewer, otpOwner),
-      otpStaff = ok(await create(otpOwner, otpShop), "OTP fixture profile");
-    for (const call of allCalls(
-      { session: confirmation },
-      otpShop,
-      otpStaff.staff_id,
-      randomUUID(),
-    ))
-      denied(await call(), 403, "not_authorized");
-    ok(
-      await f.request("/auth/v1/recover", { body: { email: otpOwner.email } }),
-      "recovery send",
-    );
-    const recovery = f.remember(
-      ok(
-        await f.request("/auth/v1/verify", {
-          body: {
-            type: "recovery",
-            email: otpOwner.email,
-            token: await f.mailCode(otpOwner, "recovery"),
-          },
-        }),
-        "recovery session",
-      ),
-    );
-    const recovered = f.remember(
-      ok(
-        await f.request("/auth/v1/token?grant_type=refresh_token", {
-          body: { refresh_token: recovery.refresh_token },
-        }),
-        "recovery refresh",
-      ),
-    );
-    for (const session of [recovery, recovered])
+    if (!options.hostedTarget) {
+      // Provider-generated OTP-only sessions remain read/write/recovery-ineligible.
+      const otpOwner = {
+        email: `fictional-staff-${randomUUID()}@example.test`,
+        password: `Fixture!9${randomUUID()}`,
+      };
+      f.secrets.push(otpOwner.password);
+      otpOwner.id = ok(
+        await f.request("/auth/v1/signup", { body: otpOwner }),
+        "OTP fixture signup",
+      ).id;
+      assert(
+        (
+          await f.request("/auth/v1/token?grant_type=password", {
+            body: otpOwner,
+          })
+        ).status >= 400,
+      );
+      const confirmation = f.remember(
+        ok(
+          await f.request("/auth/v1/verify", {
+            body: {
+              type: "signup",
+              email: otpOwner.email,
+              token: await f.mailCode(otpOwner),
+            },
+          }),
+          "OTP confirmation",
+        ),
+      );
+      otpOwner.session = await f.login(otpOwner);
+      const otpShop = await approvedServiceShop(f, reviewer, otpOwner),
+        otpStaff = ok(await create(otpOwner, otpShop), "OTP fixture profile");
       for (const call of allCalls(
-        { session },
+        { session: confirmation },
         otpShop,
         otpStaff.staff_id,
         randomUUID(),
       ))
         denied(await call(), 403, "not_authorized");
+      ok(
+        await f.request("/auth/v1/recover", {
+          body: { email: otpOwner.email },
+        }),
+        "recovery send",
+      );
+      const recovery = f.remember(
+        ok(
+          await f.request("/auth/v1/verify", {
+            body: {
+              type: "recovery",
+              email: otpOwner.email,
+              token: await f.mailCode(otpOwner, "recovery"),
+            },
+          }),
+          "recovery session",
+        ),
+      );
+      const recovered = f.remember(
+        ok(
+          await f.request("/auth/v1/token?grant_type=refresh_token", {
+            body: { refresh_token: recovery.refresh_token },
+          }),
+          "recovery refresh",
+        ),
+      );
+      for (const session of [recovery, recovered])
+        for (const call of allCalls(
+          { session },
+          otpShop,
+          otpStaff.staff_id,
+          randomUUID(),
+        ))
+          denied(await call(), 403, "not_authorized");
+    } else
+      hostedPending.push(
+        "unverified signup and confirmation/recovery/refreshed recovery denials require email provider",
+      );
     check(
-      "five capabilities reject admin-only, metadata-spoofed authority, delegated roles, unaccepted/inactive membership, rejected/suspended and approval anomalies, banned/deleted users, confirmation/recovery sessions; genuine AAL2 owner succeeds",
+      options.hostedTarget
+        ? "five capabilities reject admin-only, metadata-spoofed authority, delegated roles, invalid membership/shop approval, banned/deleted users; AAL2 owner succeeds; email cases pending"
+        : "five capabilities reject admin-only, metadata-spoofed authority, delegated roles, unaccepted/inactive membership, rejected/suspended and approval anomalies, banned/deleted users, confirmation/recovery sessions; genuine AAL2 owner succeeds",
     );
     options.assertCleanDiagnostics(f.secrets);
-    return { checks, events: f.events, passed: true };
+    return { pending: hostedPending, checks, events: f.events, passed: true };
   } catch (error) {
     if (options.artifactDir)
       await fs.writeFile(

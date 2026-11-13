@@ -6,6 +6,8 @@ import { sampleApplication, fictional } from "../onboarding/acceptance.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import ts from "typescript";
+import { assertUnpublishedBookingSurface } from "./public-boundary.mjs";
+import { chromium, expect } from "@playwright/test";
 
 // Exercise the actual pure application schemas under pinned Node 20 without a
 // second implementation of their rules. No server/session module is evaluated.
@@ -1360,11 +1362,51 @@ export async function runShopReviewApiTests(options) {
     check(
       "observed post-point audit barrier: later revocation may coexist with commit; replay denied",
     );
-    // No public shop route or operational capability exists, including after approval.
-    for (const url of ["/" + snapshot.city_slug + "/" + shop.application.slug])
+    // Approval never publishes. Older review-only targets have no public route;
+    // the integrated booking target additionally proves the RPC and rendered UI.
+    const publicPath = "/" + snapshot.city_slug + "/" + shop.application.slug;
+    if (options.bookingPublication) {
+      const denial = await f.rpc(null, "public_shop_booking_profile", {
+        input: {
+          city_slug: snapshot.city_slug,
+          shop_slug: shop.application.slug,
+        },
+      });
+      const browser = await chromium.launch({
+        channel: "msedge",
+        headless: true,
+      });
+      try {
+        const page = await browser.newPage();
+        for (const url of [publicPath, publicPath + "/book"]) {
+          const response = await page.goto(options.appUrl + url);
+          ensure(
+            response?.url() === options.appUrl + url,
+            "unpublished page must not redirect",
+          );
+          await expect(
+            page.getByRole("heading", { name: "Page not found", exact: true }),
+          ).toBeVisible();
+          assertUnpublishedBookingSurface({
+            status: response.status(),
+            html: await page.content(),
+            denial,
+            privateValues: [
+              shop.id,
+              shop.application.name,
+              shop.application.description,
+              shop.application.phone,
+              shop.application.email,
+            ],
+          });
+        }
+      } finally {
+        await browser.close();
+      }
+    } else
       ensure(
-        (await fetch(options.appUrl + url, { redirect: "manual" })).status ===
-          404,
+        (await fetch(options.appUrl + publicPath, { redirect: "manual" }))
+          .status === 404,
         "no publication/operations route",
       );
     ensure(

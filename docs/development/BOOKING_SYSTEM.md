@@ -1,6 +1,15 @@
 # Maw3ady integrated booking system — execution and acceptance record
 
-**Current, 2026-11-12: hosted backend deployed; booking acceptance remains incomplete.**
+**Current, 2026-11-13: hosted booking acceptance has qualified component results.**
+
+The [hosted acceptance report](HOSTED_BOOKING_ACCEPTANCE.md) records the current
+isolated run, preserved failures, corrections and remaining gates.
+It used only the separately approved temporary project, which was deleted after
+sanitized evidence retention; the persistent backend remains protected.
+Email delivery remains pending. The local maintenance and clock
+records below are historical and do not authorize another Docker/WSL operation.
+
+**Historical hosted transition, 2026-11-12:**
 
 The source checkpoint is on private GitHub and all 20 migrations are deployed to
 existing hosted Supabase. Read-only API/app checks pass; no booking fixtures or

@@ -73,6 +73,9 @@ export function BookingWizard({
       null,
   );
   const locked = mutation.busy || mutation.frozen !== null;
+  useEffect(() => {
+    if (result) resultHeading.current?.focus();
+  }, [result]);
   function clear() {
     epoch.current++;
     request.current?.abort();
@@ -199,7 +202,6 @@ export function BookingWizard({
       if (current !== epoch.current) return;
       bookingOccurrenceLabels(parsed.data.slots.map((s) => s.starts_at));
       setResult(parsed.data);
-      window.setTimeout(() => resultHeading.current?.focus(), 0);
     } catch (failure) {
       if (current === epoch.current && !abort.signal.aborted)
         setError(

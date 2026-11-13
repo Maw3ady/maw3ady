@@ -54,6 +54,46 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.proof.mockResolvedValue("c".repeat(64));
 });
+it("focuses committed availability results without depending on a timer", async () => {
+  vi.useFakeTimers();
+  try {
+    const parsed = menuSchema.parse(menu);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async () =>
+        Response.json(availability, {
+          headers: { "X-Maw3ady-Calendar": "c".repeat(64) },
+        }),
+      ),
+    );
+    render(
+      React.createElement(BookingWizard, {
+        shop: parsed.shop,
+        services: parsed.services,
+        csrfToken: "a".repeat(64),
+        authenticated: false,
+        customerReady: false,
+        initialDate: availability.local_date,
+      }),
+    );
+    fireEvent.change(screen.getByLabelText(copy.service), {
+      target: { value: ids.service },
+    });
+    for (let round = 0; round < 2; round++) {
+      fireEvent.click(screen.getByLabelText(/Fictional extra/));
+      await act(async () => {
+        fireEvent.submit(screen.getByLabelText(copy.date).closest("form")!);
+      });
+      expect(document.activeElement).toBe(
+        screen.getByRole("heading", { name: copy.slots }),
+      );
+      fireEvent.click(screen.getByLabelText(/Fictional extra/));
+      expect(screen.queryByRole("heading", { name: copy.slots })).toBeNull();
+    }
+  } finally {
+    vi.useRealTimers();
+  }
+});
 it("replaces service pages while retaining the chosen service and add-ons, including an empty traversable page", async () => {
   const parsed = menuSchema.parse(menu),
     other = {

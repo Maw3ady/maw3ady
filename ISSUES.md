@@ -1,28 +1,65 @@
 # ISSUES.md — Active Risks, Blockers, and Technical Debt
 
-**2026-11-12 hosted development:** The complete source checkpoint is on private
-GitHub. All 20 original migrations are applied to the existing hosted Supabase
-project; Auth configuration, private Storage and read-only application connections
-are verified. The organization is Pro; code-email templates and leaked-password
-protection are configured. Booking/actor/concurrency acceptance remains incomplete
-and requires an isolated target. Shared clock maintenance is ended, independently
-of hosted development. See [hosted results](docs/development/HOSTED_SUPABASE.md).
+**2026-11-13 hosted booking:** The authorized isolated run is closed and its
+temporary project was deleted after sanitized evidence retention. The persistent
+project is protected. The [hosted booking report](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
+records 15 passed, 10 partial, two failed and one unrun email lane. Actual email
+delivery, managed HTTP deadline failures, fresh 21-file reconstruction and staging
+remain open; the integrated milestone is not complete. Historical Docker/WSL
+maintenance and clock findings remain separate and were not resumed.
 
 Use stable IDs. Close an issue only when its resolution criteria are met and evidence is added.
 
 ## Open issues
 
-### ISS-025 ? Hosted acceptance and production email remain incomplete
+### ISS-025 — Hosted acceptance and production email remain incomplete
 
 - **Type:** Acceptance/release blocker; normal hosted development is connected.
 - **Evidence:** All 20 original migrations and safe hosted reads pass. Pro permits
   the applied code-based templates and leaked-password protection. Default SMTP
   remains limited to team addresses and two emails/hour; custom SMTP is absent.
 - **Required action:** Securely configure an existing SMTP provider, then verify
-  delivery and Auth lifecycle on an isolated test target. Complete full booking,
-  concurrency, cross-tenant RLS, receipt and browser assertions there. Do not point
-  disposable harnesses at the existing persistent project. No new paid resource
-  has been created. Review the first available backup and test restoration safely.
+  delivery and Auth lifecycle on a separately authorized isolated target. Resolve
+  the unchanged managed booking read/mutation and hours lock-timeout failures
+  below; obtain fresh 21-file reconstruction and staging evidence under separate
+  scope. SQL06 passes all 50 booking groups / 60 observed races on Node 20, and
+  genuine-session privacy, browser, receipt and scheduler components are recorded
+  individually in the hosted report. Do not use the persistent project for
+  disposable fixtures. No replacement target or authorization extension is granted.
+  Review persistent backup and safe restoration under separate scope.
+- **Hosted timeout failure, 2026-11-13:** `run-app08` reaches the actual PostgREST
+  read-deadline gate after five passed booking API groups, then receives 503 /
+  `PGRST002` instead of `PT503 / temporarily_unavailable`. A single-fetch probe
+  records successive approximately five-second RPC waits and a 16,546 ms client
+  response, with schema-cache timeout and recovery in provider logs. The repeated
+  dispatch source is unestablished; no supported scoped managed-transport correction
+  is yet demonstrated. Original error and elapsed-time assertions remain unchanged.
+  Fresh `run-app39` repeats 503 / `PGRST002` and also executes the mutation gate,
+  which hits its unchanged 35-second HTTP watchdog (`TimeoutError`, code `23`).
+  Six component groups pass, including full rollback-state comparison and exact-key
+  recovery; both deadline gates remain failed. Exact scheduler restoration and
+  owned app shutdown are retained in the
+  [acceptance report](docs/development/HOSTED_BOOKING_ACCEPTANCE.md).
+- **Affected hours deadline:** After correcting fixture-token expiry, `run-app51`
+  passes nine groups and six observed authority barriers, then fails the original
+  HTTP lock-timeout case at the 15-second request watchdog. Provider logs show
+  repeated `temporarily_unavailable` responses approximately five seconds apart.
+  That attempt's tail was unrun. The reviewed successor `run-app65` runs all
+  independent cases before the unchanged timeout case: 17 groups and 15 barriers
+  pass, including genuine expiry and complete history checks, with every prior
+  hours/history/receipt/audit row preserved. The final timeout case still fails
+  with no response at the original watchdog; no acceptance follows the abort.
+  Scheduler restoration and app shutdown pass. The complete hours lane remains
+  failed, and this timeout's full no-write predicate is not claimed passed.
+- **Receipt permission correction:** `run-app33` exposed `42501` for the private
+  `service_text` validator during receipt finalization. The additive one-function
+  grant to the NOLOGIN receipt role passes a rollback-only positive/negative
+  privilege probe. The committed additive migration and applied role regression
+  pass on the temporary target. Fresh receipt `run-app69` passes fifteen groups;
+  booking browser `run-app58` passes twelve groups, including saved-history
+  document navigation, customer booking/owner visibility and receipt/refund flow.
+  Original migrations and failed evidence are retained. A fresh 21-file reset is
+  not claimed: this scope forbids Docker reset and another project.
 - **Resolution criteria:** The isolated tests and delivery evidence pass without
   relaxed assertions; real geography and the wider release gates remain separate.
 
@@ -69,103 +106,6 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
 - **Examples:** `Mawaedi` naming; phone/Apple auth in Phase 1; `[region]` routes; public schedule reads; migration idempotency wording; server-local date examples.
 - **Required action:** Always apply readiness addendum and `DECISIONS.md`; update implementation-facing docs as code lands.
 - **Resolution criteria:** No active code/config uses superseded behavior; all relevant tests enforce the canonical decisions.
-
-### ISS-005 — Booking concurrency protection needs a finalized SQL design
-
-- **Type:** High-risk technical design
-- **Priority:** P0 before booking implementation
-- **Problem:** The sources require transactional rechecks but do not provide a complete production-ready RPC with concurrency proof.
-- **Required action:** Design a transactional booking function, locking strategy, staff/resource allocation, retry/error contract, and concurrency tests. Evaluate `tstzrange` exclusion constraints.
-- **Resolution criteria:** Concurrent integration test demonstrates that overlapping requests cannot both succeed.
-- **2026-10-24 proposal:** [AVAILABILITY_CONTRACT.md](docs/development/AVAILABILITY_CONTRACT.md#a5-snapshot-consistency-and-the-booking-boundary)
-  separates a private schedule-fit read snapshot from future transactional
-  occupancy, staff/resource allocation and empty-slot protection. No concurrency
-  implementation or resolution evidence is added; ISS-005 remains open.
-- **2026-10-24 approved preview evidence:** DEC-074–079 and
-  [AVAILABILITY.md](docs/development/AVAILABILITY.md) add observed read-snapshot
-  races and non-reservation checks only. They do not serialize competing bookings,
-  allocate resources or protect empty slots. ISS-005 remains open.
-- **2026-11-02 completion:** The approved preview's read-snapshot/non-reservation
-  acceptance and affected regressions are complete with explicit input mappings.
-  No booking concurrency criterion is closed by this evidence.
-
-### ISS-006 — DST edge-case behavior requires executable specifications
-
-- **Type:** Correctness risk
-- **Priority:** P0 before availability completion
-- **Problem:** Lebanon DST creates missing and duplicated local times. Private configuration and preview have bounded evidence; complete bookable availability remains unverified.
-- **Required action:** Define and test spring-forward rejection and fall-back disambiguation using `Asia/Beirut`.
-- **Resolution criteria:** Unit and integration tests cover both transitions and UTC round trips.
-- **2026-10-14 proposal:** [OWNER_HOURS_AND_CLOSURES_CONTRACT.md](docs/development/OWNER_HOURS_AND_CLOSURES_CONTRACT.md)
-  specifies unapproved gap/fold offsets, all-day midnight boundaries and recurring
-  wall-time interpretation, with examples checked against Node tzdb 2025c. This is
-  documentation inspection, not executable application/database acceptance.
-  date-fns/date-fns-tz are absent; H7 proposes their explicit pinned addition.
-  Future closure-conversion acceptance narrows only that subcriterion; availability,
-  booking and D4 staff/add-on/resource decisions remain open.
-- **2026-10-24 proposal:** The accepted hours/staff-schedules contracts now supply
-  concrete exception conversion and the installed calendar libraries. The new
-  [availability proposal](docs/development/AVAILABILITY_CONTRACT.md#a6-acceptance-and-evidence-after-approval)
-  specifies recurring gap/fold sets, full-interval containment, independent UTC
-  examples and future cross-runtime acceptance. This does not replace historical
-  evidence or close ISS-006/D4; no availability runtime tests were run.
-
-- **2026-10-24 implementation finding:** Availability attempts 05/06 exposed a
-  host-zone normalization defect in the installed `date-fns-tz` wall-Date path:
-  UTC `2026-03-28T23:00Z` became Beirut `03:00 +03:00` in a Europe/Paris process,
-  whereas the correct value is `02:00 +03:00`. The private preview now uses
-  explicit Beirut Intl wall parts, original-instant offset formatting and UTC
-  round-trip verification. See [AVAILABILITY.md](docs/development/AVAILABILITY.md)
-  for diagnostics and acceptance status. Existing accepted calendar helpers and
-  historical evidence were preserved; their broader host-zone presentation and
-  concrete-selection coverage is not repaired or newly certified by this change.
-  Extend those specifications before full availability/booking acceptance.
-- **Preview subcriterion:** Independent literal UTC examples, recurring split
-  intervals, separate fold occurrences/excluded gaps, full-interval containment
-  and actual PostgreSQL/Node comparisons now pass for the approved private preview.
-  This narrows that calculation subcriterion; the preceding shared-helper
-  qualification, booking-time selection/rechecks and broader D4 work remain open.
-- **2026-11-02 completion:** Private recurrence/fit acceptance passes with fresh
-  PostgreSQL/Node comparisons and four current-browser timezone contexts. Genuine
-  fold UI evidence is narrowly mapped from October; fresh hours/staff-schedules
-  commands cover both 2027 23-hour and 25-hour dates. Historical failures and the
-  shared-helper qualification above remain intact; broader ISS-006 stays open.
-- **2026-11-02 focused shared-helper review:** The demonstrated host-zone
-  presentation/concrete-selection portion is now closed by
-  [CALENDAR_HOST_TIMEZONE_REVIEW.md](docs/development/CALENDAR_HOST_TIMEZONE_REVIEW.md).
-  Paris/New York failures were reproduced before a narrow original-instant
-  formatter correction. Four process/SQL zones, literal gaps/folds/day bounds,
-  genuine future closure/time-off APIs, 48 browser submissions, affected existing
-  regressions and independent review pass. Date-only helpers and recurrence
-  semantics remain unchanged; committed UTC facts are never rewritten.
-  Booking-time selection/rechecks and broader D4 requirements remain open.
-- **Checkpoint preservation qualification:** Runtime04's 44 application groups
-  passed, but the command exited 1 because ERP Redis/Postgres stopped at
-  `2026-11-02T15:28:42Z`. The user confirmed these stops were unexpected; their
-  cause remains unestablished. All owned targets/previews are removed, original stopped workloads and
-  recorded volume metadata are preserved. The original failed comparison remains
-  evidence. Resolve the external-state disposition before claiming a fully clean
-  task checkpoint; do not restart or modify those workloads under this task.
-
-### ISS-007 — RLS policy design must be reconciled with scheduling privacy
-
-- **Type:** Security risk
-- **Priority:** P0 before public availability
-- **Problem:** Older RLS examples may expose raw schedules needed by a client-side algorithm.
-- **Required action:** Keep raw schedule/appointment/resource tables private; expose a minimal computed availability boundary.
-- **Resolution criteria:** Anonymous positive tests receive slots only; negative tests cannot read raw scheduling rows.
-- **2026-10-24 proposal:** [AVAILABILITY_CONTRACT.md](docs/development/AVAILABILITY_CONTRACT.md#a4-exact-private-boundary-limits-and-errors)
-  recommends an owner-only exact computed projection with preserved direct raw
-  scheduling denials. Its anonymous preview denial is not the later positive
-  public-slot test. Appointment/resource exposure and ISS-007 remain open.
-- **Approved private boundary evidence:** Exact owner-only computed projections,
-  direct raw table/column/join/helper denials and absence of scheduling Realtime
-  publication pass on disposable fictional targets. No public endpoint or customer
-  slot promise exists. Positive public-slot and future appointment/resource
-  privacy tests remain required; ISS-007 remains open.
-- **2026-11-02 completion:** Private projection/denial, bounded-work, navigation
-  and regression acceptance is complete. Authorized post-trial preview reads
-  restore no write rights. This supplies no positive public/customer slot test.
 
 ### ISS-008 — Brand assets contain historical naming
 
@@ -516,13 +456,18 @@ is tracked in [OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).
   focused review corrections, mapped acceptance and ownership cleanup are complete.
   [AVAILABILITY.md](docs/development/AVAILABILITY.md) preserves all failures and
   qualifications. ISS-019 and the full customer-books/shop-sees milestone remain open.
-- **Related open gates:** ISS-004 source conflicts, ISS-005 empty-slot concurrency,
-  ISS-006 timezone specifications and ISS-007 scheduling privacy retain their
+- **Historical related gates:** ISS-004 source conflicts, ISS-005 empty-slot concurrency,
+  ISS-006 timezone specifications and ISS-007 scheduling privacy retained their
   own resolution criteria. ISS-016/017/018 are unaffected and remain open.
 - **Resolution criteria:** Each applicable review finding has a verified
   implementation and test evidence, with required design decisions explicitly
   approved before its gate. Documentation proposals alone do not close this issue;
   require migration/catalog, actor/field/isolation and relevant concurrency evidence.
+
+- **2026-11-13 related-gate update:** ISS-005/006/007 now meet their narrowly
+  stated technical criteria, as recorded in their dated dispositions above.
+  ISS-019's broader schema/product/release gates, ISS-025's managed HTTP/email
+  acceptance gaps and historical external-state qualifications remain open.
 
 ### ISS-020 — Pinned Supabase PostgreSQL role syntax can crash the backend
 
@@ -559,6 +504,11 @@ is tracked in [OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).
 
 ### ISS-024 — Integrated booking acceptance blocked by a current backward database clock observation
 
+- **Hosted continuation, 2026-11-13:** The approved isolated hosted path has its
+  own same-target clock, genuine-session and acceptance evidence under ISS-025.
+  The local observations and exit criteria below remain historical and unresolved;
+  they do not authorize reopening Docker/WSL maintenance or replacing the hosted
+  deadline. This task performs no local infrastructure repair.
 - **Type:** Integrated implementation/acceptance gate and runtime investigation
 - **Priority:** P0 for the integrated booking work package
 - **Latest component diagnosis, 2026-11-12:** The authorized 14:22:31-14:25:03 UTC timesyncd journal slice returned exit0/zero records under the exact boot, with the first invalid-descriptor failure preserved. Four existing startup records have boot/monotonic identities outside the retained window. Root inspection identifies chronyd global PID213 and its actual PHC configuration alongside Ubuntu timesyncd PID149/global520; no writer attribution or competing-controller cause is established. A later modes0 query returned tick10082. The sole150.56-second window, inferred corrections, nondecreasing adjacent DB samples and two DB elapsed violations remain qualified unchanged. No repair is yet supported; one bounded capture of successful realtime-step writers is proposed only, requiring separate tracing review/approval. No new framework, trace, clock/service change or booking assertion ran. The inspection printed its end marker and logout, but Windows debug-shell PID13516 remains unresolved under Python owner8904;26 command receipts completed and one remains open. No forced closure or duplicate command was used. Dependent runtime checks and the planned elevated Windows queries did not run; the last completed Windows evidence remains the prior diagnostic. See [component findings](.supabase/booking-maintenance-20261111-01/CLOCK_COMPONENT_FINDINGS_20261112.md). Restoration and released caller hold remain preserved; formal readiness and ISS-024 remain open.
@@ -594,6 +544,128 @@ is tracked in [OWNER_SERVICES.md](docs/development/OWNER_SERVICES.md).
 - **Evidence:** [BOOKING_SYSTEM.md](docs/development/BOOKING_SYSTEM.md), currently an explicitly incomplete checkpoint rather than final booking acceptance.
 
 ## Closed issues
+
+### ISS-005 — Booking concurrency protection needs a finalized SQL design
+
+- **2026-11-13 disposition — scoped criterion resolved:** The approved booking
+  transaction/lock protocol is implemented. Fresh Node 20 SQL06 passes all 60
+  observed independent-connection races, including empty-target staff/resource
+  conflicts, exact replay and conflicting writers. Its stated overlapping-request
+  criterion is met. Managed HTTP deadlines remain failed under ISS-025; this is
+  not staging or production acceptance. Historical preview-only entries below
+  remain accurate for their dates. See the [hosted ledger](docs/development/HOSTED_BOOKING_ACCEPTANCE.md).
+
+- **Type:** High-risk technical design
+- **Priority:** P0 before booking implementation
+- **Problem:** The sources require transactional rechecks but do not provide a complete production-ready RPC with concurrency proof.
+- **Required action:** Design a transactional booking function, locking strategy, staff/resource allocation, retry/error contract, and concurrency tests. Evaluate `tstzrange` exclusion constraints.
+- **Resolution criteria:** Concurrent integration test demonstrates that overlapping requests cannot both succeed.
+- **2026-10-24 proposal:** [AVAILABILITY_CONTRACT.md](docs/development/AVAILABILITY_CONTRACT.md#a5-snapshot-consistency-and-the-booking-boundary)
+  separates a private schedule-fit read snapshot from future transactional
+  occupancy, staff/resource allocation and empty-slot protection. No concurrency
+  implementation or resolution evidence is added; ISS-005 remains open.
+- **2026-10-24 approved preview evidence:** DEC-074–079 and
+  [AVAILABILITY.md](docs/development/AVAILABILITY.md) add observed read-snapshot
+  races and non-reservation checks only. They do not serialize competing bookings,
+  allocate resources or protect empty slots. ISS-005 remains open.
+- **2026-11-02 completion:** The approved preview's read-snapshot/non-reservation
+  acceptance and affected regressions are complete with explicit input mappings.
+  No booking concurrency criterion is closed by this evidence.
+
+### ISS-006 — DST edge-case behavior requires executable specifications
+
+- **2026-11-13 disposition — scoped criterion resolved:** Current units, SQL06's
+  literal Beirut gap/fold and UTC-round-trip calculations, browser58's historical
+  four-zone rendering, and calendar70's genuine future helper/form cases pass.
+  Historical rendering is not a historical booking mutation. This closes the
+  stated executable DST/UTC criterion for the approved booking policy, not wider
+  release or managed HTTP gates. The unrelated ERP-stop preservation failure and
+  local clock findings below remain unresolved and authorize no maintenance.
+  See the [hosted ledger](docs/development/HOSTED_BOOKING_ACCEPTANCE.md).
+
+- **Type:** Correctness risk
+- **Priority:** P0 before availability completion
+- **Problem:** Lebanon DST creates missing and duplicated local times. Private configuration and preview have bounded evidence; complete bookable availability remains unverified.
+- **Required action:** Define and test spring-forward rejection and fall-back disambiguation using `Asia/Beirut`.
+- **Resolution criteria:** Unit and integration tests cover both transitions and UTC round trips.
+- **2026-10-14 proposal:** [OWNER_HOURS_AND_CLOSURES_CONTRACT.md](docs/development/OWNER_HOURS_AND_CLOSURES_CONTRACT.md)
+  specifies unapproved gap/fold offsets, all-day midnight boundaries and recurring
+  wall-time interpretation, with examples checked against Node tzdb 2025c. This is
+  documentation inspection, not executable application/database acceptance.
+  date-fns/date-fns-tz are absent; H7 proposes their explicit pinned addition.
+  Future closure-conversion acceptance narrows only that subcriterion; availability,
+  booking and D4 staff/add-on/resource decisions remain open.
+- **2026-10-24 proposal:** The accepted hours/staff-schedules contracts now supply
+  concrete exception conversion and the installed calendar libraries. The new
+  [availability proposal](docs/development/AVAILABILITY_CONTRACT.md#a6-acceptance-and-evidence-after-approval)
+  specifies recurring gap/fold sets, full-interval containment, independent UTC
+  examples and future cross-runtime acceptance. This does not replace historical
+  evidence or close ISS-006/D4; no availability runtime tests were run.
+
+- **2026-10-24 implementation finding:** Availability attempts 05/06 exposed a
+  host-zone normalization defect in the installed `date-fns-tz` wall-Date path:
+  UTC `2026-03-28T23:00Z` became Beirut `03:00 +03:00` in a Europe/Paris process,
+  whereas the correct value is `02:00 +03:00`. The private preview now uses
+  explicit Beirut Intl wall parts, original-instant offset formatting and UTC
+  round-trip verification. See [AVAILABILITY.md](docs/development/AVAILABILITY.md)
+  for diagnostics and acceptance status. Existing accepted calendar helpers and
+  historical evidence were preserved; their broader host-zone presentation and
+  concrete-selection coverage is not repaired or newly certified by this change.
+  Extend those specifications before full availability/booking acceptance.
+- **Preview subcriterion:** Independent literal UTC examples, recurring split
+  intervals, separate fold occurrences/excluded gaps, full-interval containment
+  and actual PostgreSQL/Node comparisons now pass for the approved private preview.
+  This narrows that calculation subcriterion; the preceding shared-helper
+  qualification, booking-time selection/rechecks and broader D4 work remain open.
+- **2026-11-02 completion:** Private recurrence/fit acceptance passes with fresh
+  PostgreSQL/Node comparisons and four current-browser timezone contexts. Genuine
+  fold UI evidence is narrowly mapped from October; fresh hours/staff-schedules
+  commands cover both 2027 23-hour and 25-hour dates. Historical failures and the
+  shared-helper qualification above remain intact; broader ISS-006 stays open.
+- **2026-11-02 focused shared-helper review:** The demonstrated host-zone
+  presentation/concrete-selection portion is now closed by
+  [CALENDAR_HOST_TIMEZONE_REVIEW.md](docs/development/CALENDAR_HOST_TIMEZONE_REVIEW.md).
+  Paris/New York failures were reproduced before a narrow original-instant
+  formatter correction. Four process/SQL zones, literal gaps/folds/day bounds,
+  genuine future closure/time-off APIs, 48 browser submissions, affected existing
+  regressions and independent review pass. Date-only helpers and recurrence
+  semantics remain unchanged; committed UTC facts are never rewritten.
+  Booking-time selection/rechecks and broader D4 requirements remain open.
+- **Checkpoint preservation qualification:** Runtime04's 44 application groups
+  passed, but the command exited 1 because ERP Redis/Postgres stopped at
+  `2026-11-02T15:28:42Z`. The user confirmed these stops were unexpected; their
+  cause remains unestablished. All owned targets/previews are removed, original stopped workloads and
+  recorded volume metadata are preserved. The original failed comparison remains
+  evidence. Resolve the external-state disposition before claiming a fully clean
+  task checkpoint; do not restart or modify those workloads under this task.
+
+### ISS-007 — RLS policy design must be reconciled with scheduling privacy
+
+- **2026-11-13 disposition — scoped criterion resolved:** SQL06's raw-table,
+  helper and Realtime denials, API39's completed anonymous-slot/minimal-field and
+  joined/private-denial groups, and browser58 satisfy the stated public-slot and
+  raw-scheduling privacy criterion. API39 remains failed overall at both managed
+  HTTP deadline gates (ISS-025). This resolution does not grant public raw-data
+  access or establish staging/production readiness. Historical entries below
+  remain preserved. See the [hosted ledger](docs/development/HOSTED_BOOKING_ACCEPTANCE.md).
+
+- **Type:** Security risk
+- **Priority:** P0 before public availability
+- **Problem:** Older RLS examples may expose raw schedules needed by a client-side algorithm.
+- **Required action:** Keep raw schedule/appointment/resource tables private; expose a minimal computed availability boundary.
+- **Resolution criteria:** Anonymous positive tests receive slots only; negative tests cannot read raw scheduling rows.
+- **2026-10-24 proposal:** [AVAILABILITY_CONTRACT.md](docs/development/AVAILABILITY_CONTRACT.md#a4-exact-private-boundary-limits-and-errors)
+  recommends an owner-only exact computed projection with preserved direct raw
+  scheduling denials. Its anonymous preview denial is not the later positive
+  public-slot test. Appointment/resource exposure and ISS-007 remain open.
+- **Approved private boundary evidence:** Exact owner-only computed projections,
+  direct raw table/column/join/helper denials and absence of scheduling Realtime
+  publication pass on disposable fictional targets. No public endpoint or customer
+  slot promise exists. Positive public-slot and future appointment/resource
+  privacy tests remain required; ISS-007 remains open.
+- **2026-11-02 completion:** Private projection/denial, bounded-work, navigation
+  and regression acceptance is complete. Authorized post-trial preview reads
+  restore no write rights. This supplies no positive public/customer slot test.
 
 ### ISS-026 — Exposed legacy signing credential retired
 

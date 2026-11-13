@@ -1,3 +1,4 @@
+import { assertHostedOptions } from "../../scripts/hosted-booking-target.mjs";
 import { randomBytes, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 
@@ -283,10 +284,99 @@ export async function runOnboardingCatalogTests(connect) {
 
 // The harness calls this only after proving empty production migrations. These
 // labels are fictional test data, not a mapping or a geographic completeness claim.
-export async function installFictionalCatalog(connect) {
+export function assertReusableFictionalCatalog(snapshot) {
+  const versions = snapshot.geography_catalog_versions.filter(
+    (row) => row.id === "fictional-test-v1",
+  );
+  same(versions.length, 1, "exact existing fictional catalog");
+  same(
+    versions[0].source_description,
+    "Fictional acceptance fixtures; not real geography",
+    "existing fictional provenance",
+  );
+  same(typeof versions[0].active, "boolean", "existing fictional flag");
+  const sorted = (rows) => [...rows].sort((a, b) => a.id.localeCompare(b.id));
+  same(
+    sorted(
+      snapshot.geography_localities.filter(
+        (row) =>
+          row.catalog_version === "fictional-test-v1" ||
+          [fictional.city, fictional.otherCity].includes(row.id),
+      ),
+    ),
+    sorted([
+      {
+        id: fictional.city,
+        catalog_version: "fictional-test-v1",
+        display_name: "Fictional Cedar Locality",
+        governorate: "beirut",
+        city_slug: "fictional-cedar",
+        active: true,
+      },
+      {
+        id: fictional.otherCity,
+        catalog_version: "fictional-test-v1",
+        display_name: "Fictional Amber Locality",
+        governorate: "beirut",
+        city_slug: "fictional-amber",
+        active: true,
+      },
+    ]),
+    "exact existing fictional localities",
+  );
+  same(
+    sorted(
+      snapshot.geography_neighborhoods.filter(
+        (row) =>
+          row.catalog_version === "fictional-test-v1" ||
+          [fictional.neighborhood, fictional.inactive].includes(row.id),
+      ),
+    ),
+    sorted([
+      {
+        id: fictional.neighborhood,
+        locality_id: fictional.city,
+        catalog_version: "fictional-test-v1",
+        display_name: "Fictional Test Quarter",
+        active: true,
+      },
+      {
+        id: fictional.inactive,
+        locality_id: fictional.city,
+        catalog_version: "fictional-test-v1",
+        display_name: "Fictional Inactive Quarter",
+        active: false,
+      },
+    ]),
+    "exact existing fictional neighborhoods",
+  );
+}
+
+export async function installFictionalCatalog(connect, { reuse = false } = {}) {
   const db = await connect();
   try {
     await db.query("begin");
+    if (reuse) {
+      const snapshot = {};
+      for (const table of [
+        "geography_catalog_versions",
+        "geography_localities",
+        "geography_neighborhoods",
+      ])
+        snapshot[table] = (
+          await db.query(
+            `select * from public.${table} where ${table === "geography_catalog_versions" ? "id" : "catalog_version"}='fictional-test-v1' for update`,
+          )
+        ).rows;
+      if (snapshot.geography_catalog_versions.length) {
+        assertReusableFictionalCatalog(snapshot);
+        await db.query(
+          "update public.geography_catalog_versions set active=true where id='fictional-test-v1'",
+        );
+        await db.query("commit");
+        return;
+      }
+    }
     await db.query(
       "insert into public.geography_catalog_versions(id,source_description,active) values('fictional-test-v1','Fictional acceptance fixtures; not real geography',true)",
     );
@@ -346,15 +436,24 @@ function localOrigin(value) {
 }
 
 export async function runOnboardingApiTests({
+  hostedTarget,
+  provisionFixtureAccount,
   apiUrl,
   mailUrl,
   appUrl,
   anonKey,
   connect,
 }) {
-  const api = localOrigin(apiUrl);
-  const mail = localOrigin(mailUrl);
-  const app = localOrigin(appUrl);
+  if (hostedTarget)
+    assertHostedOptions({ hostedTarget, apiUrl, appUrl, anonKey, connect });
+  const api = hostedTarget ? apiUrl : localOrigin(apiUrl);
+  const mail = hostedTarget ? null : localOrigin(mailUrl);
+  const app = hostedTarget ? appUrl : localOrigin(appUrl);
+  const pending = hostedTarget
+    ? [
+        "public signup and email-confirmation delivery; fixtures are admin-provisioned",
+      ]
+    : [];
   const checks = [];
   const secrets = [anonKey];
   const db = await connect();
@@ -439,27 +538,39 @@ export async function runOnboardingApiTests({
       password: `Fictional!9${randomBytes(16).toString("hex")}`,
     };
     secrets.push(user.password);
-    const signup = await request(api, "/auth/v1/signup", {
-      method: "POST",
-      body: {
-        email: user.email,
-        password: user.password,
-        data: {
+    if (hostedTarget) {
+      user.id = await provisionFixtureAccount(user, {
+        confirmed,
+        userMetadata: {
           full_name: { role: "admin" },
           role: "service_role",
           permissions: { all: true },
           email_verified: true,
         },
-      },
-    });
-    same(signup.status, 200, "public signup succeeds");
-    okay(
-      signup.data.id &&
-        !signup.data.access_token &&
-        !signup.data.email_confirmed_at,
-      "signup requires email confirmation",
-    );
-    user.id = signup.data.id;
+      });
+    } else {
+      const signup = await request(api, "/auth/v1/signup", {
+        method: "POST",
+        body: {
+          email: user.email,
+          password: user.password,
+          data: {
+            full_name: { role: "admin" },
+            role: "service_role",
+            permissions: { all: true },
+            email_verified: true,
+          },
+        },
+      });
+      same(signup.status, 200, "public signup succeeds");
+      okay(
+        signup.data.id &&
+          !signup.data.access_token &&
+          !signup.data.email_confirmed_at,
+        "signup requires email confirmation",
+      );
+      user.id = signup.data.id;
+    }
     const before = await db.query(
       "select p.full_name,(select count(*)::int from public.admin_users a where a.user_id=$1) as admins from public.user_profiles p where p.user_id=$1",
       [user.id],
@@ -470,7 +581,8 @@ export async function runOnboardingApiTests({
         typeof before.rows[0].full_name === "string",
       "profile initialization and hostile metadata isolation",
     );
-    if (confirmed) {
+    if (confirmed && hostedTarget) await token(user);
+    if (confirmed && !hostedTarget) {
       let message;
       for (let i = 0; i < 40 && !message; i++) {
         const list = await request(mail, "/api/v1/messages");
@@ -587,7 +699,7 @@ export async function runOnboardingApiTests({
         );
       },
     );
-    await installFictionalCatalog(connect);
+    await installFictionalCatalog(connect, { reuse: Boolean(hostedTarget) });
     await check(
       "fictional catalog projection and anonymous/unconfirmed denials",
       async () => {
@@ -1335,6 +1447,7 @@ export async function runOnboardingApiTests({
     );
     return {
       checks,
+      pending,
       fixtures: { geography: "fictional-test-v1", users: owners.length },
       secrets,
       owners,

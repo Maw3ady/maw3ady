@@ -1,6 +1,10 @@
 # Maw3ady integrated booking system contract
 
-**Status: B1–B10 and their detailed rules approved; integrated implementation in progress.**
+**Status: B1–B10 and their detailed rules approved and implemented; integrated acceptance remains incomplete.**
+
+The [hosted acceptance report](HOSTED_BOOKING_ACCEPTANCE.md) distinguishes passed
+components, unchanged failed managed HTTP deadline gates and pending email,
+fresh reconstruction and staging checks. The rules below remain unchanged.
 **Date:** 2026-11-02. **Integration owner:** the coordinating agent.
 The user authorized this whole work package, calendar dependency verification,
 design, independent review, and local implementation after the unresolved product

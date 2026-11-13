@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { execFile } from "node:child_process";
@@ -33,12 +33,31 @@ import {
 } from "./fixtures.mjs";
 
 export async function run(options) {
+  const hostedPending = [];
   const f = await adminFixture(options),
     { p, cal } = await modules(),
     o = operations(f),
     checks = [];
   let stage = "setup",
     primaryFailure;
+  const ownedShopIds = [];
+  const retainedScheduleState = async (excluded = []) => {
+    const state = {};
+    for (const table of scheduleTables)
+      state[table] = (
+        await f.db.query(
+          `select to_jsonb(t) data from ${table} t where not (shop_id=any($1::uuid[])) order by to_jsonb(t)::text`,
+          [excluded],
+        )
+      ).rows;
+    state.audit = (
+      await f.db.query(
+        "select to_jsonb(a) data from public.audit_log a where action in ('staff.hours_replaced','staff.time_off_created','staff.time_off_corrected','staff.time_off_cancelled') and not (entity_id=any($1::uuid[])) order by to_jsonb(a)::text",
+        [excluded],
+      )
+    ).rows;
+    return state;
+  };
   const check = (s) => {
     checks.push(s);
     stage = s;
@@ -56,12 +75,14 @@ export async function run(options) {
       );
   };
   try {
+    const retainedBefore = await retainedScheduleState();
     const reviewer = await reviewActor(f),
       owner = await f.account(),
       foreign = await f.account();
     const shop = await approvedServiceShop(f, reviewer, owner),
       second = await approvedServiceShop(f, reviewer, owner),
       other = await approvedServiceShop(f, reviewer, foreign);
+    ownedShopIds.push(shop.id, second.id, other.id);
     const id = await makeStaff(f, owner, shop),
       sibling = await makeStaff(f, owner, shop),
       secondId = await makeStaff(f, owner, second),
@@ -780,9 +801,11 @@ export async function run(options) {
     const deleted = await f.account(),
       deletedShop = await approvedServiceShop(f, reviewer, deleted),
       deletedId = await makeStaff(f, deleted, deletedShop);
+    ownedShopIds.push(deletedShop.id);
     await options.providerUser(deleted, "soft_delete");
     await deniedAll(deleted, deletedShop, deletedId, 403, "not_authorized");
     const pending = await reviewApplication(f, owner);
+    ownedShopIds.push(pending.id);
     await deniedAll(owner, pending, id, 404, "staff_schedule_unavailable");
     await unchanged(before);
     for (const table of scheduleTables.map((t) => t.split(".")[1]))
@@ -1295,6 +1318,9 @@ export async function run(options) {
             command.resource !== "time_off"
           )
             continue;
+          // Independent rollback faults must reach the intended persistence
+          // boundary; natural-expiry and revoked-session cases stay separate.
+          await refresh(owner);
           denied(await command.run(), 503, "temporarily_unavailable");
           await unchanged(before);
         }
@@ -1408,79 +1434,88 @@ export async function run(options) {
     const aal2 = await reviewActor(f, null),
       aal2shop = await approvedServiceShop(f, reviewer, aal2),
       aal2id = await makeStaff(f, aal2, aal2shop);
+    ownedShopIds.push(aal2shop.id);
     assert.equal(claims(aal2.session).aal, "aal2");
     ok(await o.save(aal2, aal2shop, aal2id, days), "ordinary AAL2 owner");
-    const otp = {
-      email: `fictional-schedule-otp-${randomUUID()}@example.test`,
-      password: `Fixture!9${randomUUID()}`,
-    };
-    f.secrets.push(otp.password);
-    const signup = ok(
-      await f.request("/auth/v1/signup", { body: otp }),
-      "signup fixture",
-    );
-    otp.id = signup.id;
-    const unconfirmedLogin = await f.request(
-      "/auth/v1/token?grant_type=password",
-      { body: otp },
-    );
-    assert(unconfirmedLogin.status >= 400);
-    const confirmation = f.remember(
-      ok(
-        await f.request("/auth/v1/verify", {
-          body: {
-            type: "signup",
-            email: otp.email,
-            token: await f.mailCode(otp),
-          },
-        }),
-        "confirmation session",
-      ),
-    );
-    otp.session = await f.login(otp);
-    const otpShop = await approvedServiceShop(f, reviewer, otp),
-      otpId = await makeStaff(f, otp, otpShop);
-    await deniedAll(
-      { ...otp, session: confirmation },
-      otpShop,
-      otpId,
-      403,
-      "not_authorized",
-    );
-    ok(
-      await f.request("/auth/v1/recover", { body: { email: otp.email } }),
-      "recovery fixture",
-    );
-    const recovery = f.remember(
-      ok(
-        await f.request("/auth/v1/verify", {
-          body: {
-            type: "recovery",
-            email: otp.email,
-            token: await f.mailCode(otp, "recovery"),
-          },
-        }),
-        "recovery session",
-      ),
-    );
-    const recovered = f.remember(
-      ok(
-        await f.request("/auth/v1/token?grant_type=refresh_token", {
-          body: { refresh_token: recovery.refresh_token },
-        }),
-        "recovery refresh",
-      ),
-    );
-    for (const session of [recovery, recovered])
+    if (!options.hostedTarget) {
+      const otp = {
+        email: `fictional-schedule-otp-${randomUUID()}@example.test`,
+        password: `Fixture!9${randomUUID()}`,
+      };
+      f.secrets.push(otp.password);
+      const signup = ok(
+        await f.request("/auth/v1/signup", { body: otp }),
+        "signup fixture",
+      );
+      otp.id = signup.id;
+      const unconfirmedLogin = await f.request(
+        "/auth/v1/token?grant_type=password",
+        { body: otp },
+      );
+      assert(unconfirmedLogin.status >= 400);
+      const confirmation = f.remember(
+        ok(
+          await f.request("/auth/v1/verify", {
+            body: {
+              type: "signup",
+              email: otp.email,
+              token: await f.mailCode(otp),
+            },
+          }),
+          "confirmation session",
+        ),
+      );
+      otp.session = await f.login(otp);
+      const otpShop = await approvedServiceShop(f, reviewer, otp),
+        otpId = await makeStaff(f, otp, otpShop);
+      ownedShopIds.push(otpShop.id);
       await deniedAll(
-        { ...otp, session },
+        { ...otp, session: confirmation },
         otpShop,
         otpId,
         403,
         "not_authorized",
       );
+      ok(
+        await f.request("/auth/v1/recover", { body: { email: otp.email } }),
+        "recovery fixture",
+      );
+      const recovery = f.remember(
+        ok(
+          await f.request("/auth/v1/verify", {
+            body: {
+              type: "recovery",
+              email: otp.email,
+              token: await f.mailCode(otp, "recovery"),
+            },
+          }),
+          "recovery session",
+        ),
+      );
+      const recovered = f.remember(
+        ok(
+          await f.request("/auth/v1/token?grant_type=refresh_token", {
+            body: { refresh_token: recovery.refresh_token },
+          }),
+          "recovery refresh",
+        ),
+      );
+      for (const session of [recovery, recovered])
+        await deniedAll(
+          { ...otp, session },
+          otpShop,
+          otpId,
+          403,
+          "not_authorized",
+        );
+    } else
+      hostedPending.push(
+        "unverified signup and confirmation/recovery/refreshed recovery denials require email provider",
+      );
     check(
-      "genuine verified AAL1/AAL2 password owners, metadata non-authority, unconfirmed login and confirmation-only/recovery/refreshed-recovery denials",
+      options.hostedTarget
+        ? "genuine verified AAL1/AAL2 password owners and metadata non-authority; email cases pending"
+        : "genuine verified AAL1/AAL2 password owners, metadata non-authority, unconfirmed login and confirmation-only/recovery/refreshed-recovery denials",
     );
 
     await refresh(reviewer);
@@ -1488,6 +1523,7 @@ export async function run(options) {
       lateShop = await reviewApplication(f, lateOwner, {
         categories: ["barber"],
       });
+    ownedShopIds.push(lateShop.id);
     await f.db.query(
       "update public.shops set created_at=clock_timestamp()-interval '721 hours' where id=$1",
       [lateShop.id],
@@ -1567,15 +1603,19 @@ export async function run(options) {
     check(
       "genuine late shop approval preserves original trial timestamps; existing-profile schedule reads remain authorized and new schedule/catalog writes remain expired",
     );
+    stage = "complete histories for this run's explicitly recorded shops";
+    assert.equal(new Set(ownedShopIds).size, ownedShopIds.length);
     const histories = {
       weekly: (
         await f.db.query(
-          "select * from maw3ady_private.staff_weekly_hours_history order by staff_id,version",
+          "select * from maw3ady_private.staff_weekly_hours_history where shop_id=any($1::uuid[]) order by staff_id,version",
+          [ownedShopIds],
         )
       ).rows,
       time_off: (
         await f.db.query(
-          "select * from maw3ady_private.staff_time_off_history order by time_off_id,version",
+          "select * from maw3ady_private.staff_time_off_history where shop_id=any($1::uuid[]) order by time_off_id,version",
+          [ownedShopIds],
         )
       ).rows,
     };
@@ -1608,11 +1648,15 @@ export async function run(options) {
     }
     const audits = (
       await f.db.query(
-        "select * from public.audit_log where action in ('staff.hours_replaced','staff.time_off_created','staff.time_off_corrected','staff.time_off_cancelled')",
+        "select * from public.audit_log where action in ('staff.hours_replaced','staff.time_off_created','staff.time_off_corrected','staff.time_off_cancelled') and entity_id=any($1::uuid[])",
+        [ownedShopIds],
       )
     ).rows;
     const receipts = (
-      await f.db.query("select * from maw3ady_private.staff_schedule_mutations")
+      await f.db.query(
+        "select * from maw3ady_private.staff_schedule_mutations where shop_id=any($1::uuid[])",
+        [ownedShopIds],
+      )
     ).rows;
     assert.equal(audits.length, receipts.length);
     assert.equal(
@@ -1699,20 +1743,24 @@ export async function run(options) {
     assert.equal(
       (
         await f.db.query(
-          "select count(*)::int n from maw3ady_private.staff_schedule_mutations r join public.audit_log a on a.details->>'request_id'=r.request_id::text and a.actor_user_id=r.actor_user_id where a.created_at<>r.changed_at",
+          "select count(*)::int n from maw3ady_private.staff_schedule_mutations r join public.audit_log a on a.details->>'request_id'=r.request_id::text and a.actor_user_id=r.actor_user_id where r.shop_id=any($1::uuid[]) and a.created_at<>r.changed_at",
+          [ownedShopIds],
         )
       ).rows[0].n,
       0,
     );
     assert.equal(
       (
-        await f.db.query(`with h as (
+        await f.db.query(
+          `with h as (
       select staff_id,shop_id,'weekly' resource_kind,null::uuid time_off_id,version,actor_user_id,changed_at,after_state from maw3ady_private.staff_weekly_hours_history
       union all select staff_id,shop_id,'time_off',time_off_id,version,actor_user_id,changed_at,after_state from maw3ady_private.staff_time_off_history
     ) select count(*)::int n from maw3ady_private.staff_schedule_mutations r join h on h.staff_id=r.staff_id and h.shop_id=r.shop_id and h.resource_kind=r.resource_kind and h.time_off_id is not distinct from r.time_off_id and h.version=r.version
-      where h.changed_at<>r.changed_at or (h.after_state->>'updated_at')::timestamptz<>r.changed_at
+      where r.shop_id=any($1::uuid[]) and (h.changed_at<>r.changed_at or (h.after_state->>'updated_at')::timestamptz<>r.changed_at
         or (r.operation='create_time_off' and (h.after_state->>'created_at')::timestamptz<>r.changed_at)
-        or (r.operation='cancel_time_off' and (h.after_state->>'cancelled_at')::timestamptz<>r.changed_at)`)
+        or (r.operation='cancel_time_off' and (h.after_state->>'cancelled_at')::timestamptz<>r.changed_at))`,
+          [ownedShopIds],
+        )
       ).rows[0].n,
       0,
       "exact PostgreSQL microseconds in history, receipt and full snapshot",
@@ -1720,7 +1768,8 @@ export async function run(options) {
     assert.equal(
       (
         await f.db.query(
-          `select count(*)::int n from public.staff_weekly_hours w join maw3ady_private.staff_weekly_hours_history h on h.staff_id=w.staff_id and h.shop_id=w.shop_id and h.version=w.version where w.updated_at<>h.changed_at`,
+          `select count(*)::int n from public.staff_weekly_hours w join maw3ady_private.staff_weekly_hours_history h on h.staff_id=w.staff_id and h.shop_id=w.shop_id and h.version=w.version where w.shop_id=any($1::uuid[]) and w.updated_at<>h.changed_at`,
+          [ownedShopIds],
         )
       ).rows[0].n,
       0,
@@ -1728,7 +1777,8 @@ export async function run(options) {
     assert.equal(
       (
         await f.db.query(
-          `select count(*)::int n from public.staff_time_off t join maw3ady_private.staff_time_off_history h on h.time_off_id=t.id and h.staff_id=t.staff_id and h.shop_id=t.shop_id and h.version=t.version where t.updated_at<>h.changed_at`,
+          `select count(*)::int n from public.staff_time_off t join maw3ady_private.staff_time_off_history h on h.time_off_id=t.id and h.staff_id=t.staff_id and h.shop_id=t.shop_id and h.version=t.version where t.shop_id=any($1::uuid[]) and t.updated_at<>h.changed_at`,
+          [ownedShopIds],
         )
       ).rows[0].n,
       0,
@@ -1736,8 +1786,30 @@ export async function run(options) {
     check(
       "complete before/after chains and current snapshots, one-to-one receipts/audits/history, same actor/tenant/version/stamp and redacted sorted audit fields",
     );
+    const stateHash = (state) =>
+      createHash("sha256").update(JSON.stringify(state)).digest("hex");
+    const retainedAfter = await retainedScheduleState(ownedShopIds);
+    provenance.retainedScheduleState = {
+      beforeSha256: stateHash(retainedBefore),
+      afterSha256: stateHash(retainedAfter),
+      rowsByTable: Object.fromEntries(
+        Object.entries(retainedBefore).map(([table, rows]) => [
+          table,
+          rows.length,
+        ]),
+      ),
+      ownedShopCount: ownedShopIds.length,
+    };
+    assert.equal(
+      provenance.retainedScheduleState.afterSha256,
+      provenance.retainedScheduleState.beforeSha256,
+      "every preexisting schedule, history, receipt and related audit row is unchanged",
+    );
+    check(
+      "earlier fixture rows remain exactly unchanged while this run's complete histories are verified",
+    );
     await options.assertCleanDiagnostics(f.secrets);
-    return { checks, provenance, events: f.events };
+    return { pending: hostedPending, checks, provenance, events: f.events };
   } catch (error) {
     primaryFailure = error;
     await fs.writeFile(

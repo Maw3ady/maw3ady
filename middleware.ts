@@ -63,10 +63,32 @@ export async function middleware(request: NextRequest) {
     !["GET", "HEAD"].includes(request.method) &&
     request.headers.get("origin") !== settings.origin
   ) {
+    if (
+      !actionRequest &&
+      request.nextUrl.pathname.startsWith("/api/booking/")
+    ) {
+      const receipt = [
+        "/api/booking/receipt",
+        "/api/booking/receipt/abandon",
+      ].includes(request.nextUrl.pathname);
+      return secureResponse(
+        NextResponse.json(
+          receipt
+            ? { status: "error", code: "csrf" }
+            : { error: { code: "csrf" } },
+          { status: 403 },
+        ),
+      );
+    }
     return secureResponse(new NextResponse(authMessages.csrf, { status: 403 }));
   }
   if (request.method === "POST") {
-    const limit = bookingActionBodyLimit(request.nextUrl.pathname);
+    // Bound the body at the first entry, before Next opens a forwarding fetch.
+    // Unknown action destinations retain Next's pinned default 1 MiB ceiling;
+    // their actual booking worker still enforces its stricter 8/32 KiB cap.
+    const limit =
+      bookingActionBodyLimit(request.nextUrl.pathname) ??
+      (actionRequest ? 1024 * 1024 : null);
     if (limit !== null) {
       const checked = await checkBookingActionBody(
         request,
@@ -123,7 +145,8 @@ export async function middleware(request: NextRequest) {
           // ended. Such a completion cannot mutate request or response cookies.
           if (bookingRequest && requestSignal.aborted) return;
           for (const { name, value, options } of cookies) {
-            request.cookies.set(name, value);
+            if (options.maxAge === 0) request.cookies.delete(name);
+            else request.cookies.set(name, value);
             updates.set(name, {
               value,
               options: { ...options, ...cookieSettings(settings.secure) },

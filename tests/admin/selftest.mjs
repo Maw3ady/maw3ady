@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { totp } from "./totp.mjs";
 import { adminFixture } from "./acceptance.mjs";
+import {
+  authorizeHostedTarget,
+  guardedConnect,
+  isolatedProject,
+  acceptanceOrganization,
+} from "../../scripts/hosted-booking-target.mjs";
 
 // Published RFC 6238 SHA-1 vectors, reduced to six digits; no real enrollment.
 const secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
@@ -34,6 +41,89 @@ for (const apiUrl of [
   );
 }
 assert.equal(connected, false);
+
+// Offline transport double only; this does not count as genuine Auth evidence.
+// Exercise the same hosted login path that precedes the live application lanes.
+const now = Date.now();
+const credentials = {
+  apiUrl: `https://${isolatedProject}.supabase.co`,
+  publishableKey: "sb_publishable_" + "fictional".repeat(4),
+  secretKey: "sb_secret_" + "fictional".repeat(4),
+  databaseUrl: `postgresql://postgres:fictional@db.${isolatedProject}.supabase.co:5432/postgres`,
+};
+const hash = (value) => createHash("sha256").update(value).digest("hex");
+const target = authorizeHostedTarget(
+  {
+    version: 1,
+    purpose: "maw3ady-hosted-booking-acceptance",
+    approved: true,
+    projectRef: isolatedProject,
+    organizationId: acceptanceOrganization,
+    projectName: "maw3ady-booking-acceptance-20261112",
+    region: "eu-west-1",
+    kind: "fresh-project",
+    nonce: "a".repeat(48),
+    createdAt: new Date(now - 1000).toISOString(),
+    expiresAt: new Date(now + 3600000).toISOString(),
+    operations: ["migrate", "fixtures", "application", "storage-cleanup"],
+    publishableKeySha256: hash(credentials.publishableKey),
+    secretKeySha256: hash(credentials.secretKey),
+    databaseHost: `db.${isolatedProject}.supabase.co`,
+    databaseUser: "postgres",
+  },
+  credentials,
+);
+const connect = guardedConnect(target, () => ({
+  async connect() {},
+  async query() {
+    return { rows: [{ seconds: 100.2 }] };
+  },
+  async end() {},
+}));
+const f = await adminFixture({
+  hostedTarget: target,
+  apiUrl: target.apiUrl,
+  appUrl: target.appUrl,
+  anonKey: credentials.publishableKey,
+  connect,
+});
+const originalFetch = globalThis.fetch;
+let iat = 100,
+  lifetime = 120;
+try {
+  globalThis.fetch = async (url) => {
+    assert.equal(url, target.apiUrl + "/auth/v1/token?grant_type=password");
+    return new Response(
+      JSON.stringify({
+        access_token:
+          "offline." +
+          Buffer.from(JSON.stringify({ iat, exp: iat + lifetime })).toString(
+            "base64url",
+          ) +
+          ".unsigned",
+        refresh_token: "offline-fixture",
+      }),
+      { status: 200 },
+    );
+  };
+  const user = {
+    email: "fictional-offline@example.test",
+    password: "offline-fixture",
+  };
+  await f.login(user);
+  assert.equal(
+    f.events.filter((e) => e.fixture === "provider-time-consistency").length,
+    1,
+  );
+  iat = 98;
+  await assert.rejects(f.login(user));
+  iat = 100;
+  lifetime = 121;
+  await assert.rejects(f.login(user));
+} finally {
+  globalThis.fetch = originalFetch;
+  await f.db.end();
+}
 console.log(
-  "Admin acceptance selftest: six RFC TOTP vectors and unsafe endpoint rejection passed.",
+  "Admin acceptance selftest: RFC TOTP, unsafe endpoints and hosted login issuer/lifetime boundaries passed (offline doubles only).",
 );

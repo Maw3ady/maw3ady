@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { ok } from "../services/api.mjs";
+import { assertHostedOptions } from "../../scripts/hosted-booking-target.mjs";
 
 export function receiptHarness(options, g) {
+  const owned = () => {
+    if (options.hostedTarget) assertHostedOptions(options);
+  };
+  owned();
   const { f, context: c } = g;
   f.secrets.push(options.serviceRoleKey);
   const storage = "deposit-receipts";
@@ -30,6 +35,7 @@ export function receiptHarness(options, g) {
     trusted = false,
     { refreshSession = true } = {},
   ) {
+    owned();
     if (actor && refreshSession) await g.refreshActor(actor);
     const token = trusted
       ? options.serviceRoleKey
@@ -38,7 +44,9 @@ export function receiptHarness(options, g) {
       method: "POST",
       headers: {
         apikey: trusted ? token : options.anonKey,
-        Authorization: `Bearer ${token}`,
+        ...(!options.hostedTarget || (!trusted && actor?.session?.access_token)
+          ? { Authorization: `Bearer ${token}` }
+          : {}),
         "Content-Type": "application/json",
       },
       body: JSON.stringify(args),
@@ -51,6 +59,7 @@ export function receiptHarness(options, g) {
   }
   const service = (name, args) => raw(null, name, args, true);
   async function sessionCookie(actor, refreshSession = true) {
+    owned();
     if (actor && refreshSession) await g.refreshActor(actor);
     const csrf = randomBytes(32).toString("hex");
     return {
@@ -134,6 +143,7 @@ export function receiptHarness(options, g) {
     key,
     { method = "GET", bytes, mime, actor, trusted = true, upsert = false } = {},
   ) {
+    owned();
     const token = trusted
       ? options.serviceRoleKey
       : (actor?.session?.access_token ?? options.anonKey);
@@ -143,7 +153,10 @@ export function receiptHarness(options, g) {
         method,
         headers: {
           apikey: trusted ? token : options.anonKey,
-          Authorization: `Bearer ${token}`,
+          ...(!options.hostedTarget ||
+          (!trusted && actor?.session?.access_token)
+            ? { Authorization: `Bearer ${token}` }
+            : {}),
           ...(mime ? { "Content-Type": mime } : {}),
           ...(upsert ? { "x-upsert": "true" } : {}),
         },
@@ -156,13 +169,16 @@ export function receiptHarness(options, g) {
     return { status: response.status, ok: response.ok, bytes: body };
   }
   async function remove(key) {
+    owned();
     const response = await fetch(
       `${options.apiUrl}/storage/v1/object/${storage}`,
       {
         method: "DELETE",
         headers: {
           apikey: options.serviceRoleKey,
-          Authorization: `Bearer ${options.serviceRoleKey}`,
+          ...(!options.hostedTarget
+            ? { Authorization: `Bearer ${options.serviceRoleKey}` }
+            : {}),
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ prefixes: [key] }),

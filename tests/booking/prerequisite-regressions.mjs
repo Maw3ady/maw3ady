@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fictional, runOnboardingApiTests } from "../onboarding/acceptance.mjs";
+import {
+  fictional,
+  runOnboardingApiTests,
+  assertReusableFictionalCatalog,
+} from "../onboarding/acceptance.mjs";
 import { runShopReviewApiTests } from "../shop-review/acceptance.mjs";
 
 const fixedCatalog = "fictional-test-v1";
@@ -42,7 +46,7 @@ export async function run(options, dependencies = {}) {
   const onboardingApi =
     dependencies.runOnboardingApiTests ?? runOnboardingApiTests;
   const reviewApi = dependencies.runShopReviewApiTests ?? runShopReviewApiTests;
-  const db = await options.connect();
+  let db = await options.connect();
   const evidence = [];
   const cleanupErrors = [];
   let original;
@@ -105,7 +109,12 @@ export async function run(options, dependencies = {}) {
     const candidate = await snapshot();
     const catalogs = candidate.geography_catalog_versions;
     assert(catalogs.length <= 16, label("bounded original catalogs"));
+    const reuseFixed =
+      Boolean(options.hostedTarget) &&
+      catalogs.some((row) => row.id === fixedCatalog);
+    if (reuseFixed) assertReusableFictionalCatalog(candidate);
     for (const row of catalogs) {
+      if (reuseFixed && row.id === fixedCatalog) continue;
       const kind =
         /^fictional-(booking|catalog)-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.exec(
           row.id,
@@ -119,9 +128,13 @@ export async function run(options, dependencies = {}) {
       assert.equal(typeof row.active, "boolean");
     }
     const catalogIds = new Set(catalogs.map((row) => row.id));
-    assert(!catalogIds.has(fixedCatalog), label("fixed catalog absent"));
+    assert(
+      reuseFixed || !catalogIds.has(fixedCatalog),
+      label("fixed catalog absent or exactly validated"),
+    );
     for (const table of ["geography_localities", "geography_neighborhoods"])
       for (const row of candidate[table]) {
+        if (reuseFixed && row.catalog_version === fixedCatalog) continue;
         assert(!fixedIds.includes(row.id), label("fixed geography IDs absent"));
         assert(
           catalogIds.has(row.catalog_version),
@@ -156,6 +169,10 @@ export async function run(options, dependencies = {}) {
       label("unchanged onboarding API canonical settings prerequisite"),
     );
     original = candidate;
+    await write("booking-prerequisite-before.json", {
+      captured: original,
+      jobs,
+    });
     phase = "temporarily hide captured original fictional catalogs";
     // Set this before the first write so a failure or lost response still
     // attempts restoration of the independently captured original values.
@@ -182,6 +199,8 @@ export async function run(options, dependencies = {}) {
     );
 
     const suiteOptions = {
+      hostedTarget: options.hostedTarget,
+      provisionFixtureAccount: options.provisionFixtureAccount,
       appUrl: options.appUrl,
       apiUrl: options.apiUrl,
       mailUrl: options.mailUrl,
@@ -196,13 +215,18 @@ export async function run(options, dependencies = {}) {
     assert.equal(onboarding.fixtures?.users, 6);
     evidence.push({
       name: "onboarding-api",
+      pending: onboarding.pending ?? [],
       checks: checksOnly(onboarding.checks),
       fixtures: { geography: fixedCatalog, users: 6 },
     });
     // Do not spread the returned object: it also contains credential-bearing
     // owners and secrets used only by the diagnostic leak check above.
     phase = "genuine shop-review API regression";
-    const review = await reviewApi({ ...suiteOptions, ownerServices: true });
+    const review = await reviewApi({
+      ...suiteOptions,
+      ownerServices: true,
+      bookingPublication: true,
+    });
     assert.equal(
       review.fixtures,
       "fictional geography; privileged memberships/faults separately installed",
@@ -224,6 +248,20 @@ export async function run(options, dependencies = {}) {
     }
   } finally {
     if (original && changed) {
+      // Reopen only the cleanup connection; never replay either API suite.
+      try {
+        await db.query("select 1");
+      } catch {
+        await db.end().catch(() => {});
+        try {
+          db = await options.connect();
+        } catch (error) {
+          cleanupErrors.push(
+            safeError(error, "reopen fixture restoration connection"),
+          );
+          failure ??= error;
+        }
+      }
       // The unchanged onboarding suite itself sets ALL catalogs false/true and
       // monthly price 99/35. Restore only captured original IDs and that field,
       // including originally inactive catalogs, even if either API throws.

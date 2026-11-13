@@ -87,6 +87,10 @@ export async function run(options, shared) {
     console.log(`Booking browser: ${value}`);
   };
   async function inspectSurface(page, name) {
+    // A streamed navigation can contain the loading landmark and a hidden
+    // pending page at once. Inspect the rendered page after that transition.
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("main")).toHaveCount(1);
     const original = page.viewportSize();
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
@@ -271,6 +275,39 @@ export async function run(options, shared) {
     const customerContext = await browser.newContext({
       viewport: { width: 390, height: 844 },
       timezoneId: "America/New_York",
+    });
+    await customerContext.addInitScript(() => {
+      window.__bookingAcceptanceLinks = [];
+      document.addEventListener(
+        "click",
+        (event) => {
+          const anchor =
+            event.target instanceof Element
+              ? event.target.closest("a[href]")
+              : null;
+          if (!anchor) return;
+          const destination = new URL(anchor.href, location.href);
+          if (
+            !destination.searchParams.has("revision") &&
+            !anchor.textContent.includes("Close saved terms")
+          )
+            return;
+          const controls = [...document.querySelectorAll("button")].filter(
+            (button) => button.textContent === "Find available times",
+          );
+          const record = {
+            revision: destination.searchParams.get("revision"),
+            formReady: controls.length === 1 && !controls[0].disabled,
+            documentReady: document.readyState,
+            prevented: event.defaultPrevented,
+          };
+          window.__bookingAcceptanceLinks.push(record);
+          queueMicrotask(() => {
+            record.prevented = event.defaultPrevented;
+          });
+        },
+        true,
+      );
     });
     const publicContext = await browser.newContext({
       viewport: { width: 320, height: 900 },
@@ -516,11 +553,16 @@ export async function run(options, shared) {
         !publicText.includes("Fictional equipment"),
       "public projection excludes customer/resource facts",
     );
+    stage = "customer completes contact profile";
     await customerPage.goto(shopUrl);
+    await expect(
+      customerPage.getByLabel("Service", { exact: true }),
+    ).toBeVisible();
     const profile = customerPage.getByRole("button", {
       name: "Save booking details",
       exact: true,
     });
+    if (!shared) await expect(profile).toBeVisible();
     if (await profile.count()) {
       await customerPage
         .getByLabel("Contact name", { exact: true })
@@ -698,6 +740,7 @@ export async function run(options, shared) {
       "owner records dated resource unavailability; quantity-two availability truthfully returns no slots and keeps private reasons hidden",
     );
 
+    stage = "genuine customer books and owner sees in browser";
     const firstAvailability = await choose(customerPage, c.date);
     assert.equal(firstAvailability.quote.total_amount_usd, "20.00");
     assert.equal(firstAvailability.quote.treatment_duration_minutes, 45);
@@ -730,7 +773,9 @@ export async function run(options, shared) {
         exact: true,
       }),
     ).toBeVisible();
-    await expect(customerPage.getByRole("alert")).toBeFocused();
+    await expect(
+      customerPage.getByRole("main").getByRole("alert"),
+    ).toBeFocused();
     await expect(
       customerPage.getByLabel("Service", { exact: true }),
     ).toBeDisabled();
@@ -825,18 +870,20 @@ export async function run(options, shared) {
       "owner restriction blocks rescheduling without cancelling an existing appointment and removal restores eligibility",
     );
 
+    stage =
+      "foreign actors cannot read current or historical appointment terms";
     const foreign = await f.account();
     await login(foreignPage, foreign);
     await foreignPage.goto(
       `${options.appUrl}/account/bookings/${firstId}?revision=1`,
     );
-    await expect(foreignPage.getByRole("alert")).toHaveText(
+    await expect(foreignPage.getByRole("main").getByRole("alert")).toHaveText(
       "These details are unavailable or you do not have access.",
     );
     await foreignPage.goto(
       `${options.appUrl}/dashboard/appointments/${firstId}?shop=${c.shop.id}&revision=1`,
     );
-    await expect(foreignPage.getByRole("alert")).toHaveText(
+    await expect(foreignPage.getByRole("main").getByRole("alert")).toHaveText(
       "These details are unavailable or you do not have access.",
     );
     check(
@@ -863,10 +910,24 @@ export async function run(options, shared) {
     assert.equal(moved.staff.staff_id, c.staff[1]);
     assert(moved.version > customerDetail.version);
     stage = "customer and owner read immutable former appointment terms";
+    const historyDocument = (page, revision) =>
+      page.waitForResponse((response) => {
+        const url = new URL(response.url());
+        return (
+          response.request().isNavigationRequest() &&
+          url.pathname.endsWith(`/${firstId}`) &&
+          url.searchParams.get("revision") === revision
+        );
+      });
+    const openingCustomer = historyDocument(customerPage, "1");
     await customerPage
       .getByRole("link", { name: "View saved terms — revision 1", exact: true })
       .first()
       .click();
+    assert.equal((await openingCustomer).status(), 200);
+    await customerPage.waitForURL(
+      (url) => url.searchParams.get("revision") === "1",
+    );
     const savedCustomer = customerPage.getByRole("region", {
       name: "Saved appointment terms — revision 1",
       exact: true,
@@ -893,9 +954,12 @@ export async function run(options, shared) {
       }),
     ).toHaveCount(1);
     await inspectSurface(customerPage, "customer-saved-revision");
+    const closingCustomer = historyDocument(customerPage, null);
     await customerPage
       .getByRole("link", { name: "Close saved terms", exact: true })
       .click();
+    assert.equal((await closingCustomer).status(), 200);
+    await customerPage.waitForURL((url) => !url.searchParams.has("revision"));
     await expect(savedCustomer).toHaveCount(0);
     await ownerPage.goto(
       `${options.appUrl}/dashboard/appointments/${firstId}?shop=${c.shop.id}&revision=1`,
@@ -923,10 +987,19 @@ export async function run(options, shared) {
       "current owner sees snapshotted contact in the saved revision",
     );
     await inspectSurface(ownerPage, "owner-saved-revision");
+    const closingOwner = historyDocument(ownerPage, null);
     await ownerPage
       .getByRole("link", { name: "Close saved terms", exact: true })
       .click();
+    assert.equal((await closingOwner).status(), 200);
+    await ownerPage.waitForURL((url) => !url.searchParams.has("revision"));
     await expect(savedOwner).toHaveCount(0);
+    navigationEvidence.push({
+      operation: "saved-history-document-navigation",
+      customerOpen: true,
+      customerClose: true,
+      ownerClose: true,
+    });
     check(
       "customer and current owner browse the original immutable time, staff, totals and terms after a successful move; private historical contact/resources are owner-only; current management stays available and historical views contain no commands",
     );
@@ -1170,6 +1243,16 @@ export async function run(options, shared) {
           {
             stage,
             checks,
+            customerNavigation:
+              customerPage && !customerPage.isClosed()
+                ? await customerPage.evaluate(() => ({
+                    revision: new URL(location.href).searchParams.get(
+                      "revision",
+                    ),
+                    documentReady: document.readyState,
+                    clicks: window.__bookingAcceptanceLinks ?? [],
+                  }))
+                : null,
             network,
             pageErrors,
             consoleErrors,

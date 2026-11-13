@@ -7,6 +7,7 @@ import type { AuthConfig } from "@/lib/auth/config";
 import type { AuthCookieKind } from "@/lib/auth/contracts";
 
 const mocked = vi.hoisted(() => ({ client: vi.fn(), body: vi.fn() }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/config", async (original) => ({
   ...(await original<typeof import("@/lib/auth/config")>()),
   authConfig: () => ({
@@ -28,6 +29,7 @@ vi.mock("@/lib/booking/middleware-body", async (original) => ({
 import { config as middlewareConfig, middleware } from "../../middleware";
 import { authWithinDeadline } from "@/lib/auth/client";
 import { bookingActionBodyLimit } from "@/lib/booking/middleware-body";
+import { hoursCookieToken } from "@/lib/owner-hours/read-identity";
 
 function request(path = "/dashboard/resources", twoCookies = false) {
   return new NextRequest(`https://fictional.test${path}`, {
@@ -57,6 +59,116 @@ afterEach(() => {
 });
 
 describe("complete booking middleware deadline", () => {
+  it.each(["/", "/account"])(
+    "ends an incomplete forwarded action at the initial 30-second body deadline on %s",
+    async (path) => {
+      mocked.body.mockImplementation(
+        (_request: Request, _limit: number, signal: AbortSignal) =>
+          new Promise((resolve) => {
+            signal.addEventListener("abort", () => resolve("timeout"), {
+              once: true,
+            });
+          }),
+      );
+      const incoming = request(path);
+      incoming.headers.set("next-action", "fictional-action");
+      incoming.headers.set(
+        "x-maw3ady-booking-deadline",
+        String(Date.now() + 90000),
+      );
+      const result = middleware(incoming);
+      await vi.advanceTimersByTimeAsync(30000);
+      expect((await result).status).toBe(503);
+      expect(mocked.body.mock.calls[0][1]).toBe(1024 * 1024);
+      expect(mocked.client).not.toHaveBeenCalled();
+    },
+  );
+  it.each([true, false])(
+    "removes retired request cookies when provider refresh changes chunk layout (split=%s)",
+    async (split) => {
+      const base = "maw3ady-session",
+        token = "fictional.updated.signature",
+        value = `base64-${Buffer.from(JSON.stringify({ access_token: token })).toString("base64url")}`,
+        removed = split ? [base] : [`${base}.0`, `${base}.1`],
+        fresh = split
+          ? [
+              { name: `${base}.0`, value: value.slice(0, 20) },
+              { name: `${base}.1`, value: value.slice(20) },
+            ]
+          : [{ name: base, value }];
+      const incoming = request("/api/booking/receipt");
+      incoming.cookies.delete(base);
+      for (const name of removed) incoming.cookies.set(name, "old");
+      mocked.client.mockImplementation(
+        (
+          _config: AuthConfig,
+          _kind: AuthCookieKind,
+          jar: CookieMethodsServer,
+        ) => ({
+          auth: {
+            getUser: async () => {
+              await jar.setAll?.(
+                [
+                  ...removed.map((name) => ({
+                    name,
+                    value: "",
+                    options: { maxAge: 0 },
+                  })),
+                  ...fresh.map((cookie) => ({
+                    ...cookie,
+                    options: { maxAge: 3600 },
+                  })),
+                ],
+                {},
+              );
+              return { error: null };
+            },
+          },
+        }),
+      );
+      const response = await middleware(incoming);
+      expect(response.status).toBe(200);
+      for (const name of removed) {
+        expect(incoming.cookies.has(name)).toBe(false);
+        expect(response.cookies.get(name)?.maxAge).toBe(0);
+      }
+      expect(hoursCookieToken(incoming.cookies.getAll(), base)).toBe(token);
+    },
+  );
+  it.each([
+    ["/api/booking/availability", { error: { code: "csrf" } }],
+    ["/api/booking/receipt", { status: "error", code: "csrf" }],
+    ["/api/booking/receipt/abandon", { status: "error", code: "csrf" }],
+  ])(
+    "preserves the JSON denial contract for foreign-origin %s before Auth or body work",
+    async (path, body) => {
+      const incoming = request(String(path));
+      incoming.headers.set("origin", "https://untrusted.invalid");
+      const response = await middleware(incoming);
+      expect(response.status).toBe(403);
+      expect(response.headers.get("content-type")).toContain(
+        "application/json",
+      );
+      expect(await response.json()).toEqual(body);
+      expect(response.headers.get("cache-control")).toContain("no-store");
+      expect(mocked.client).not.toHaveBeenCalled();
+      expect(mocked.body).not.toHaveBeenCalled();
+    },
+  );
+  it("preserves the existing text denial for Server Actions", async () => {
+    const incoming = request("/api/booking/availability");
+    incoming.headers.set("origin", "https://untrusted.invalid");
+    incoming.headers.set("next-action", "fictional-action");
+    const response = await middleware(incoming);
+    expect(response.status).toBe(403);
+    expect(response.headers.get("content-type")).not.toContain(
+      "application/json",
+    );
+    expect(await response.text()).toContain(
+      "This request could not be verified",
+    );
+    expect(mocked.client).not.toHaveBeenCalled();
+  });
   it("matches a known action sent to another page without expanding ordinary legacy matching", () => {
     const config = middlewareConfig as Parameters<
       typeof unstable_doesMiddlewareMatch
@@ -92,7 +204,7 @@ describe("complete booking middleware deadline", () => {
       expect(bookingActionBodyLimit(forwarded.nextUrl.pathname)).toBe(8192);
     }
   });
-  it("bounds a Next-Action sent to a legacy page before forwarding without imposing its body cap there", async () => {
+  it("bounds a Next-Action sent to a legacy page while retaining Next's default outer body cap", async () => {
     mocked.client.mockImplementation(() => ({
       auth: { getUser: () => new Promise(() => {}) },
     }));
@@ -102,7 +214,7 @@ describe("complete booking middleware deadline", () => {
     await vi.advanceTimersByTimeAsync(30000);
     expect((await result).status).toBe(503);
     expect(mocked.client).toHaveBeenCalledTimes(1);
-    expect(mocked.body).not.toHaveBeenCalled();
+    expect(mocked.body.mock.calls[0][1]).toBe(1024 * 1024);
   });
   it("does not bypass the guard for a public action whose slug begins with api", async () => {
     mocked.client.mockImplementation(() => ({
@@ -149,7 +261,10 @@ describe("complete booking middleware deadline", () => {
     expect(forwarded.headers.get("x-maw3ady-booking-deadline")).toBe(
       initial.headers.get("x-maw3ady-booking-deadline"),
     );
-    expect(mocked.body.mock.calls[0][1]).toBe(8192);
+    expect(mocked.body.mock.calls.map((call) => call[1])).toEqual([
+      1024 * 1024,
+      8192,
+    ]);
     await vi.advanceTimersByTimeAsync(25000);
   });
   it("allows an inherited deadline only to shorten the budget and rejects an already expired one", async () => {

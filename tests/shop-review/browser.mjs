@@ -1,4 +1,6 @@
 import { chromium, expect } from "@playwright/test";
+import fs from "node:fs/promises";
+import path from "node:path";
 import { adminFixture, ensure } from "../admin/acceptance.mjs";
 import { totp, nextTotp } from "../admin/totp.mjs";
 import {
@@ -392,11 +394,27 @@ export async function runShopReviewBrowserTests(options) {
     }
     for (const url of options.ownerServices
       ? ["/dashboard/bookings"]
-      : ["/dashboard/services", "/dashboard/bookings"])
-      ensure(
-        (await op.request.get(options.appUrl + url)).status() === 404,
-        "owner operations unavailable",
+      : ["/dashboard/services", "/dashboard/bookings"]) {
+      const response = await op.request.get(options.appUrl + url);
+      const html = await response.text();
+      const surface = {
+        path: url,
+        status: response.status(),
+        notFoundHeading: /<h1\b[^>]*>Page not found<\/h1>/.test(html),
+        noindex: /<meta\b[^>]*name="robots"[^>]*content="noindex"[^>]*>/.test(
+          html,
+        ),
+        containsForm: /<form\b/i.test(html),
+      };
+      await fs.appendFile(
+        path.join(
+          options.artifactDir,
+          "review-browser-unavailable-surface.jsonl",
+        ),
+        JSON.stringify(surface) + "\n",
       );
+      ensure(response.status() === 404, "owner operations unavailable");
+    }
     await op.goto(options.appUrl + "/dashboard?shop=" + rejected.id);
     await op
       .getByText(
@@ -524,7 +542,7 @@ export async function runShopReviewBrowserTests(options) {
       checks,
       diagnostics,
       deniedDetailTransport,
-      artifacts: "none; no screenshots/traces/auth material",
+      artifacts: "sanitized response status and presence flags only",
       browser: browser.version(),
     };
   } catch (e) {

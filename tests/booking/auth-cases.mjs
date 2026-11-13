@@ -10,6 +10,7 @@ import { ok } from "../services/api.mjs";
 // setup/read boundary. It never changes JWT bytes, Auth configuration or clocks.
 export async function run(options) {
   const f = await adminFixture(options);
+  const pending = [];
   const checks = [],
     denials = [];
   let stage = "genuine password positive control";
@@ -125,63 +126,76 @@ export async function run(options) {
       "this bounded acceptance lane requires the existing 120-second fixture JWT lifetime",
     );
 
-    stage = "unverified signup and genuine confirmation-only session";
-    const actor = {
-      email: `fictional-booking-auth-${randomUUID()}@example.test`,
-      password: `Fixture!9${randomUUID()}`,
-    };
-    f.secrets.push(actor.password);
-    const signup = ok(
-      await f.request("/auth/v1/signup", { body: actor }),
-      "fictional signup",
-    );
-    assert(
-      signup.id && !signup.access_token,
-      "unverified signup issues no session",
-    );
-    actor.id = signup.id;
-    const original = input(),
-      login = await f.request("/auth/v1/token?grant_type=password", {
+    let actor, receipt;
+    const original = input();
+    if (options.hostedTarget) {
+      actor = await f.account();
+      receipt = await profile(actor, original);
+      pending.push(
+        "public signup, email confirmation and confirmation-only session denials",
+      );
+    } else {
+      stage = "unverified signup and genuine confirmation-only session";
+      actor = {
+        email: `fictional-booking-auth-${randomUUID()}@example.test`,
+        password: `Fixture!9${randomUUID()}`,
+      };
+      f.secrets.push(actor.password);
+      const signup = ok(
+        await f.request("/auth/v1/signup", { body: actor }),
+        "fictional signup",
+      );
+      assert(
+        signup.id && !signup.access_token,
+        "unverified signup issues no session",
+      );
+      actor.id = signup.id;
+      const login = await f.request("/auth/v1/token?grant_type=password", {
         body: { email: actor.email, password: actor.password },
       });
-    assert(
-      login.status >= 400 && !login.data?.access_token,
-      "unverified email cannot acquire a password token",
-    );
-    await denied(
-      actor,
-      null,
-      original,
-      "unverified account has no authenticated authority",
-    );
-    const confirmation = f.remember(
-      ok(
-        await f.request("/auth/v1/verify", {
-          body: {
-            type: "signup",
-            email: actor.email,
-            token: await f.mailCode(actor),
-          },
-        }),
-        "genuine confirmation OTP",
-      ),
-    );
-    assert(claims(confirmation).amr.some((method) => method.method === "otp"));
-    assert(
-      !claims(confirmation).amr.some((method) => method.method === "password"),
-    );
-    await denied(actor, confirmation, original, "confirmation OTP only");
-    actor.session = await f.login(actor);
-    const receipt = await profile(actor, original);
-    await denied(
-      actor,
-      confirmation,
-      original,
-      "confirmation OTP cannot replay password setup",
-    );
-    check(
-      "unverified signup cannot obtain a password session; genuine confirmation-only token denies new customer read/setup and cannot replay a later password-authorized receipt",
-    );
+      assert(
+        login.status >= 400 && !login.data?.access_token,
+        "unverified email cannot acquire a password token",
+      );
+      await denied(
+        actor,
+        null,
+        original,
+        "unverified account has no authenticated authority",
+      );
+      const confirmation = f.remember(
+        ok(
+          await f.request("/auth/v1/verify", {
+            body: {
+              type: "signup",
+              email: actor.email,
+              token: await f.mailCode(actor),
+            },
+          }),
+          "genuine confirmation OTP",
+        ),
+      );
+      assert(
+        claims(confirmation).amr.some((method) => method.method === "otp"),
+      );
+      assert(
+        !claims(confirmation).amr.some(
+          (method) => method.method === "password",
+        ),
+      );
+      await denied(actor, confirmation, original, "confirmation OTP only");
+      actor.session = await f.login(actor);
+      receipt = await profile(actor, original);
+      await denied(
+        actor,
+        confirmation,
+        original,
+        "confirmation OTP cannot replay password setup",
+      );
+      check(
+        "unverified signup cannot obtain a password session; genuine confirmation-only token denies new customer read/setup and cannot replay a later password-authorized receipt",
+      );
+    }
 
     stage = "scoped restored live Auth facts with unchanged password token";
     const session = actor.session,
@@ -264,43 +278,49 @@ export async function run(options) {
       "unchanged genuine password JWT denies read/new setup/exact replay after current email-unconfirmation and not_after; exact scoped Auth facts restore and authorized replay recovers",
     );
 
-    stage = "genuine recovery and refreshed recovery sessions";
-    assert.equal(
-      (await f.request("/auth/v1/recover", { body: { email: actor.email } }))
-        .status,
-      200,
-    );
-    const recovery = f.remember(
-      ok(
-        await f.request("/auth/v1/verify", {
-          body: {
-            type: "recovery",
-            email: actor.email,
-            token: await f.mailCode(actor, "recovery"),
-          },
-        }),
-        "genuine recovery verification",
-      ),
-    );
-    const refreshedRecovery = f.remember(
-      ok(
-        await f.request("/auth/v1/token?grant_type=refresh_token", {
-          body: { refresh_token: recovery.refresh_token },
-        }),
-        "genuine recovery refresh",
-      ),
-    );
-    for (const [label, token] of [
-      ["recovery", recovery],
-      ["refreshed recovery", refreshedRecovery],
-    ]) {
-      assert(claims(token).amr.some((method) => method.method === "otp"));
-      assert(!claims(token).amr.some((method) => method.method === "password"));
-      await denied(actor, token, original, label);
+    if (options.hostedTarget)
+      pending.push("recovery and refreshed recovery OTP-only denials");
+    else {
+      stage = "genuine recovery and refreshed recovery sessions";
+      assert.equal(
+        (await f.request("/auth/v1/recover", { body: { email: actor.email } }))
+          .status,
+        200,
+      );
+      const recovery = f.remember(
+        ok(
+          await f.request("/auth/v1/verify", {
+            body: {
+              type: "recovery",
+              email: actor.email,
+              token: await f.mailCode(actor, "recovery"),
+            },
+          }),
+          "genuine recovery verification",
+        ),
+      );
+      const refreshedRecovery = f.remember(
+        ok(
+          await f.request("/auth/v1/token?grant_type=refresh_token", {
+            body: { refresh_token: recovery.refresh_token },
+          }),
+          "genuine recovery refresh",
+        ),
+      );
+      for (const [label, token] of [
+        ["recovery", recovery],
+        ["refreshed recovery", refreshedRecovery],
+      ]) {
+        assert(claims(token).amr.some((method) => method.method === "otp"));
+        assert(
+          !claims(token).amr.some((method) => method.method === "password"),
+        );
+        await denied(actor, token, original, label);
+      }
+      check(
+        "genuine recovery and provider-refreshed recovery remain OTP-only and deny new customer read/setup plus exact prior receipt replay",
+      );
     }
-    check(
-      "genuine recovery and provider-refreshed recovery remain OTP-only and deny new customer read/setup plus exact prior receipt replay",
-    );
 
     stage = "provider local logout preserves independent genuine session";
     actor.session = await f.login(actor);
@@ -388,6 +408,7 @@ export async function run(options) {
     );
     return {
       checks,
+      pending,
       denials,
       events: f.events,
       expiry: {
@@ -402,8 +423,9 @@ export async function run(options) {
         ],
         shared_guard_reuse:
           "Other ordinary booking reads and commands call maw3ady_private.booking_actor -> maw3ady_private.preview_actor. Their actor/tenant roles and post-wait timing are separately exercised by booking/api.mjs and database race lanes; these token cases do not claim a direct rerun of every RPC.",
-        unverified:
-          "The real provider refuses a password token until verification; anonymous denials are separate from the unchanged-token post-email-unconfirmation case.",
+        unverified: options.hostedTarget
+          ? "Email-delivery cases pending; preconfirmed actors are setup only."
+          : "The real provider refuses a password token until verification; anonymous denials are separate from the unchanged-token post-email-unconfirmation case.",
         auth_fixture_restoration:
           "Only the disposable actor's email_confirmed_at and one matching session's not_after are changed and exactly restored in finally, following tests/availability/api.mjs.",
       },

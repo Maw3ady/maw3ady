@@ -306,7 +306,7 @@ export function AppointmentDetail({
               </time>
               {event.reason && <p>{event.reason}</p>}
               <p>
-                <Link
+                <a
                   href={appointmentDetailHref(
                     location,
                     a.appointment_id,
@@ -319,7 +319,7 @@ export function AppointmentDetail({
                   }
                 >
                   {copy.viewSavedTerms} {event.revision}
-                </Link>
+                </a>
               </p>
             </li>
           ))}
@@ -327,7 +327,7 @@ export function AppointmentDetail({
       </section>
       {revisionRequested && (
         <div className={styles.stack}>
-          <Link
+          <a
             href={appointmentDetailHref(
               location,
               a.appointment_id,
@@ -336,7 +336,7 @@ export function AppointmentDetail({
             )}
           >
             {copy.closeSavedTerms}
-          </Link>
+          </a>
           {historicalRevision ? (
             <AppointmentRevisionView revision={historicalRevision} />
           ) : (

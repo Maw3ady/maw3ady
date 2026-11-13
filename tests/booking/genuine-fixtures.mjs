@@ -245,7 +245,11 @@ export async function setupGenuine(
         method: "POST",
         headers: {
           apikey: options.anonKey,
-          Authorization: `Bearer ${actor?.session?.access_token ?? options.anonKey}`,
+          ...(actor?.session?.access_token || !options.hostedTarget
+            ? {
+                Authorization: `Bearer ${actor?.session?.access_token ?? options.anonKey}`,
+              }
+            : {}),
           "Content-Type": "application/json",
           ...(localDate
             ? { "X-Maw3ady-Calendar": await cal.calendarProof(localDate) }

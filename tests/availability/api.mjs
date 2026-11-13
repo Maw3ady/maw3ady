@@ -20,6 +20,7 @@ import { liveCalendarFromDatabase } from "./live-calendar.mjs";
 import { ok } from "../services/api.mjs";
 
 export async function run(options) {
+  const pending = [];
   const { f, reviewer, owner, context: c, cal, policy } = await setup(options),
     checks = [];
   let stage = "vectors";
@@ -397,28 +398,30 @@ export async function run(options) {
       await options.providerUser(owner, "unban");
       owner.session = await f.login(owner);
     }
-    const recovery = await f.request("/auth/v1/recover", {
-      body: { email: owner.email },
-    });
-    assert.equal(recovery.status, 200);
-    const recovered = f.remember(
-      ok(
-        await f.request("/auth/v1/verify", {
-          body: {
-            type: "recovery",
-            email: owner.email,
-            token: await f.mailCode(owner, "recovery"),
-          },
-        }),
-        "genuine recovery",
-      ),
-    );
-    await bothDenied(
-      { ...owner, session: recovered },
-      query,
-      401,
-      "authentication_required",
-    );
+    if (!options.hostedTarget) {
+      const recovery = await f.request("/auth/v1/recover", {
+        body: { email: owner.email },
+      });
+      assert.equal(recovery.status, 200);
+      const recovered = f.remember(
+        ok(
+          await f.request("/auth/v1/verify", {
+            body: {
+              type: "recovery",
+              email: owner.email,
+              token: await f.mailCode(owner, "recovery"),
+            },
+          }),
+          "genuine recovery",
+        ),
+      );
+      await bothDenied(
+        { ...owner, session: recovered },
+        query,
+        401,
+        "authentication_required",
+      );
+    } else pending.push("OTP recovery denial requires email provider");
     const doomed = foreign;
     await options.providerUser(doomed, "soft_delete");
     await bothDenied(
@@ -434,7 +437,9 @@ export async function run(options) {
     await bothDenied(owner, query, 401, "authentication_required");
     owner.session = await f.login(owner);
     check(
-      "unchanged-token email/not_after fixtures restored; provider ban/deletion, OTP recovery and current-session revocation denied",
+      options.hostedTarget
+        ? "unchanged-token email/not_after fixtures restored; provider ban/deletion and current-session revocation denied; OTP recovery pending"
+        : "unchanged-token email/not_after fixtures restored; provider ban/deletion, OTP recovery and current-session revocation denied",
     );
 
     for (const mode of ["expired", "malformed", "missing"]) {
@@ -556,6 +561,7 @@ export async function run(options) {
       "nonempty committed closure/time-off UTC/history/receipts/audit unchanged across mismatched proof; schema rejects unsupported zone",
     );
     return {
+      pending,
       checks,
       events: f.events,
       liveCalendar: live.evidence,

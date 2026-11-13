@@ -1,3 +1,4 @@
+import { assertHostedOptions } from "../../scripts/hosted-booking-target.mjs";
 import { randomBytes } from "node:crypto";
 import { chromium } from "@playwright/test";
 import path from "node:path";
@@ -102,15 +103,24 @@ export async function runOnboardingBrowserSelfTests() {
   okay(failed, "dialog failure is captured for normal cleanup");
 }
 export async function runOnboardingBrowserTests({
+  hostedTarget,
+  apiUrl,
+  anonKey,
+  provisionFixtureAccount,
   appUrl,
   mailUrl,
   connect,
   assertCleanDiagnostics,
   artifactDir,
 }) {
+  if (hostedTarget)
+    assertHostedOptions({ hostedTarget, apiUrl, appUrl, anonKey, connect });
+  const pending = hostedTarget
+    ? ["browser signup and email confirmation; preconfirmed fixture setup only"]
+    : [];
   const app = new URL(appUrl);
-  const mail = new URL(mailUrl);
-  for (const url of [app, mail])
+  const mail = hostedTarget ? null : new URL(mailUrl);
+  for (const url of hostedTarget ? [] : [app, mail])
     okay(
       url.protocol === "http:" &&
         url.hostname === "127.0.0.1" &&
@@ -239,22 +249,27 @@ export async function runOnboardingBrowserTests({
     const email = `fictional-browser-${randomBytes(7).toString("hex")}@example.test`;
     const password = `Browser!9${randomBytes(14).toString("hex")}`;
     secrets.push(password);
-    await navigate(page, "/signup");
-    const signup = page.getByRole("form", { name: "signup", exact: true });
-    await signup
-      .getByLabel("Full name", { exact: true })
-      .fill("Fictional Browser Owner");
-    await signup.getByLabel("Email address", { exact: true }).fill(email);
-    await signup.getByLabel("Password", { exact: true }).fill(password);
-    await signup.getByRole("button").click();
-    await page.waitForURL(`${app.origin}/verify`);
-    const code = await capturedCode(email);
-    await page.getByLabel("Six-digit code", { exact: true }).fill(code);
-    await page
-      .getByRole("form", { name: "verify", exact: true })
-      .getByRole("button")
-      .click();
-    await page.waitForURL(`${app.origin}/login?notice=confirmed`);
+    if (hostedTarget) {
+      await provisionFixtureAccount({ email, password });
+      await navigate(page, "/login");
+    } else {
+      await navigate(page, "/signup");
+      const signup = page.getByRole("form", { name: "signup", exact: true });
+      await signup
+        .getByLabel("Full name", { exact: true })
+        .fill("Fictional Browser Owner");
+      await signup.getByLabel("Email address", { exact: true }).fill(email);
+      await signup.getByLabel("Password", { exact: true }).fill(password);
+      await signup.getByRole("button").click();
+      await page.waitForURL(`${app.origin}/verify`);
+      const code = await capturedCode(email);
+      await page.getByLabel("Six-digit code", { exact: true }).fill(code);
+      await page
+        .getByRole("form", { name: "verify", exact: true })
+        .getByRole("button")
+        .click();
+      await page.waitForURL(`${app.origin}/login?notice=confirmed`);
+    }
     const login = page.getByRole("form", { name: "login", exact: true });
     await login.getByLabel("Email address", { exact: true }).fill(email);
     await login.getByLabel("Password", { exact: true }).fill(password);
@@ -266,7 +281,12 @@ export async function runOnboardingBrowserTests({
         [email],
       )
     ).rows[0]?.id;
-    okay(id, "browser signup was genuinely confirmed");
+    okay(
+      id,
+      hostedTarget
+        ? "preconfirmed fixture has a genuine browser password session"
+        : "browser signup was genuinely confirmed",
+    );
     return { context: ctx, page, id };
   }
   async function fillWizard(page, name, slug) {
@@ -333,7 +353,9 @@ export async function runOnboardingBrowserTests({
     let alice;
     let bob;
     await check(
-      "genuine browser signup and confirmation; independent owners",
+      hostedTarget
+        ? "preconfirmed fixtures with genuine browser password login; independent owners; signup and confirmation pending"
+        : "genuine browser signup and confirmation; independent owners",
       async () => {
         alice = await user();
         bob = await user();
@@ -820,6 +842,7 @@ export async function runOnboardingBrowserTests({
     );
     return {
       checks,
+      pending,
       browser: await browser.version(),
       layouts: [390, 1440],
       fictionalOnly: true,

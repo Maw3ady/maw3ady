@@ -27,6 +27,23 @@ export async function openFixtures({ connect }) {
   return run({ connect, fixturesOnly: true });
 }
 
+// A retained disposable target can host successive attempts. Each attempt owns
+// its locality; never overwrite or adopt an earlier attempt's fictional rows.
+export async function createBookingGeography(db) {
+  const catalog = `fictional-booking-${randomUUID()}`,
+    city = randomUUID(),
+    citySlug = `fictional-${city}`;
+  await db.query(
+    "insert into public.geography_catalog_versions(id,source_description,active) values($1,'Fictional booking acceptance',true)",
+    [catalog],
+  );
+  await db.query(
+    "insert into public.geography_localities(id,catalog_version,display_name,governorate,city_slug,active) values($1,$2,'Fictional Booking City','beirut',$3,true)",
+    [city, catalog, citySlug],
+  );
+  return { catalog, city, citySlug };
+}
+
 export async function run({
   connect,
   artifactDir,
@@ -68,6 +85,16 @@ export async function run({
     const c = await connect();
     clients.push(c);
     return c;
+  }
+  async function closePhaseClients() {
+    // Sequential phases do not share their independent race connections. Keep
+    // every connection within a race, then release it before the next phase.
+    // A failed close remains registered for the outer cleanup attempt.
+    for (const c of clients.slice(1)) {
+      await c.query("rollback");
+      await c.end();
+      clients.splice(clients.indexOf(c), 1);
+    }
   }
   async function fixture(action) {
     await db.query("begin");
@@ -574,18 +601,9 @@ export async function run({
         )
       ).rows[0].id,
     };
-    const catalog = `fictional-booking-${randomUUID()}`,
-      city = randomUUID();
-    await fixture(async () => {
-      await db.query(
-        "insert into public.geography_catalog_versions(id,source_description,active) values($1,'Fictional booking acceptance',true)",
-        [catalog],
-      );
-      await db.query(
-        "insert into public.geography_localities(id,catalog_version,display_name,governorate,city_slug,active) values($1,$2,'Fictional Booking City','beirut','fictional-booking-city',true)",
-        [city, catalog],
-      );
-    });
+    const { catalog, city, citySlug } = await fixture(() =>
+      createBookingGeography(db),
+    );
     for (const user of customers)
       await rpc(user, "customer_booking_profile_command", {
         request_id: randomUUID(),
@@ -1161,7 +1179,7 @@ export async function run({
           await fail(
             () =>
               rpc(customers[1], "public_shop_booking_profile", {
-                city_slug: "fictional-booking-city",
+                city_slug: citySlug,
                 shop_slug: c.slug,
               }),
             "PT404",
@@ -2276,9 +2294,16 @@ export async function run({
       32,
       "The complete pre-race acceptance prefix has32 groups",
     );
+    await closePhaseClients();
+    stage = "C10/C11/C14 race connection setup";
     checks.push(...(await runRaces(concurrentHarness)));
+    await closePhaseClients();
+    stage = "C13/C14/C15 lifecycle setup";
     checks.push(...(await runLifecycleCases(concurrentHarness)));
+    await closePhaseClients();
+    stage = "C06/C12 authority connection setup";
     checks.push(...(await runAuthorityCases(concurrentHarness)));
+    await closePhaseClients();
 
     stage = "atomic history, audit and notification intent";
     if (completedPrefix) {

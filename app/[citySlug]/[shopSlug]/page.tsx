@@ -1,4 +1,5 @@
 import { BookingShell } from "@/components/booking/shell";
+import { notFound } from "next/navigation";
 import { BookingWizard } from "@/components/booking/wizard";
 import { CustomerProfileForm } from "@/components/booking/profile-form";
 import {
@@ -22,14 +23,7 @@ export default async function PublicShopPage({
     city_slug: citySlug,
     shop_slug: shopSlug,
   });
-  if (!menu)
-    return (
-      <BookingShell title={copy.shopTitle}>
-        <p role="alert" className={styles.warning}>
-          {copy.privateUnavailable}
-        </p>
-      </BookingShell>
-    );
+  if (!menu) notFound();
   const context = await bookingContext(false),
     profile = context.user ? await loadCustomerProfile(false) : null;
   const { csrfToken } = await getFormContext();

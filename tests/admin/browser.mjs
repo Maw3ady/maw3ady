@@ -404,6 +404,17 @@ export async function runAdminBrowserTests(options) {
       form: { operation: "enroll" },
     });
     ensure(csrf.status() === 403, "Origin denial");
+    if (options.hostedTarget) {
+      ensure(diagnostics.length === 0, "no browser diagnostics");
+      return {
+        checks,
+        pending: [
+          "MFA password recovery, factor persistence and post-recovery login require email provider",
+        ],
+        removalResponses,
+        screenshots: 0,
+      };
+    }
     stage = "MFA account recovery without bypass";
     const recoveryContext = await observedContext();
     const recoveryPage = await recoveryContext.newPage();

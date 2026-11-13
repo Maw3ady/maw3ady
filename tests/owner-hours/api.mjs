@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import ts from "typescript";
@@ -7,11 +7,11 @@ import { formatInTimeZone } from "date-fns-tz";
 import { adminFixture } from "../admin/acceptance.mjs";
 import {
   reviewActor,
-  reviewApplication,
+  reviewApplication as baseReviewApplication,
   assertProjection,
 } from "../shop-review/acceptance.mjs";
 import {
-  approvedServiceShop,
+  approvedServiceShop as baseApprovedServiceShop,
   ok,
   denied,
   sampleService,
@@ -55,10 +55,39 @@ export function hoursModules() {
   })());
 }
 export async function runOwnerHoursApiTests(options) {
+  const hostedPending = [];
   const f = await adminFixture(options),
     checks = [],
     barriers = [];
   let activeTiming;
+  const ownedShopIds = [];
+  const approvedServiceShop = async (...args) => {
+    const shop = await baseApprovedServiceShop(...args);
+    ownedShopIds.push(shop.id);
+    return shop;
+  };
+  const reviewApplication = async (...args) => {
+    const shop = await baseReviewApplication(...args);
+    ownedShopIds.push(shop.id);
+    return shop;
+  };
+  const retainedHoursState = async (excluded = []) => {
+    const state = {};
+    for (const table of hoursTables)
+      state[table] = (
+        await f.db.query(
+          `select to_jsonb(t) data from ${table} t where not (shop_id=any($1::uuid[])) order by to_jsonb(t)::text`,
+          [excluded],
+        )
+      ).rows;
+    state.audit = (
+      await f.db.query(
+        "select to_jsonb(a) data from public.audit_log a where action in ('shop.hours_replaced','shop.closure_created','shop.closure_corrected','shop.closure_cancelled') and not (entity_id=any($1::uuid[])) order by to_jsonb(a)::text",
+        [excluded],
+      )
+    ).rows;
+    return state;
+  };
   f.secrets.push("Fictional private reason", "Corrected private");
   const { p, cal } = await hoursModules();
   const check = (s) => {
@@ -155,7 +184,14 @@ export async function runOwnerHoursApiTests(options) {
   };
   const refresh = async (actor) => {
     if (claims(actor.session).exp * 1000 < Date.now() + 20000)
-      actor.session = await f.login(actor);
+      actor.session = f.remember(
+        ok(
+          await f.request("/auth/v1/token?grant_type=refresh_token", {
+            body: { refresh_token: actor.session.refresh_token },
+          }),
+          "refresh existing fixture assurance",
+        ),
+      );
   };
   const deniedAll = async (
     actor,
@@ -206,6 +242,7 @@ export async function runOwnerHoursApiTests(options) {
       )
     ).rows[0];
   try {
+    const retainedBefore = await retainedHoursState();
     const reviewer = await reviewActor(f),
       owner = await f.account(),
       foreign = await f.account();
@@ -968,6 +1005,9 @@ export async function runOwnerHoursApiTests(options) {
       "grace_period_ends_at=clock_timestamp()+interval '7 days'",
       "trial_started_at=trial_started_at+interval '1 second',trial_ends_at=trial_ends_at+interval '1 second'",
     ]) {
+      // Each anomaly is independent of token expiry; explicit expiry tests below
+      // retain their original session and post-wait authorization assertions.
+      await refresh(owner);
       await f.db.query(
         "update public.subscriptions set " + patch + " where shop_id=$1",
         [shop.id],
@@ -1247,15 +1287,7 @@ export async function runOwnerHoursApiTests(options) {
       "genuine-claim SQL, unsupported isolation, timezone failure retains stored reads/receipts and blocks conversion-dependent operations",
     );
     // Observe actual wait graphs; every command is sent before the tested change.
-    for (const kind of [
-      "ban",
-      "session",
-      "trial_expiry",
-      "membership",
-      "shop_status",
-      "subscription",
-      "lock_timeout",
-    ]) {
+    async function beforeAuthorizationBarrier(kind) {
       const actor = await f.account(),
         target = await approvedServiceShop(f, reviewer, actor),
         gate = await options.connect();
@@ -1404,8 +1436,17 @@ export async function runOwnerHoursApiTests(options) {
         }
       }
     }
+    for (const kind of [
+      "ban",
+      "session",
+      "trial_expiry",
+      "membership",
+      "shop_status",
+      "subscription",
+    ])
+      await beforeAuthorizationBarrier(kind);
     check(
-      "observed pre-point provider ban/logout, business revocation, trial expiry and lock timeout: no writes",
+      "observed pre-point provider ban/logout, business revocation and trial expiry: no writes; independent lock-timeout case remains required last",
     );
     activeTiming = undefined;
     for (const kind of [
@@ -1806,46 +1847,52 @@ export async function runOwnerHoursApiTests(options) {
       );
     }
     await refresh(owner);
+    await refresh(reviewer);
     const aal2 = await reviewActor(f, null),
       aal2shop = await approvedServiceShop(f, reviewer, aal2);
     ok(await save(aal2, aal2shop, days), "ordinary AAL2 owner");
-    const otpOwner = {
-      email: `fictional-hours-${randomUUID()}@example.test`,
-      password: `Fixture!9${randomUUID()}`,
-    };
-    f.secrets.push(otpOwner.password);
-    otpOwner.id = ok(
-      await f.request("/auth/v1/signup", { body: otpOwner }),
-      "OTP fixture signup",
-    ).id;
-    const unverifiedPassword = await f.request(
-      "/auth/v1/token?grant_type=password",
-      { body: { email: otpOwner.email, password: otpOwner.password } },
-    );
-    assert(
-      unverifiedPassword.status >= 400 &&
-        !unverifiedPassword.data?.access_token,
-      "Provider refuses a password session before email verification",
-    );
-    const confirmation = f.remember(
-      ok(
-        await f.request("/auth/v1/verify", {
-          body: {
-            type: "signup",
-            email: otpOwner.email,
-            token: await f.mailCode(otpOwner),
-          },
-        }),
-        "OTP confirmation",
-      ),
-    );
-    otpOwner.session = await f.login(otpOwner);
-    const otpShop = await approvedServiceShop(f, reviewer, otpOwner);
-    denied(
-      await week({ session: confirmation }, otpShop),
-      403,
-      "not_authorized",
-    );
+    if (!options.hostedTarget) {
+      const otpOwner = {
+        email: `fictional-hours-${randomUUID()}@example.test`,
+        password: `Fixture!9${randomUUID()}`,
+      };
+      f.secrets.push(otpOwner.password);
+      otpOwner.id = ok(
+        await f.request("/auth/v1/signup", { body: otpOwner }),
+        "OTP fixture signup",
+      ).id;
+      const unverifiedPassword = await f.request(
+        "/auth/v1/token?grant_type=password",
+        { body: { email: otpOwner.email, password: otpOwner.password } },
+      );
+      assert(
+        unverifiedPassword.status >= 400 &&
+          !unverifiedPassword.data?.access_token,
+        "Provider refuses a password session before email verification",
+      );
+      const confirmation = f.remember(
+        ok(
+          await f.request("/auth/v1/verify", {
+            body: {
+              type: "signup",
+              email: otpOwner.email,
+              token: await f.mailCode(otpOwner),
+            },
+          }),
+          "OTP confirmation",
+        ),
+      );
+      otpOwner.session = await f.login(otpOwner);
+      const otpShop = await approvedServiceShop(f, reviewer, otpOwner);
+      denied(
+        await week({ session: confirmation }, otpShop),
+        403,
+        "not_authorized",
+      );
+    } else
+      hostedPending.push(
+        "unverified signup and confirmation-only denials require email provider",
+      );
     const independent = await f.login(owner),
       old = owner.session;
     assert.equal(
@@ -1869,49 +1916,56 @@ export async function runOwnerHoursApiTests(options) {
       ),
     );
     ok(await week(owner, shop), "refreshed owner");
-    assert.equal(
-      (await f.request("/auth/v1/recover", { body: { email: owner.email } }))
-        .status,
-      200,
-    );
-    const recovery = f.remember(
-      ok(
-        await f.request("/auth/v1/verify", {
-          body: {
-            type: "recovery",
-            email: owner.email,
-            token: await f.mailCode(owner, "recovery"),
-          },
-        }),
-        "genuine recovery",
-      ),
-    );
-    const recovered = f.remember(
-      ok(
-        await f.request("/auth/v1/token?grant_type=refresh_token", {
-          body: { refresh_token: recovery.refresh_token },
-        }),
-        "recovery refresh",
-      ),
-    );
-    before = await snapshot(shop);
-    for (const session of [recovery, recovered]) {
-      assert(claims(session).amr.some((a) => a.method === "otp"));
-      assert(!claims(session).amr.some((a) => a.method === "password"));
-      await deniedAll(
-        { session },
-        shop,
-        fields,
-        key,
-        initial.closure_id,
-        403,
-        "not_authorized",
+    if (!options.hostedTarget) {
+      assert.equal(
+        (await f.request("/auth/v1/recover", { body: { email: owner.email } }))
+          .status,
+        200,
       );
-    }
-    await unchanged(shop, before);
+      const recovery = f.remember(
+        ok(
+          await f.request("/auth/v1/verify", {
+            body: {
+              type: "recovery",
+              email: owner.email,
+              token: await f.mailCode(owner, "recovery"),
+            },
+          }),
+          "genuine recovery",
+        ),
+      );
+      const recovered = f.remember(
+        ok(
+          await f.request("/auth/v1/token?grant_type=refresh_token", {
+            body: { refresh_token: recovery.refresh_token },
+          }),
+          "recovery refresh",
+        ),
+      );
+      before = await snapshot(shop);
+      for (const session of [recovery, recovered]) {
+        assert(claims(session).amr.some((a) => a.method === "otp"));
+        assert(!claims(session).amr.some((a) => a.method === "password"));
+        await deniedAll(
+          { session },
+          shop,
+          fields,
+          key,
+          initial.closure_id,
+          403,
+          "not_authorized",
+        );
+      }
+      await unchanged(shop, before);
+    } else
+      hostedPending.push(
+        "recovery and refreshed recovery denials require email provider",
+      );
     owner.session = await f.login(owner);
     check(
-      "AAL1/AAL2 real owners, unchanged genuine JWT expiry, confirmation-only/recovery/refreshed recovery denial, local logout, independent session and refresh",
+      options.hostedTarget
+        ? "AAL1/AAL2 owners, unchanged genuine JWT expiry, local logout, independent session and refresh; email cases pending"
+        : "AAL1/AAL2 real owners, unchanged genuine JWT expiry, confirmation-only/recovery/refreshed recovery denial, local logout, independent session and refresh",
     );
     const second = await approvedServiceShop(f, reviewer, owner);
     await f.db.query(
@@ -2009,12 +2063,14 @@ export async function runOwnerHoursApiTests(options) {
     );
     const weeklyHistory = (
       await f.db.query(
-        "select shop_id,version,before_state,after_state from maw3ady_private.shop_hours_history order by shop_id,version",
+        "select shop_id,version,before_state,after_state from maw3ady_private.shop_hours_history where shop_id=any($1::uuid[]) order by shop_id,version",
+        [ownedShopIds],
       )
     ).rows;
     const closureHistory = (
       await f.db.query(
-        "select shop_id,closure_id,version,before_state,after_state from maw3ady_private.shop_closure_history order by closure_id,version",
+        "select shop_id,closure_id,version,before_state,after_state from maw3ady_private.shop_closure_history where shop_id=any($1::uuid[]) order by closure_id,version",
+        [ownedShopIds],
       )
     ).rows;
     for (const history of [weeklyHistory, closureHistory]) {
@@ -2080,19 +2136,23 @@ export async function runOwnerHoursApiTests(options) {
     // independently require exactly one audit and history event per receipt.
     assert.equal(
       (
-        await f.db.query(`with history as (
+        await f.db.query(
+          `with history as (
       select shop_id,'weekly' resource_kind,null::uuid closure_id,version,actor_user_id,changed_at,before_state,after_state from maw3ady_private.shop_hours_history
       union all select shop_id,'closure',closure_id,version,actor_user_id,changed_at,before_state,after_state from maw3ady_private.shop_closure_history
-    ) select count(*)::int n from maw3ady_private.hours_mutations r where
+    ) select count(*)::int n from maw3ady_private.hours_mutations r where r.shop_id=any($1::uuid[]) and (
       (select count(*) from public.audit_log a where a.entity_id=r.shop_id and a.details->>'request_id'=r.request_id::text and a.created_at=r.changed_at and a.actor_user_id=r.actor_user_id and (a.details->>'after_version')::integer=r.version)<>1
-      or (select count(*) from history h where h.shop_id=r.shop_id and h.resource_kind=r.resource_kind and h.closure_id is not distinct from r.closure_id and h.version=r.version and h.actor_user_id=r.actor_user_id and h.changed_at=r.changed_at and (h.after_state->>'updated_at')::timestamptz=r.changed_at and (h.after_state->>'updated_by')::uuid=r.actor_user_id)<>1`)
+      or (select count(*) from history h where h.shop_id=r.shop_id and h.resource_kind=r.resource_kind and h.closure_id is not distinct from r.closure_id and h.version=r.version and h.actor_user_id=r.actor_user_id and h.changed_at=r.changed_at and (h.after_state->>'updated_at')::timestamptz=r.changed_at and (h.after_state->>'updated_by')::uuid=r.actor_user_id)<>1)`,
+          [ownedShopIds],
+        )
       ).rows[0].n,
       0,
     );
     assert.equal(
       (
         await f.db.query(
-          "select (select count(*) from public.audit_log where action in ('shop.hours_replaced','shop.closure_created','shop.closure_corrected','shop.closure_cancelled'))-(select count(*) from maw3ady_private.hours_mutations) n",
+          "select (select count(*) from public.audit_log where action in ('shop.hours_replaced','shop.closure_created','shop.closure_corrected','shop.closure_cancelled') and entity_id=any($1::uuid[]))-(select count(*) from maw3ady_private.hours_mutations where shop_id=any($1::uuid[])) n",
+          [ownedShopIds],
         )
       ).rows[0].n,
       "0",
@@ -2264,7 +2324,59 @@ export async function runOwnerHoursApiTests(options) {
       "affected onboarding three-per-24h quota/trial/replay and real TOTP approve/reject/outcome/audit regressions; late approval does not restart hours trial",
     );
 
-    return { checks, barriers, provenance };
+    const stateHash = (state) =>
+      createHash("sha256").update(JSON.stringify(state)).digest("hex");
+    const retainedAfter = await retainedHoursState(ownedShopIds);
+    provenance.retainedHoursState = {
+      beforeSha256: stateHash(retainedBefore),
+      afterSha256: stateHash(retainedAfter),
+      rowsByTable: Object.fromEntries(
+        Object.entries(retainedBefore).map(([table, rows]) => [
+          table,
+          rows.length,
+        ]),
+      ),
+      ownedShopCount: ownedShopIds.length,
+    };
+    assert.equal(
+      provenance.retainedHoursState.afterSha256,
+      provenance.retainedHoursState.beforeSha256,
+      "every preexisting hours, history, receipt and related audit row is unchanged",
+    );
+    check(
+      "earlier fixture rows remain exactly unchanged while every newly owned shop's complete histories are verified",
+    );
+    // Run this independent gate last: a transport abort must never be treated as
+    // drained backend work followed by more acceptance. Its original response,
+    // watchdog, wait barrier and no-write assertions remain unchanged.
+    await fs.writeFile(
+      path.join(options.artifactDir, "hours-api-independent-tail.json"),
+      JSON.stringify(
+        {
+          checks,
+          barriers,
+          provenance,
+          pending: [
+            ...hostedPending,
+            "original pre-authorization lock_timeout gate has not yet completed",
+          ],
+        },
+        null,
+        2,
+      ),
+      { flag: "wx" },
+    );
+    const beforeLockTimeout = await retainedHoursState();
+    await beforeAuthorizationBarrier("lock_timeout");
+    assert.deepEqual(
+      await retainedHoursState(),
+      beforeLockTimeout,
+      "successful lock-timeout case leaves every hours/history/receipt/audit row unchanged",
+    );
+    check(
+      "observed pre-point lock timeout: original503 response, watchdog and complete no-write invariants pass",
+    );
+    return { pending: hostedPending, checks, barriers, provenance };
   } catch (error) {
     await fs.writeFile(
       path.join(options.artifactDir, "hours-api-failure.json"),

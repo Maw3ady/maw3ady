@@ -1,6 +1,16 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { sampleApplication } from "../onboarding/acceptance.mjs";
 import { totp, nextTotp } from "./totp.mjs";
+import { assessHostedToken } from "../../scripts/hosted-booking-readiness.mjs";
+import {
+  assertHostedOptions,
+  hostedRequest,
+} from "../../scripts/hosted-booking-target.mjs";
+
+const claims = (session) =>
+  JSON.parse(
+    Buffer.from(session.access_token.split(".")[1], "base64url").toString(),
+  );
 
 export function ensure(value, label) {
   // Never assertion-dump responses, secrets, credentials or provider diagnostics.
@@ -30,9 +40,13 @@ export async function adminFixture({
   appUrl,
   anonKey,
   connect,
+  hostedTarget,
+  provisionFixtureAccount,
 }) {
-  const api = local(apiUrl),
-    mail = local(mailUrl),
+  if (hostedTarget)
+    assertHostedOptions({ hostedTarget, apiUrl, appUrl, anonKey, connect });
+  const api = hostedTarget ? apiUrl : local(apiUrl),
+    mail = hostedTarget ? null : local(mailUrl),
     app = local(appUrl);
   const secrets = [anonKey];
   const events = [];
@@ -47,7 +61,11 @@ export async function adminFixture({
     );
     let response;
     try {
-      response = await fetch(`${mailbox ? mail : api}${path}`, {
+      ensure(
+        !(hostedTarget && mailbox),
+        "email-delivery capability is pending on hosted acceptance",
+      );
+      const init = {
         method,
         headers: {
           ...(mailbox ? {} : { apikey: anonKey }),
@@ -57,7 +75,10 @@ export async function adminFixture({
         body: body ? JSON.stringify(body) : undefined,
         redirect: "error",
         signal: AbortSignal.timeout(15000),
-      });
+      };
+      response = hostedTarget
+        ? await hostedRequest(hostedTarget, path, init)
+        : await fetch(`${mailbox ? mail : api}${path}`, init);
       const text = await response.text();
       const data = text ? JSON.parse(text) : null;
       const errorCode = data?.error_code ?? data?.code;
@@ -87,11 +108,31 @@ export async function adminFixture({
     return session;
   }
   async function login(user) {
+    const databaseNow = async () =>
+      Number(
+        (
+          await db.query(
+            "select extract(epoch from clock_timestamp())::double precision seconds",
+          )
+        ).rows[0].seconds,
+      );
+    const before = hostedTarget ? await databaseNow() : null;
     const r = await request("/auth/v1/token?grant_type=password", {
       body: { email: user.email, password: user.password },
     });
     ensure(r.status === 200, "password login");
-    return remember(r.data);
+    const session = remember(r.data);
+    if (hostedTarget) {
+      const after = await databaseNow(),
+        value = claims(session);
+      assessHostedToken(value, before, after);
+      events.push({
+        fixture: "provider-time-consistency",
+        databaseBracketSeconds: after - before,
+        issuedLifetimeSeconds: value.exp - value.iat,
+      });
+    }
+    return session;
   }
   async function mailCode(user, kind = "signup") {
     for (let i = 0; i < 40; i++) {
@@ -134,6 +175,36 @@ export async function adminFixture({
       password: `Fixture!9${randomBytes(16).toString("hex")}`,
     };
     secrets.push(user.password);
+    if (hostedTarget) {
+      assertHostedOptions({ hostedTarget, apiUrl, appUrl, anonKey });
+      ensure(
+        typeof provisionFixtureAccount === "function",
+        "guarded hosted fixture provisioner required",
+      );
+      // Setup only: admin-preconfirmed fixtures are NOT signup/email evidence.
+      // Password login and TOTP below still use genuine provider-issued sessions.
+      user.id = await provisionFixtureAccount(user);
+      ensure(
+        (
+          await db.query(
+            "select count(*)::int n from public.admin_users where user_id=$1",
+            [user.id],
+          )
+        ).rows[0].n === 0,
+        "fixture metadata cannot provision admin",
+      );
+      if (admin)
+        await db.query(
+          "insert into public.admin_users(user_id,role) values ($1,'employee')",
+          [user.id],
+        );
+      user.session = await login(user);
+      events.push({
+        fixture: "preconfirmed-admin-api",
+        emailAcceptance: false,
+      });
+      return user;
+    }
     const signup = await request("/auth/v1/signup", {
       body: {
         ...user,
@@ -274,6 +345,9 @@ export async function runAdminSqlTests(connect) {
 }
 
 export async function runAdminApiTests(options) {
+  const pending = options.hostedTarget
+    ? ["public signup and confirmation delivery; fixture setup only"]
+    : [];
   const f = await adminFixture(options);
   const checks = [],
     provider = {};
@@ -282,10 +356,6 @@ export async function runAdminApiTests(options) {
     ensure(
       [401, 403].includes(r.status),
       `protected call ${++denial} denied (HTTP ${r.status})`,
-    );
-  const claims = (s) =>
-    JSON.parse(
-      Buffer.from(s.access_token.split(".")[1], "base64url").toString(),
     );
   try {
     denied(await f.rpc(null, "admin_landing"));
@@ -476,7 +546,9 @@ export async function runAdminApiTests(options) {
     provider.agedChallengeHttp = expiredChallenge.status;
     provider.crossUserHttp = cross.status;
     checks.push(
-      "signup confirmation login, enrollment alone denied, genuine AAL2",
+      options.hostedTarget
+        ? "preconfirmed fixture password login, enrollment alone denied, genuine AAL2"
+        : "signup confirmation login, enrollment alone denied, genuine AAL2",
       "wrong/expired/cross-user attempts and recorded provider reuse behavior",
     );
 
@@ -600,45 +672,54 @@ export async function runAdminApiTests(options) {
       "independent AAL1 and ordinary AAL2 denied",
       "live inactive/deleted membership and email revocation",
     );
-    const recovery = await f.request("/auth/v1/recover", {
-      body: { email: admin.email },
-    });
-    ensure(recovery.status === 200, "ordinary provider recovery request");
-    const recoverySession = await f.request("/auth/v1/verify", {
-      body: {
-        type: "recovery",
-        email: admin.email,
-        token: await f.mailCode(admin, "recovery"),
-      },
-    });
-    ensure(recoverySession.status === 200, "genuine recovery confirmation");
-    f.remember(recoverySession.data);
-    denied(await f.rpc(recoverySession.data, "admin_landing"));
-    ensure(
-      (
-        await f.request("/auth/v1/user", {
-          token: recoverySession.data.access_token,
-        })
-      ).data.factors.some((x) => x.id === factor.id && x.status === "verified"),
-      "recovery preserves verified factor",
-    );
-    const recoveredPassword = admin.password + "Revised7";
-    f.secrets.push(recoveredPassword);
-    const passwordUpdate = await f.request("/auth/v1/user", {
-      token: recoverySession.data.access_token,
-      method: "PUT",
-      body: { password: recoveredPassword },
-    });
-    ensure(
-      passwordUpdate.status === 200 ||
-        (passwordUpdate.status === 401 &&
-          passwordUpdate.data?.error_code === "insufficient_aal"),
-      "recovery password update succeeds or requires stronger provider assurance",
-    );
-    provider.recoveryPasswordUpdateHttp = passwordUpdate.status;
-    provider.recoveryPasswordRequiresAal2 = passwordUpdate.status === 401;
-    if (passwordUpdate.status === 200) admin.password = recoveredPassword;
-    checks.push("recovery session cannot authorize admin or erase its factor");
+    if (!options.hostedTarget) {
+      const recovery = await f.request("/auth/v1/recover", {
+        body: { email: admin.email },
+      });
+      ensure(recovery.status === 200, "ordinary provider recovery request");
+      const recoverySession = await f.request("/auth/v1/verify", {
+        body: {
+          type: "recovery",
+          email: admin.email,
+          token: await f.mailCode(admin, "recovery"),
+        },
+      });
+      ensure(recoverySession.status === 200, "genuine recovery confirmation");
+      f.remember(recoverySession.data);
+      denied(await f.rpc(recoverySession.data, "admin_landing"));
+      ensure(
+        (
+          await f.request("/auth/v1/user", {
+            token: recoverySession.data.access_token,
+          })
+        ).data.factors.some(
+          (x) => x.id === factor.id && x.status === "verified",
+        ),
+        "recovery preserves verified factor",
+      );
+      const recoveredPassword = admin.password + "Revised7";
+      f.secrets.push(recoveredPassword);
+      const passwordUpdate = await f.request("/auth/v1/user", {
+        token: recoverySession.data.access_token,
+        method: "PUT",
+        body: { password: recoveredPassword },
+      });
+      ensure(
+        passwordUpdate.status === 200 ||
+          (passwordUpdate.status === 401 &&
+            passwordUpdate.data?.error_code === "insufficient_aal"),
+        "recovery password update succeeds or requires stronger provider assurance",
+      );
+      provider.recoveryPasswordUpdateHttp = passwordUpdate.status;
+      provider.recoveryPasswordRequiresAal2 = passwordUpdate.status === 401;
+      if (passwordUpdate.status === 200) admin.password = recoveredPassword;
+      checks.push(
+        "recovery session cannot authorize admin or erase its factor",
+      );
+    } else
+      pending.push(
+        "MFA recovery session, password update and factor persistence require email provider",
+      );
     const postRecovery = await f.login(admin);
     ensure(
       claims(postRecovery).aal === "aal1",
@@ -681,7 +762,7 @@ export async function runAdminApiTests(options) {
     // Revoked factor may already have removed the session. Record the provider result.
     provider.logoutAfterFactorRemovalHttp = logout.status;
     denied(await f.rpc(admin.session, "admin_landing"));
-    return { checks, provider, events: f.events, passed: true };
+    return { pending, checks, provider, events: f.events, passed: true };
   } catch (error) {
     const reason = error.message?.startsWith("Admin acceptance:")
       ? error.message

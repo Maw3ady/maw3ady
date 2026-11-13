@@ -1,14 +1,14 @@
 # IMPLEMENTED.md — Current Capability Snapshot
 
-**2026-11-12 hosted development:** The complete source checkpoint is on private
-GitHub. All 20 original migrations are applied to the existing hosted Supabase
-project; Auth configuration, private Storage and read-only application connections
-are verified. The organization is Pro; code-email templates and leaked-password
-protection are configured. Booking/actor/concurrency acceptance remains incomplete
-and requires an isolated target. Shared clock maintenance is ended, independently
-of hosted development. See [hosted results](docs/development/HOSTED_SUPABASE.md).
+**2026-11-13 hosted booking:** The authorized isolated run is closed and its
+temporary project was deleted after sanitized evidence retention. The persistent
+project is protected. The [hosted booking report](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
+records 15 passed, 10 partial, two failed and one unrun email lane. Actual email
+delivery, managed HTTP deadline failures, fresh 21-file reconstruction and staging
+remain open; the integrated milestone is not complete. Historical Docker/WSL
+maintenance and clock findings remain separate and were not resumed.
 
-**Snapshot date:** 2026-11-12
+**Snapshot date:** 2026-11-13
 **Truth rule:** A capability is implemented only when working code/configuration exists and its required validation has passed.
 
 **Credential incident resolved:** Both hosted legacy API keys are disabled and
@@ -19,7 +19,7 @@ Auth/Storage settings, database metadata and row counts were preserved. Real-ses
 and booking acceptance remain incomplete; see the
 [retirement record](docs/development/HOSTED_SUPABASE.md#legacy-credential-retirement-iss-026).
 
-**Current local availability:** PostgreSQL, the same patched pg-meta container,
+**Last local observation (2026-11-12; historical):** PostgreSQL, the same patched pg-meta container,
 REST, Studio and Kong are restored in order with verified startup, identity,
 health/readiness, connectivity, policies and preservation. Apache remained active
 and was not restarted. All 31 originally nonrunning containers, 62 volume records
@@ -30,7 +30,7 @@ reported 2/Sync and passed the unchanged Windows parser, but guest tick was
 10126-10128, adjusted-clock rate is excessive and five backward wall corrections
 are inferred between reads. Two database intervals violate measured elapsed
 bounds. This persistent-database diagnostic is not formal disposable-target
-readiness; booking acceptance remains blocked. No repair or additional resync
+readiness; that local acceptance path remains blocked. Hosted acceptance is separate. No repair or additional resync
 occurred. See the [clock diagnostic](.supabase/booking-maintenance-20261111-01/CLOCK_DIAGNOSTIC_RESULT_20261112.md)
 and the preserved [restoration report](.supabase/booking-maintenance-20261111-01/RESTORATION_AND_READINESS_RESULT_20261112.md).
 
@@ -424,20 +424,20 @@ SQL-free with Auth/migrations/seeds disabled.
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
 | GitHub repository controls     | Local Git worktree, `main` branch, and `origin` remote are verified; delivery controls are not evidenced                 | Branch protection/PR workflow documented or enabled and remote CI passes                       |
 | Design system                  | Canonical palette and accessible responsive account forms/shell are implemented                                          | Broader component library and product-screen acceptance                                        |
-| Database schema                | Twenty migrations reconstruct cleanly; booking rollback/grant/type evidence is recorded                                  | Complete booking behavioral acceptance; real geography and production remain separate           |
+| Database schema | Twenty original files reconstruct cleanly; the committed 21st receipt-role grant passes scoped forward application and role checks | Fresh 21-file reset, staging application and remaining behavioral gates are separate |
 | RLS and helper functions       | Identity, onboarding, owner-admin review and owner-result contracts verified locally                                     | Broader roles, business lifecycle and production enforcement remain unverified                 |
-| Storage buckets/policies       | Private booking receipt bucket/policies reconstruct; genuine Storage acceptance incomplete                              | Complete upload/download/tenant/expiry tests on the approved isolated Storage service             |
+| Storage buckets/policies | Fifteen dedicated hosted receipt groups pass, including genuine files, actor/TOTP access, replacement races, expiry and exact orphan cleanup | Staging/production rollout remains separate |
 | Customer authentication        | Local email/password application, recovery/account flows and scoped browser session acceptance pass                      | Google OAuth, broader token lifecycle, business verified-email rules and production acceptance |
 | Shop authentication/onboarding | Local fictional mechanics, owner membership/trial and read-only pending/approved/rejected outcomes verified              | Approved real catalog, immutable publication model, nationwide and production acceptance       |
-| Admin authentication/approval  | Local TOTP and bounded decisions verified; private owner services are separate; no publication/booking                   | D2 provisioning/recovery/delegation, real catalog and production acceptance                    |
-| Shop setup | Private owner services, shop hours/closures, staff catalog/assignments and staff schedules/time off locally verified with fictional fixtures and bounded evidence | Photos, public profiles, availability/booking and production remain separate; historical hours causes unknown |
-| Availability                   | Private owner preview locally verified; complete bookable implementation has partial SQL evidence                         | Finish integrated clock/DST/resource/genuine-session acceptance under ISS-024                   |
-| Transactional booking          | Implemented in the working tree; integrated acceptance incomplete                                                         | Complete source-bound allocation/writer/authority races and genuine customer booking             |
-| Appointment dashboard          | Customer/owner views and immutable revisions implemented; unit/build checks pass                                           | Finish real customer-books/owner-sees/manage browser and privacy acceptance                      |
-| Deposits/receipts              | Offline lifecycle/private asset implementation exists; full acceptance pending                                           | Finish genuine private Storage, review, expiry, replacement/race and retained access checks       |
+| Admin authentication/approval | Local TOTP and bounded decisions verified; fresh hosted review browser passes five groups and prerequisite APIs pass 24 non-email groups; approval alone never publishes | D2 provisioning/recovery/delegation, email delivery, real catalog and production acceptance |
+| Shop setup | Private services/hours/staff/schedules and explicit booking publication are implemented; hosted service browser passes nine non-email groups after the draft-preservation fix | Failed hours deadline gate, email-dependent cases, photos, real geography and production acceptance |
+| Availability | Complete implementation; hosted SQL components and booking-browser UTC/DST/resource checks pass with retained qualifications | Resolve unchanged managed HTTP deadline failures under ISS-025; staging/release acceptance remains separate |
+| Transactional booking | Hosted genuine customer booking, owner visibility, exact retry, restrictions, reschedule and cancellation pass; full acceptance remains incomplete | SQL06 passes 50 groups / 60 races on Node 20; unchanged PostgREST deadline gates still fail |
+| Appointment dashboard | Customer/owner views and immutable saved terms pass live privacy and responsive checks; history uses fresh document navigation | Email-dependent cases and staging acceptance remain pending |
+| Deposits/receipts | Fifteen receipt groups and the full booking browser pass on the corrected build, including private upload, offline confirmation and refund recording | SQL06 and unattended scheduler64 pass; email, fresh 21-file reconstruction and staging remain separate |
 | Whish subscription billing     | Not implemented                                                                                                          | Sandbox payment link and verified idempotent webhook update billing state                      |
 | Transactional email            | Not implemented                                                                                                          | Templates and queue/dispatch paths work in staging                                             |
-| Background jobs                | Booking expiry/upload expiry/in-app jobs installed on disposable reconstructions; not accepted complete                  | Prove unattended execution, duplicate/retry safety and scoped cleanup                            |
+| Background jobs | Four unattended hosted scheduler groups pass; all three jobs succeed at least twice on independent backends, with exact expiry/upload/in-app effects | Operational rollout and monitoring remain separate |
 | Monitoring/analytics           | Not implemented                                                                                                          | Sentry/PostHog/Vercel/uptime checks receive validated events without PII                       |
 | Backup/recovery                | Not implemented                                                                                                          | Encrypted off-site backup and test restore succeed                                             |
 | Legal launch pages             | Not implemented                                                                                                          | Reviewed final policies are published                                                          |
@@ -517,115 +517,52 @@ G1, D2 recovery/provisioning/delegation, real geography/nationwide/production an
 ISS-016–020 remain open. Acceptance is **onboarding mechanics verified with fictional
 locations**.
 
-## Integrated booking package — implementation and acceptance checkpoint, 2026-11-05
+## Integrated booking package — qualified hosted evidence, 2026-11-13
 
 B1–B10 are approved as DEC-080–089 under
 [BOOKING_SYSTEM_CONTRACT.md](docs/development/BOOKING_SYSTEM_CONTRACT.md).
-Resources, add-ons, publication, customer prerequisites/blocks, complete
-availability, transactions, appointment/deposit management, private receipts and
-local notification code now exist. They remain **under integrated acceptance**,
-not a completed capability. Twenty-migration clean reconstructions have passed;
-functional runs have exposed corrections that require fresh affected verification.
-The final customer-books/owner-sees browser and complete C01–C22 gates remain open.
+Resources, add-ons, publication, customer prerequisites/blocks, availability,
+transactional booking, appointment/deposit management, private receipts and
+in-app notifications are implemented. The integrated milestone remains open.
 
-Current source also includes retained immutable revision reads and current
-appointment-management isolation when optional history times out. Independent
-review corrections and 51 files / 281 unit tests pass; full typecheck, lint,
-formatting and production build pass. Four rollback probes, ten catalog SQL
-groups, thirty-two booking groups, all load/overflow bounds and the historical-load
-ordinary writer check have positive
-source-bound evidence. These components do not complete the interrupted suites.
-Diagnostic01 recorded a later database clock 1.498544 seconds earlier than a fresh
-unchanged shop/trial timestamp. A subsequent user-requested recheck reached the
-same engine and observed 24 increasing database clock samples on one connection;
-the separate host/container offset is recorded with latency bounds. No backward
-step reproduced in that window, so acceptance resumed under the user's
-instruction. At that checkpoint no shared repair was authorized; trial rules
-remain unchanged. The earlier
-refusals, failed-request timing and historical clock mechanism remain qualified.
-Integrated05 reached a separate waiting-customer entitlement refusal in the
-staff time-off/create race without its original SQL context. New test-only
-diagnostics and exact-prefix resume preserve all existing assertions and common
-fixtures. Integrated06 completed eleven fresh race cases, then captured a
-1.961280-second backward actual clock on the same database connection while host
-monotonic time advanced. Trial rows remained unchanged, the observed trial-start
-predicate became false, and the original booking trial-guard error was retained.
-Its private timestamp and the infrastructure mechanism remain unknown. Further
-clock-dependent acceptance remains blocked: the later exact user-approved tick
-correction ran once and passed its immediate 10000 postcondition, then reverted
-to 10833 during bounded verification with four backward intervals. All 36 container,
-62 volume and 12 network projections, including workload states, are preserved.
-The restoring actor remains unknown; no further correction or acceptance rerun
-is authorized. All nine owned targets in this continuation are cleaned with zero differences.
+The [hosted acceptance report](docs/development/HOSTED_BOOKING_ACCEPTANCE.md)
+is the current result ledger. It retains the original 20-file reconstruction,
+four rollback probes, generated-type qualification and each failed attempt.
+The additive receipt-validator permission migration is committed and applied
+only to the temporary target; its positive/negative role regression passes.
+The original applied migrations, dependency pins and persistent project are
+unchanged. A fresh 21-file reset is not claimed.
 
-The subsequently approved single private-perf attribution attempt was used once
-and failed strict generated event-field validation before collection. Its owned
-probe was removed, original tracing/callback state and workloads were preserved,
-and no samples or attribution were obtained. The actual generated format was not
-retained. The later strict collector correction was independently reviewed and
-separately approved for one capture. Capture02 retained two requests by a task
-named `chronyd` for tick 10055, with no tick10833 observation or confirmed clock
-change; its cleanup rejected an inactive history-line suffix. A separately
-approved cleanup-only command then removed the exact disabled registration once.
-Both full tracing postchecks, active callbacks, permitted history, journal and
-workload/Git preservation passed independent review. The journal and all failures
-remain retained. Tracing cleanup is closed; no further capture or tracing tool is
-planned. See the [cleanup result](.supabase/booking-resume-20261106/CLEANUP02_EXECUTION_RESULT.md).
+Node 20 offline verification passes 61 files / 346 tests, lint, typecheck and
+formatting; the final source-guard follow-up passes all 35 focused tests. An earlier
+concurrent refresh timeout is retained; unchanged idle reruns pass. Product build63
+passes after middleware cookie/forwarding corrections, native saved-history
+navigation, strict HTTP 404 handling and the service editor draft-preservation fix.
+Genuine-session API/browser components demonstrate
+customer booking, owner visibility, restrictions, rescheduling/cancellation,
+saved-term privacy and exact lost-response retry. All twelve booking-browser
+groups pass on the final product build; all fifteen dedicated receipt groups
+pass, including files, races and exact cleanup. All 31 action-forwarding groups
+also pass with the original deadline assertions and no transport-timeout event.
+Fresh Node 20 SQL06 passes 50 booking groups / 60 observed races, ten catalog
+groups and both receipt-privilege/retained-fixture regressions. Maximum calculation
+is 811 ms under 5 seconds, the historical-load guard is 1,604 ms under 10 seconds,
+and 66 menu reads pass with a 2,674 ms maximum. Earlier Node 24 and failed results
+retain their qualifications.
+Four unattended scheduler groups pass; all three jobs succeed at least twice.
 
-The later user-approved one-PC Maintenance02 window halted at Studio container
-exit143, which did not satisfy the reviewed exit0 guard; its Docker stop client
-completed with exit0. All 37 command receipts are complete, with no pending stop.
-Studio, Kong and Apache were each restored once. Verification preserved five
-running and 31 nonrunning containers, recorded settings/mounts/ports, 62 volumes,
-12 networks, WSL distribution states and Apache/Kong content-response baselines.
-No WSL shutdown, Windows resync, live clock gate or booking acceptance ran. The
-window ended with Studio's termination semantics still unresolved at that time.
-See the [Maintenance02 report](.supabase/booking-maintenance-20261106-02/FINAL_REPORT.md).
+Fresh booking API39 retains 503/`PGRST002` at the read-deadline assertion and a
+35-second mutation watchdog failure. Six components, full atomic rollback and
+same-key recovery pass. Hours API65 reaches 17 passed groups and 15 successful
+barriers, then its original lock-timeout case fails the 15-second HTTP watchdog.
+No acceptance follows that abort, and its terminal no-write predicate is not
+claimed passed. Neither lane is relabelled as a pass. Email-dependent signup,
+confirmation and recovery remain pending. No staging/production deployment or
+real customer delivery is claimed.
 
-The separately approved 2026-11-10 window used the installed-image preflight and
-the user's explicit client-drain confirmation. Kong exit0, Studio exit143 and
-REST exit255 passed their distinct criteria. pg-meta exited1 and logged
-`killed by timeout (10000ms)`, failing its required exit0; all stop clients
-completed and PostgreSQL was never stopped. The four stopped containers were
-each restored once. All five original services are running, the other 31 remain
-nonrunning, and recorded configuration, persistent attachments, snippets,
-database identity/catalog, HTTP responses, Apache and WSL preservation passed.
-No WSL shutdown, resync, live clock gate or booking acceptance followed. This
-window is also ended; its failure does not reclassify Maintenance02's failed
-Studio check. See the [current report](.supabase/booking-maintenance-20261110-01/FINAL_REPORT.md).
-
-The focused pg-meta review subsequently reproduced a circular wait between its
-two reciprocal onClose hooks on the exact installed image. Removing those hooks
-keeps the sequential shutdown callback and unchanged10000ms deadline; two isolated
-candidate cases exited0, including a completed fictional in-flight HTTP request.
-All three owned containers were removed with original workloads preserved. At
-that diagnostic checkpoint, the persistent module/PID1 remained unchanged and
-activation was unresolved. See the preserved
-[focused review](.supabase/pg-meta-shutdown-review-20261110-01/PG_META_SHUTDOWN_REVIEW.md).
-
-The separately approved 2026-11-11 activation is complete. After fresh backups and
-confirmed caller/request/database draining, the old process's10000ms timeout and
-exit1 were retained as a failed shutdown under a one-time retirement exception.
-Only the reviewed server.js candidate was installed while stopped, preserving
-UID/GID0:0 and mode0644. Its validation stop produced client0/container0 without
-timeout/errors; final startup, health and harmless DB read passed. The original
-unless-stopped policy is restored, all commands completed, and PostgreSQL plus
-35 untouched container records are unchanged. This local writable-layer patch is
-lost on container recreation; no automatic reapplication is authorized. See the
-[activation report](.supabase/pg-meta-activation-20261111-01/FINAL_REPORT.md) and local patch manifest. Clock readiness and booking acceptance remain open.
-
-A same-target, single-session 90?180-second read-only clock gate is now prepared
-before booking fixtures. Its 39 offline cases, 10 affected reuse checks and
-independent review pass; exact orchestration-only source pins preserve qualified
-completed evidence without changing application, trial, Auth or timestamp rules.
-This is not live clock readiness. The complete unfinished database tail and all
-17 application lanes remain required, and the original host clock issue stays open.
-
-The inherited calendar correction and historical Runtime04 qualification remain
-preserved. Initial evidence reuse matched the then-current inputs; changed
-integration inputs require fresh evidence rather than relabelling that history.
-Docker access is restored, the exact Storage image is explicitly approved, and
-every new owned target so far has preserved all 36 original containers and
-original volumes/networks. See [BOOKING_SYSTEM.md](docs/development/BOOKING_SYSTEM.md)
-and ISS-024 for retained failures, corrections and current verification scope.
-Nothing is staged, committed, pushed or deployed; no real customer messages.
+Historical local clock/maintenance results remain preserved in
+[BOOKING_SYSTEM.md](docs/development/BOOKING_SYSTEM.md), ISS-024, append-only
+DONE entries and their ignored evidence. This task does not resume Docker/WSL
+maintenance or change those historical outcomes. Sanitized evidence is retained,
+owned command absence is verified and the exact temporary project is deleted.
+This is a qualified development checkpoint, not full milestone or release acceptance.

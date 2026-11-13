@@ -299,7 +299,9 @@ export async function run(options, shared) {
       }
     for (const actor of [null, customer, owner, other]) {
       const response = await f.request(
-        "/rest/v1/appointments?select=*,appointment_resources(*),appointment_revisions(*)",
+        // Allocations belong to immutable revisions. Disambiguate the history
+        // relationship from the head's current-revision foreign key.
+        "/rest/v1/appointments?select=*,appointment_revisions!appointment_revisions_appointment_id_shop_id_fkey(*,appointment_resources(*))",
         { token: actor?.session.access_token, method: "GET" },
       );
       assert(
@@ -832,6 +834,25 @@ export async function run(options, shared) {
       await authorityGate.end();
     }
 
+    const deadlineFailures = [];
+    const retainDeadlineFailure = async (error) => {
+      deadlineFailures.push({ stage, error });
+      await fs.appendFile(
+        path.join(options.artifactDir, "booking-api-deadline-failures.jsonl"),
+        JSON.stringify({
+          stage,
+          name: error.name,
+          code: error.code,
+          message: f.secrets
+            .filter(Boolean)
+            .reduce(
+              (value, secret) => value.replaceAll(secret, "[redacted]"),
+              String(error.message),
+            )
+            .slice(0, 1500),
+        }) + "\n",
+      );
+    };
     stage = "PostgREST actual read statement deadline";
     const gate = await options.connect();
     try {
@@ -851,6 +872,10 @@ export async function run(options, shared) {
       checks.push(
         `actual PostgREST read statement_timeout cancels an observed relation-lock wait (${elapsed}ms)`,
       );
+    } catch (error) {
+      // The independent mutation deadline still needs evidence. Preserve this
+      // failure and fail the complete lane after both original assertions run.
+      await retainDeadlineFailure(error);
     } finally {
       await gate.query("rollback");
       await gate.end();
@@ -889,6 +914,8 @@ export async function run(options, shared) {
       checks.push(
         `actual PostgREST mutation statement_timeout (${elapsed}ms) rolls back appointment/allocations/snapshot/receipt/history/audit/notification atomically`,
       );
+    } catch (error) {
+      await retainDeadlineFailure(error);
     } finally {
       await f.db.query(
         "drop trigger if exists booking_acceptance_delay on maw3ady_private.booking_command_receipts",
@@ -897,12 +924,19 @@ export async function run(options, shared) {
         "drop function if exists maw3ady_private.booking_acceptance_delay()",
       );
     }
+    // Even an unexpected transport error must leave no partial mutation before
+    // the original same-key recovery check. A failed deadline stays failed.
+    assert.deepEqual(await state(), unchanged);
     const recovered = await command(customer, timeoutInput, c.date);
     assert.equal(recovered.replayed, false);
     await cancel(owner, recovered);
     checks.push(
       "same request safely succeeds after a timed-out rolled-back transaction; no phantom receipt or allocation",
     );
+    if (deadlineFailures.length) {
+      stage = deadlineFailures[0].stage;
+      throw deadlineFailures[0].error;
+    }
     return { checks, events: f.events, at: new Date().toISOString() };
   } catch (error) {
     await fs.writeFile(

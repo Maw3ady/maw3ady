@@ -72,16 +72,21 @@ export function ServiceForm({
       outcome = { status: "error", code: "unknown", uncertain: true };
     }
     setResult(outcome);
-    setBusy(false);
-    submitting.current = false;
     if (outcome.status === "success") {
       setFrozen(null);
       setDirty(false);
-      router.replace(
-        `/dashboard/services/${outcome.receipt.service_id}?shop=${outcome.receipt.shop_id}`,
-      );
-      router.refresh();
-    } else if (!outcome.uncertain && !retry) setFrozen(null);
+      // Keep this old version locked until the page mounts the committed
+      // version. Otherwise a late refresh can replace a newly entered draft.
+      if (service) router.refresh();
+      else
+        router.replace(
+          `/dashboard/services/${outcome.receipt.service_id}?shop=${outcome.receipt.shop_id}`,
+        );
+    } else {
+      setBusy(false);
+      submitting.current = false;
+      if (!outcome.uncertain && !retry) setFrozen(null);
+    }
   }
   function change(operation: "archive" | "set_active") {
     if (

@@ -1088,3 +1088,36 @@ See [OWNER_HOURS_AND_CLOSURES.md](docs/development/OWNER_HOURS_AND_CLOSURES.md) 
   require isolated testing. No user/session, fixture, schema or dependency changes,
   shared Docker/WSL action or public deployment occurred. See the
   [retirement record](docs/development/HOSTED_SUPABASE.md#legacy-credential-retirement-iss-026).
+
+## 2026-11-13 — Hosted booking corrections and qualified acceptance checkpoint
+
+- Reconciled interrupted attempts before reuse, preserved original failures and
+  restored exact scheduler definitions. Runner exit 1/SQLSTATE23505 is distinct
+  from the separate Codex “Bad Request” message; app54's missing exit stays unknown.
+- Reproduced strict document HTTP404 failure as streamed HTTP200, removed the
+  root loading boundary, and passed the unchanged review/prerequisite assertions.
+  Corrected tracked-deletion source inventory and successful service-editor lock
+  lifetime; before-failing regressions and current browser checks pass.
+- Applied the additive receipt validator grant, preserved original migrations,
+  and verified current Node20 SQL06: 50 booking groups / 60 observed races, ten
+  catalog groups and receipt-privilege/retained-fixture regressions. Maximum
+  calculation 811 ms < 5 s; historical guard 1,604 ms < 10 s; all 66 menu reads pass.
+- Completed current genuine-session/API/browser/receipt/calendar/scheduler
+  coverage: 28 lanes = 15 passed / 10 partial / 2 failed / 1 unrun email lane.
+  All 24 selected completed attempts have owned app stops and exact job restoration.
+  Receipt69 passes 15, booking-browser58 passes 12, forwarding59 passes 31 and
+  unattended scheduler64 passes 4, with all three workers succeeding twice.
+- Quality64 passes 61 files / 346 tests, lint/typecheck/format; final focused65
+  passes 35 tests. Build63 remains applicable to unchanged product inputs.
+  One user-authorized independent reviewer checked source, preservation and
+  ledger applicability; its source/configuration/quiescence findings are corrected.
+- Retained 2096 evidence-file hashes and reverified 741 preserved failure
+  artifacts before deleting only temporary project `twfstqbwffpmdelckyvy` at
+  `2026-11-13T12:45:42.104729+00:00`. Provider inventory confirms it absent and protected
+  `jaqeqcybxbknzmnlvfhu` present. No owned command/listener/browser remained.
+- This closes the authorized isolated run and narrowly stated ISS-005/006/007
+  technical criteria, not the integrated milestone. Booking API39 still fails
+  managed read 503/PGRST002 and mutation 35 s watchdog; hours65 fails its original 15 s
+  timeout case. Email delivery, fresh 21-file reconstruction and staging remain
+  pending under ISS-025. Historical ERP/clock failures are preserved and unrepaired.
+  See the [full B1–B10/C01–C22 and lane ledger](docs/development/HOSTED_BOOKING_ACCEPTANCE.md).

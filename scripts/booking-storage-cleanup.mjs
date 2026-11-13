@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { assertHostedTarget } from "./hosted-booking-target.mjs";
 
 // The caller injects one owned target and a trusted server credential. Never
 // discover a target, enumerate bucket prefixes, adopt files, or log signed URLs.
@@ -8,19 +9,32 @@ export async function cleanupBookingReceipts({
   batchSize = 25,
   allowedAssetIds,
   removeObject,
+  hostedTarget,
 }) {
   const origin = new URL(apiUrl);
-  assert(
-    origin.protocol === "http:" &&
-      origin.hostname === "127.0.0.1" &&
-      origin.port &&
-      !origin.username &&
-      !origin.password &&
-      origin.pathname === "/" &&
-      !origin.search &&
-      !origin.hash,
-    "owned loopback target required",
-  );
+  if (hostedTarget) {
+    const target = assertHostedTarget(hostedTarget, "storage-cleanup");
+    assert.equal(origin.origin, target.apiUrl);
+    assert(
+      serviceRoleKey === target.credentials.secretKey,
+      "Owned server credential required",
+    );
+    assert(
+      allowedAssetIds instanceof Set && allowedAssetIds.size > 0,
+      "Hosted cleanup needs exact owned asset IDs",
+    );
+  } else
+    assert(
+      origin.protocol === "http:" &&
+        origin.hostname === "127.0.0.1" &&
+        origin.port &&
+        !origin.username &&
+        !origin.password &&
+        origin.pathname === "/" &&
+        !origin.search &&
+        !origin.hash,
+      "owned loopback target required",
+    );
   assert(
     typeof serviceRoleKey === "string" && serviceRoleKey.length > 20,
     "trusted maintenance credential required",
@@ -29,10 +43,11 @@ export async function cleanupBookingReceipts({
   const signal = AbortSignal.timeout(30000),
     headers = {
       apikey: serviceRoleKey,
-      Authorization: `Bearer ${serviceRoleKey}`,
+      ...(!hostedTarget ? { Authorization: `Bearer ${serviceRoleKey}` } : {}),
       "Content-Type": "application/json",
     };
   async function rpc(name, args) {
+    if (hostedTarget) assertHostedTarget(hostedTarget, "storage-cleanup");
     const response = await fetch(`${origin.origin}/rest/v1/rpc/${name}`, {
       method: "POST",
       headers,
@@ -69,6 +84,7 @@ export async function cleanupBookingReceipts({
   const removed = [],
     failed = [];
   for (const item of candidates) {
+    if (hostedTarget) assertHostedTarget(hostedTarget, "storage-cleanup");
     try {
       if (removeObject) await removeObject(item.object_key, signal);
       else {

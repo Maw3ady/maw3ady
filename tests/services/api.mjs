@@ -102,6 +102,9 @@ export async function approvedServiceShop(f, reviewer, owner, fields) {
 const claims = (session) =>
   JSON.parse(Buffer.from(session.access_token.split(".")[1], "base64url"));
 export async function runOwnerServiceApiTests(options) {
+  const hostedPending = [];
+  let recoveryMethods = null,
+    refreshedRecoveryMethods = null;
   const f = await adminFixture(options),
     checks = [],
     barriers = [];
@@ -294,7 +297,9 @@ export async function runOwnerServiceApiTests(options) {
       [shop.id, owner.id],
     );
     check(
-      "genuine signup/confirmation/AAL1 owner; TOTP reviewer approval; exact projections and original receipt replay",
+      options.hostedTarget
+        ? "preconfirmed fixture owner with genuine password AAL1; TOTP reviewer approval; exact projections and original receipt replay; email delivery pending"
+        : "genuine signup/confirmation/AAL1 owner; TOTP reviewer approval; exact projections and original receipt replay",
     );
 
     for (const user of [outsider, reviewer]) {
@@ -975,48 +980,53 @@ export async function runOwnerServiceApiTests(options) {
       await create(aal2Owner, aal2Shop),
       "ordinary AAL2 owner success without administrator membership",
     );
-    const confirmationOwner = {
-      email: `fictional-service-confirm-${randomUUID()}@example.test`,
-      password: `Fixture!9${randomUUID()}`,
-    };
-    f.secrets.push(confirmationOwner.password);
-    confirmationOwner.id = ok(
-      await f.request("/auth/v1/signup", { body: confirmationOwner }),
-      "confirmation-only signup",
-    ).id;
-    const confirmationSession = f.remember(
-      ok(
-        await f.request("/auth/v1/verify", {
-          body: {
-            type: "signup",
-            email: confirmationOwner.email,
-            token: await f.mailCode(confirmationOwner),
-          },
+    if (!options.hostedTarget) {
+      const confirmationOwner = {
+        email: `fictional-service-confirm-${randomUUID()}@example.test`,
+        password: `Fixture!9${randomUUID()}`,
+      };
+      f.secrets.push(confirmationOwner.password);
+      confirmationOwner.id = ok(
+        await f.request("/auth/v1/signup", { body: confirmationOwner }),
+        "confirmation-only signup",
+      ).id;
+      const confirmationSession = f.remember(
+        ok(
+          await f.request("/auth/v1/verify", {
+            body: {
+              type: "signup",
+              email: confirmationOwner.email,
+              token: await f.mailCode(confirmationOwner),
+            },
+          }),
+          "genuine confirmation-only session",
+        ),
+      );
+      ensure(
+        (claims(confirmationSession).amr ?? []).some((a) => a.method === "otp"),
+        "confirmation uses OTP method",
+      );
+      confirmationOwner.session = await f.login(confirmationOwner);
+      const confirmationShop = await approvedServiceShop(
+        f,
+        reviewer,
+        confirmationOwner,
+      );
+      denied(
+        await f.rpc(confirmationSession, "owner_service_catalog", {
+          shop_id: confirmationShop.id,
         }),
-        "genuine confirmation-only session",
-      ),
-    );
-    ensure(
-      (claims(confirmationSession).amr ?? []).some((a) => a.method === "otp"),
-      "confirmation uses OTP method",
-    );
-    confirmationOwner.session = await f.login(confirmationOwner);
-    const confirmationShop = await approvedServiceShop(
-      f,
-      reviewer,
-      confirmationOwner,
-    );
-    denied(
-      await f.rpc(confirmationSession, "owner_service_catalog", {
-        shop_id: confirmationShop.id,
-      }),
-      403,
-      "not_authorized",
-    );
-    ok(
-      await catalog(confirmationOwner, confirmationShop),
-      "separate password login after confirmation",
-    );
+        403,
+        "not_authorized",
+      );
+      ok(
+        await catalog(confirmationOwner, confirmationShop),
+        "separate password login after confirmation",
+      );
+    } else
+      hostedPending.push(
+        "confirmation-only session denial requires email provider",
+      );
     const independent = await f.login(owner),
       old = owner.session;
     ensure(
@@ -1047,88 +1057,96 @@ export async function runOwnerServiceApiTests(options) {
     );
     owner.session = f.remember(ok(refreshed, "ordinary refresh"));
     ok(await catalog(owner, shop), "refreshed owner");
-    ensure(
-      (await f.request("/auth/v1/recover", { body: { email: owner.email } }))
-        .status === 200,
-      "ordinary recovery initiated",
-    );
-    const recovery = ok(
-      await f.request("/auth/v1/verify", {
-        body: {
-          type: "recovery",
-          email: owner.email,
-          token: await f.mailCode(owner, "recovery"),
-        },
-      }),
-      "provider recovery session",
-    );
-    f.remember(recovery);
-    const recoveryMethods = (claims(recovery).amr ?? []).map((a) => a.method);
-    ensure(
-      recoveryMethods.includes("otp") && !recoveryMethods.includes("password"),
-      "pinned provider recovery uses OTP, not a normal password session",
-    );
-    console.log("Owner services API: genuine OTP recovery denial");
-    before = await snapshot(shop);
-    denied(
-      await f.rpc(recovery, "owner_service_catalog", { shop_id: shop.id }),
-      403,
-      "not_authorized",
-    );
-    const refreshedRecovery = f.remember(
-      ok(
-        await f.request("/auth/v1/token?grant_type=refresh_token", {
-          body: { refresh_token: recovery.refresh_token },
+    if (!options.hostedTarget) {
+      ensure(
+        (await f.request("/auth/v1/recover", { body: { email: owner.email } }))
+          .status === 200,
+        "ordinary recovery initiated",
+      );
+      const recovery = ok(
+        await f.request("/auth/v1/verify", {
+          body: {
+            type: "recovery",
+            email: owner.email,
+            token: await f.mailCode(owner, "recovery"),
+          },
         }),
-        "genuine recovery refresh",
-      ),
-    );
-    const refreshedRecoveryMethods = (claims(refreshedRecovery).amr ?? []).map(
-      (a) => a.method,
-    );
-    ensure(
-      refreshedRecoveryMethods.includes("otp") &&
-        !refreshedRecoveryMethods.includes("password"),
-      "recovery refresh retains OTP-only assurance",
-    );
-    for (const restrictedSession of [recovery, refreshedRecovery])
-      for (const [rpc, args] of [
-        ["owner_service_catalog", { shop_id: shop.id }],
-        [
-          "owner_service_detail",
-          { shop_id: shop.id, service_id: initial.service_id },
-        ],
-        [
-          "create_owner_service",
-          {
-            request_id: randomUUID(),
-            shop_id: shop.id,
-            fields: sampleService(),
-          },
-        ],
-        [
-          "create_owner_service",
-          { request_id: key, shop_id: shop.id, fields: sampleService() },
-        ],
-        [
-          "change_owner_service",
-          {
-            request_id: randomUUID(),
-            shop_id: shop.id,
-            service_id: initial.service_id,
-            expected_version: 1,
-            change: { operation: "archive" },
-          },
-        ],
-      ])
-        denied(
-          await f.rpc(restrictedSession, rpc, args),
-          403,
-          "not_authorized",
-        );
-    await unchanged(shop, before);
+        "provider recovery session",
+      );
+      f.remember(recovery);
+      recoveryMethods = (claims(recovery).amr ?? []).map((a) => a.method);
+      ensure(
+        recoveryMethods.includes("otp") &&
+          !recoveryMethods.includes("password"),
+        "pinned provider recovery uses OTP, not a normal password session",
+      );
+      console.log("Owner services API: genuine OTP recovery denial");
+      before = await snapshot(shop);
+      denied(
+        await f.rpc(recovery, "owner_service_catalog", { shop_id: shop.id }),
+        403,
+        "not_authorized",
+      );
+      const refreshedRecovery = f.remember(
+        ok(
+          await f.request("/auth/v1/token?grant_type=refresh_token", {
+            body: { refresh_token: recovery.refresh_token },
+          }),
+          "genuine recovery refresh",
+        ),
+      );
+      refreshedRecoveryMethods = (claims(refreshedRecovery).amr ?? []).map(
+        (a) => a.method,
+      );
+      ensure(
+        refreshedRecoveryMethods.includes("otp") &&
+          !refreshedRecoveryMethods.includes("password"),
+        "recovery refresh retains OTP-only assurance",
+      );
+      for (const restrictedSession of [recovery, refreshedRecovery])
+        for (const [rpc, args] of [
+          ["owner_service_catalog", { shop_id: shop.id }],
+          [
+            "owner_service_detail",
+            { shop_id: shop.id, service_id: initial.service_id },
+          ],
+          [
+            "create_owner_service",
+            {
+              request_id: randomUUID(),
+              shop_id: shop.id,
+              fields: sampleService(),
+            },
+          ],
+          [
+            "create_owner_service",
+            { request_id: key, shop_id: shop.id, fields: sampleService() },
+          ],
+          [
+            "change_owner_service",
+            {
+              request_id: randomUUID(),
+              shop_id: shop.id,
+              service_id: initial.service_id,
+              expected_version: 1,
+              change: { operation: "archive" },
+            },
+          ],
+        ])
+          denied(
+            await f.rpc(restrictedSession, rpc, args),
+            403,
+            "not_authorized",
+          );
+      await unchanged(shop, before);
+    } else
+      hostedPending.push(
+        "recovery and refreshed recovery session denials require email provider",
+      );
     check(
-      "AAL2 ordinary owner success; independent sessions, local logout, refresh and recovery-session denial",
+      options.hostedTarget
+        ? "AAL2 owner, independent sessions, local logout and refresh; recovery pending"
+        : "AAL2 ordinary owner success; independent sessions, local logout, refresh and recovery-session denial",
     );
 
     const direct = await options.connect();
@@ -1598,6 +1616,7 @@ export async function runOwnerServiceApiTests(options) {
     return {
       checks,
       barriers,
+      pending: hostedPending,
       provider: { recoveryMethods, refreshedRecoveryMethods },
       events: f.events,
     };

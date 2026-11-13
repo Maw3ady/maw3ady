@@ -64,7 +64,6 @@ Maw3ady/
 │   ├── error.tsx                     # Root error boundary
 │   ├── globals.css                   # Tailwind baseline and brand variables
 │   ├── layout.tsx                    # Root HTML layout and metadata
-│   ├── loading.tsx                   # Root loading state
 │   └── not-found.tsx                 # Root not-found page
 ├── components/auth/
 │   ├── account-forms.tsx             # Accessible action forms; no browser Auth SDK
@@ -503,3 +502,40 @@ is explicitly not a completion receipt. No repair or new trace framework exists.
 - `.supabase/legacy-retirement-20261112-01/`: ignored command receipts, sanitized
   comparisons/probes and DPAPI-protected legacy test credentials for ISS-026.
   The maintained incident outcome is in `docs/development/HOSTED_SUPABASE.md`.
+
+## Isolated hosted booking acceptance additions (2026-11-13)
+
+- `supabase/migrations/20261113014500_booking_receipt_constraint_permission.sql`:
+  additive private-validator execute grant for the receipt role's appointment
+  constraint; `tests/booking/receipt-privileges.mjs` checks role and API boundaries.
+
+- `docs/development/HOSTED_BOOKING_ACCEPTANCE.md`: approved temporary-target
+  boundary, retained failures, corrections, requirement map and qualified results.
+- `scripts/test-hosted-booking.mjs`: explicit migrate/SQL/application entry point,
+  source/runtime evidence, owned loopback lifecycle and pending-email reporting.
+- `scripts/hosted-booking-target.mjs` and declarations: exact target, deadline,
+  credential fingerprints, verified TLS, connector and HTTP destination guards.
+- `scripts/hosted-booking-migrations.mjs`: committed forward reconstruction and
+  rollback probes without seed/reset or Docker operations.
+- `scripts/hosted-booking-fixtures.mjs`: isolated preconfirmed fixture setup and
+  owned actor operations; genuine password/TOTP requests remain in test suites.
+- `scripts/hosted-booking-readiness.mjs` and declarations: bounded hosted database,
+  host-monotonic, HTTP Date and genuine issuer/lifetime observations.
+- `scripts/hosted-booking-types.mjs` and declarations: exact SQL type comparison
+  with the separately recorded managed PostgREST metadata difference.
+- `scripts/hosted-booking-source.mjs` and declarations: executable input hashes,
+  explicit tracked deletions and detection of additions during acceptance.
+- `tests/services/editor.test.ts`: save/refresh editing lock, dismissed draft
+  preservation and unchanged uncertain-outcome retry payload.
+- `scripts/acceptance-deadline.mjs` and declarations: bounded observation of
+  deadlines measured by the database that owns them.
+- `tests/hosted-booking/`: offline target, type, timing, issuer and recovery
+  regressions, including Windows namespaced copy paths and publication denial.
+- `tests/booking/fixture-reuse.mjs`: successive fictional SQL locality setup with
+  exact preservation of earlier rows; `public-page.test.ts` covers both hidden
+  public URL variants before identity/form loading.
+- `tests/shop-review/public-boundary.mjs`: exact anonymous RPC denial and
+  rendered not-found/noindex/private-field/form checks for integrated booking.
+- `.supabase/hosted-booking-20261112-01/`: ignored temporary credentials, original
+  attempt evidence, additive recovery/probe records and cleanup/publication
+  receipts. Private files and runtime copies are intentionally excluded from Git.

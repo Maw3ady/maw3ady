@@ -1,16 +1,20 @@
 import { chromium, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import fs from "node:fs/promises";
+import path from "node:path";
 import { adminFixture, ensure } from "../admin/acceptance.mjs";
 import { reviewActor, reviewApplication } from "../shop-review/acceptance.mjs";
 import { approvedServiceShop, sampleService, ok } from "./api.mjs";
 import { sessionFromCookies } from "../e2e/account.mjs";
 
 export async function runOwnerServiceBrowserTests(options) {
+  const hostedPending = [];
   const f = await adminFixture(options),
     checks = [],
     diagnostics = [];
   let browser,
     stage = "setup";
+  let ownerPage, diagnosticShop;
   const step = (s) => {
     stage = s;
     console.log("Owner services browser: " + s);
@@ -25,6 +29,7 @@ export async function runOwnerServiceBrowserTests(options) {
       pending = await reviewApplication(f, owner, {
         name: "Fictional Pending Catalog",
       });
+    diagnosticShop = shop.id;
     browser = await chromium.launch({ channel: "msedge", headless: true });
     const contexts = [];
     const context = async () => {
@@ -50,6 +55,7 @@ export async function runOwnerServiceBrowserTests(options) {
       fp = await fc.newPage(),
       ip = await ic.newPage(),
       ap = await ac.newPage();
+    ownerPage = page;
     const login = async (p, u) => {
       await p.goto(options.appUrl + "/login");
       await p.getByLabel("Email address", { exact: true }).fill(u.email);
@@ -192,13 +198,16 @@ export async function runOwnerServiceBrowserTests(options) {
       .getByRole("button", { name: "Create service", exact: true })
       .focus();
     await page.keyboard.press("Enter");
+    step("keyboard create navigates to persisted service");
     await page.waitForURL(/\/dashboard\/services\/[0-9a-f-]+\?shop=/);
     const id = new URL(page.url()).pathname.split("/").at(-1);
+    step("created service exposes activation control");
     await expect(
       page.getByRole("button", { name: "Activate privately", exact: true }),
     ).toBeVisible();
     ensure((await count()) === 1, "one browser creation");
     for (const width of [320, 390, 1440]) {
+      step("service layout at " + width);
       await page.setViewportSize({ width, height: 900 });
       ensure(
         await page
@@ -207,6 +216,7 @@ export async function runOwnerServiceBrowserTests(options) {
         "service layout no overflow",
       );
     }
+    step("escaped service text update persists version two");
     await page
       .getByLabel("Service name", { exact: true })
       .fill("<script>private text</script>");
@@ -236,6 +246,7 @@ export async function runOwnerServiceBrowserTests(options) {
       ).rows[0].n === 1,
       "text-only browser update no price history",
     );
+    step("lifecycle draft-loss confirmation preserves dismissed draft");
     await page
       .getByLabel("Service name", { exact: true })
       .fill("Unsaved lifecycle draft");
@@ -254,15 +265,18 @@ export async function runOwnerServiceBrowserTests(options) {
     );
     page.removeAllListeners("dialog");
     page.on("dialog", (d) => void d.accept());
+    step("reload current service before private activation");
     await page
       .getByRole("button", { name: "Reload current service", exact: true })
       .click();
+    step("private activation renders deactivation control");
     await page
       .getByRole("button", { name: "Activate privately", exact: true })
       .click();
     await expect(
       page.getByRole("button", { name: "Deactivate", exact: true }),
     ).toBeVisible();
+    step("price edit persists and survives document reload");
     await page.getByLabel("Price (USD)", { exact: true }).fill("25.75");
     await page
       .getByRole("button", { name: "Save changes", exact: true })
@@ -527,35 +541,42 @@ export async function runOwnerServiceBrowserTests(options) {
       !(await rp.locator("body").innerText()).includes(shop.application.name),
       "revoked selector has no shop names",
     );
-    ensure(
-      (await f.request("/auth/v1/recover", { body: { email: owner.email } }))
-        .status === 200,
-      "browser negative recovery initiated",
-    );
-    const recovered = f.remember(
-      ok(
-        await f.request("/auth/v1/verify", {
-          body: {
-            type: "recovery",
-            email: owner.email,
-            token: await f.mailCode(owner, "recovery"),
-          },
-        }),
-        "genuine recovery token",
-      ),
-    );
-    const recoveryContext = await context(),
-      recoveryPage = await recoveryContext.newPage();
-    await install(recoveryContext, recovered);
-    await recoveryPage.goto(options.appUrl + "/dashboard/services");
-    ensure(
-      !(await recoveryPage.locator("body").innerText()).includes(
-        shop.application.name,
-      ),
-      "recovery selector has no shop names",
-    );
+    if (!options.hostedTarget) {
+      ensure(
+        (await f.request("/auth/v1/recover", { body: { email: owner.email } }))
+          .status === 200,
+        "browser negative recovery initiated",
+      );
+      const recovered = f.remember(
+        ok(
+          await f.request("/auth/v1/verify", {
+            body: {
+              type: "recovery",
+              email: owner.email,
+              token: await f.mailCode(owner, "recovery"),
+            },
+          }),
+          "genuine recovery token",
+        ),
+      );
+      const recoveryContext = await context(),
+        recoveryPage = await recoveryContext.newPage();
+      await install(recoveryContext, recovered);
+      await recoveryPage.goto(options.appUrl + "/dashboard/services");
+      ensure(
+        !(await recoveryPage.locator("body").innerText()).includes(
+          shop.application.name,
+        ),
+        "recovery selector has no shop names",
+      );
+    } else
+      hostedPending.push(
+        "recovery-token selector denial requires email provider",
+      );
     checks.push(
-      "focused-review correction: no selector disclosure for retained revoked or genuine recovery tokens",
+      options.hostedTarget
+        ? "no selector disclosure for retained revoked tokens; recovery token case pending"
+        : "focused-review correction: no selector disclosure for retained revoked or genuine recovery tokens",
     );
     step("session isolation, refresh, logout and public closure");
     const otherSession = f.remember(sessionFromCookies(await ic.cookies()));
@@ -621,8 +642,52 @@ export async function runOwnerServiceBrowserTests(options) {
     checks.push(
       "independent normal sessions, reload/logout, no Web Storage, no sensitive diagnostics and unrelated/public closure",
     );
-    return { checks, layouts: [320, 390, 1440], screenshots: false };
-  } catch {
+    return {
+      pending: hostedPending,
+      checks,
+      layouts: [320, 390, 1440],
+      screenshots: false,
+    };
+  } catch (error) {
+    const failure = {
+      stage,
+      checks,
+      kind:
+        error.name === "TimeoutError"
+          ? "timeout"
+          : /strict mode violation/.test(error.message ?? "")
+            ? "strict-locator"
+            : "assertion",
+      assertion: error.message?.startsWith("Admin acceptance:")
+        ? error.message
+        : null,
+      route: ownerPage
+        ? new URL(ownerPage.url()).pathname.replace(/[a-f0-9-]{36}/g, "[id]")
+        : null,
+      services: diagnosticShop
+        ? (
+            await f.db.query(
+              "select version,is_active,price_usd::text price from public.services where shop_id=$1 order by id",
+              [diagnosticShop],
+            )
+          ).rows
+        : [],
+      activationControls: ownerPage
+        ? await ownerPage
+            .getByRole("button", { name: "Activate privately", exact: true })
+            .count()
+        : null,
+      deactivationControls: ownerPage
+        ? await ownerPage
+            .getByRole("button", { name: "Deactivate", exact: true })
+            .count()
+        : null,
+    };
+    await fs.writeFile(
+      path.join(options.artifactDir, "services-browser-failure.json"),
+      JSON.stringify(failure, null, 2) + "\n",
+      { flag: "wx" },
+    );
     throw Error(
       "Owner services browser failed at " +
         stage +

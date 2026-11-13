@@ -5,6 +5,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
+import { assertHostedTarget } from "./hosted-booking-target.mjs";
 
 const exec = promisify(execFile);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -148,6 +149,20 @@ async function directoryHash(folder) {
   await walk(folder);
   return createHash("sha256").update(JSON.stringify(files)).digest("hex");
 }
+export function includeRuntimeBuildEntry(build, source) {
+  // Node 20 fs.cp supplies extended-length Windows paths; normalize both ends
+  // before applying the same cache exclusions used by the runtime hash.
+  const relative = path
+    .relative(path.toNamespacedPath(build), path.toNamespacedPath(source))
+    .replaceAll("\\", "/");
+  assert(
+    !path.isAbsolute(relative) &&
+      relative !== ".." &&
+      !relative.startsWith("../"),
+    "Build copy escaped its source directory",
+  );
+  return !/^(cache|diagnostics)(\/|$)/.test(relative) && relative !== "trace";
+}
 export async function startAccountRuntime({
   state,
   apiUrl,
@@ -155,10 +170,17 @@ export async function startAccountRuntime({
   serviceRoleKey,
   sourceHashes,
   record,
+  hostedTarget,
 }) {
   assert(state.application);
   assert.equal(Boolean(serviceRoleKey), Boolean(state.booking));
-  if (serviceRoleKey) {
+  if (hostedTarget) {
+    assertHostedTarget(hostedTarget, "application");
+    assert.equal(apiUrl, hostedTarget.apiUrl);
+    assert(anonKey === hostedTarget.credentials.publishableKey);
+    assert(serviceRoleKey === hostedTarget.credentials.secretKey);
+    assert.equal(state.ports[5], 3000);
+  } else if (serviceRoleKey) {
     const target = new URL(apiUrl);
     assert.equal(target.origin, `http://127.0.0.1:${state.ports[1]}`);
     assert.equal(
@@ -176,7 +198,15 @@ export async function startAccountRuntime({
     ),
   ))
     assert(
-      (await fs.stat(path.join(root, file))).mtimeMs <= builtAt,
+      // A tracked deletion changes its parent directory's modification time.
+      // Require that change to predate the build as well as every present file.
+      (
+        await fs.stat(
+          sourceHashes[file] === null
+            ? path.dirname(path.join(root, file))
+            : path.join(root, file),
+        )
+      ).mtimeMs <= builtAt,
       "The production build predates an application input; build again before acceptance",
     );
   const manifest = JSON.parse(
@@ -188,10 +218,7 @@ export async function startAccountRuntime({
   await fs.mkdir(appdir);
   await fs.cp(build, path.join(appdir, ".next"), {
     recursive: true,
-    filter: (source) =>
-      !/^(cache|diagnostics)(\/|$)/.test(
-        path.relative(build, source).replaceAll("\\", "/"),
-      ) && path.relative(build, source) !== "trace",
+    filter: (source) => includeRuntimeBuildEntry(build, source),
   });
   assert.equal(await directoryHash(path.join(appdir, ".next")), buildHash);
   try {
@@ -213,7 +240,7 @@ export async function startAccountRuntime({
   const child = fork(serverFile, [state.project, nonce], {
     cwd: appdir,
     env: appEnv,
-    execArgv: [],
+    execArgv: hostedTarget ? ["--experimental-websocket"] : [],
     windowsHide: true,
     silent: true,
   });
@@ -223,6 +250,7 @@ export async function startAccountRuntime({
   let output = "";
   let outputOverflow = false;
   let requestErrors = 0;
+  const transportErrors = [];
   for (const stream of [child.stdout, child.stderr])
     stream.on("data", (chunk) => {
       if (output.length + chunk.length > 2_000_000) outputOverflow = true;
@@ -231,6 +259,18 @@ export async function startAccountRuntime({
   child.on("message", (message) => {
     if (message?.nonce === nonce && message.type === "request-error")
       requestErrors++;
+    if (
+      message?.nonce === nonce &&
+      message.type === "transport-error" &&
+      transportErrors.length < 64
+    )
+      transportErrors.push({
+        code: message.code,
+        socketAgeMs: message.socketAgeMs,
+        requestAgeMs: message.requestAgeMs,
+        requestComplete: message.requestComplete,
+        forwarded: message.forwarded,
+      });
   });
   let exited;
   const exit = new Promise((resolve) =>
@@ -316,6 +356,15 @@ export async function startAccountRuntime({
         ...identity,
         status: "stopped",
         exit: exited,
+        transportErrors,
+        forwardingFailures: (
+          output.match(/failed to forward action response/g) ?? []
+        ).length,
+        diagnosticCodes: [
+          ...new Set(
+            output.match(/\b(?:UND_ERR|ERR_HTTP|ECONN)[A-Z_0-9]*\b/g) ?? [],
+          ),
+        ],
         at: new Date().toISOString(),
         buildHash,
       });
@@ -389,12 +438,14 @@ export async function startAccountRuntime({
       port: state.ports[5],
       config,
       booking: Boolean(state.booking),
+      hostedManifest: hostedTarget?.manifest,
       settings: {
         MAW3ADY_APP_ORIGIN: appUrl,
         MAW3ADY_SUPABASE_URL: apiUrl,
         MAW3ADY_SUPABASE_ANON_KEY: anonKey,
         MAW3ADY_AUTH_SECRET: randomBytes(32).toString("base64url"),
-        MAW3ADY_LOCAL_AUTH: "true",
+        MAW3ADY_LOCAL_AUTH: hostedTarget ? "false" : "true",
+        ...(hostedTarget ? { MAW3ADY_HOSTED_DEVELOPMENT: "true" } : {}),
         ...(serviceRoleKey
           ? { MAW3ADY_SUPABASE_SERVICE_ROLE_KEY: serviceRoleKey }
           : {}),

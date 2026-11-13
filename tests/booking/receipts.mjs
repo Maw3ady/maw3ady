@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { waitForDatabaseDeadline } from "../../scripts/acceptance-deadline.mjs";
 import { setupGenuine } from "./genuine-fixtures.mjs";
 import { openFixtures } from "./database.mjs";
 import { receiptFiles, receiptPdfAtSize } from "./receipt-files.mjs";
@@ -26,6 +27,7 @@ export async function run(options) {
   const g = await setupGenuine(options, { deposit: true });
   const h = receiptHarness(options, g),
     { f, owner, customer, reviewer, context: c } = g;
+  let primaryFailure = false;
   const checks = [],
     assets = [],
     temporaryObjects = new Set(),
@@ -820,11 +822,18 @@ export async function run(options) {
       timing.payment_deadline.getTime(),
     );
     assert(timing.expires_at - timing.reserved_at <= 15 * 60000);
-    const wait = timing.expires_at.getTime() - Date.now() + 50;
-    if (wait > 0)
-      await new Promise((resolve) =>
-        setTimeout(resolve, Math.min(wait, 15000)),
-      );
+    await waitForDatabaseDeadline(
+      async () =>
+        Number(
+          (
+            await f.db.query(
+              "select extract(epoch from expires_at-clock_timestamp())*1000+50 remaining_ms from maw3ady_private.booking_receipt_assets where id=$1",
+              [expiration.asset_id],
+            )
+          ).rows[0].remaining_ms,
+        ),
+      15000,
+    );
     h.denied(
       await h.finalize(raceCustomer, expiration, files[0]),
       409,
@@ -968,12 +977,13 @@ export async function run(options) {
     // Fixture-only aging of this newly abandoned reservation: no change to a
     // finalized/history object and no production clock override.
     async function age(hours) {
-      await h.fixture((db) =>
+      const aged = await h.fixture((db) =>
         db.query(
-          "update maw3ady_private.booking_receipt_assets set reserved_at=clock_timestamp()-make_interval(hours=>$2)-interval '15 minutes',expires_at=clock_timestamp()-make_interval(hours=>$2),ended_at=clock_timestamp()-make_interval(hours=>$2) where id=$1 and state='abandoned'",
+          "update maw3ady_private.booking_receipt_assets set reserved_at=statement_timestamp()-make_interval(hours=>$2)-interval '15 minutes',expires_at=statement_timestamp()-make_interval(hours=>$2),ended_at=statement_timestamp()-make_interval(hours=>$2) where id=$1 and state='abandoned' returning expires_at-reserved_at=interval '15 minutes' exact_interval,ended_at=expires_at same_end",
           [orphan.asset_id, hours],
         ),
       );
+      assert.deepEqual(aged.rows, [{ exact_interval: true, same_end: true }]);
     }
     await age(23);
     assert.deepEqual(
@@ -1262,13 +1272,18 @@ export async function run(options) {
     );
 
     stage = "original signed URL expiry";
-    while (Date.now() < revokedUrl.claims.exp * 1000 + 1200)
-      await new Promise((resolve) =>
-        setTimeout(
-          resolve,
-          Math.min(1000, revokedUrl.claims.exp * 1000 + 1200 - Date.now()),
+    await waitForDatabaseDeadline(
+      async () =>
+        Number(
+          (
+            await f.db.query(
+              "select ($1-extract(epoch from clock_timestamp()))*1000+1200 remaining_ms",
+              [revokedUrl.claims.exp],
+            )
+          ).rows[0].remaining_ms,
         ),
-      );
+      65000,
+    );
     const expiredUrl = await fetch(revokedUrl.location, {
       redirect: "error",
       signal: AbortSignal.timeout(10000),
@@ -1309,6 +1324,7 @@ export async function run(options) {
       at: new Date().toISOString(),
     };
   } catch (error) {
+    primaryFailure = true;
     const secrets = [...f.secrets, ...(second?.f.secrets ?? [])].filter(
       Boolean,
     );
@@ -1333,19 +1349,39 @@ export async function run(options) {
     );
     throw new Error(`Receipt acceptance failed at ${stage}: ${safe}`);
   } finally {
-    for (const key of temporaryObjects) await h.remove(key);
-    await Promise.allSettled(
-      connections.map(async (db) => {
-        await db.query("rollback");
-        await db.end();
-      }),
+    const cleanupFailures = [];
+    const finish = async (label, action) => {
+      try {
+        await action();
+      } catch {
+        cleanupFailures.push(label);
+      }
+    };
+    for (const key of temporaryObjects)
+      await finish("owned object removal", () => h.remove(key));
+    for (const db of connections) {
+      await finish("connection rollback", () => db.query("rollback"));
+      await finish("connection close", () => db.end());
+    }
+    if (historical)
+      await finish("historical fixture close", () => historical.close());
+    if (second)
+      await finish("second actor connection close", () => second.f.db.end());
+    await finish("main fixture connection close", () => f.db.end());
+    await finish("diagnostic leak check", async () =>
+      options.assertCleanDiagnostics([
+        ...f.secrets,
+        ...(second?.f.secrets ?? []),
+      ]),
     );
-    if (historical) await historical.close();
-    if (second) await second.f.db.end();
-    await f.db.end();
-    options.assertCleanDiagnostics([
-      ...f.secrets,
-      ...(second?.f.secrets ?? []),
-    ]);
+    await fs.writeFile(
+      path.join(options.artifactDir, "receipt-cleanup.json"),
+      JSON.stringify({ primaryFailure, cleanupFailures }),
+      { flag: "wx" },
+    );
+    if (cleanupFailures.length && !primaryFailure)
+      throw new Error(
+        "Receipt cleanup incomplete; exact owned cleanup evidence retained",
+      );
   }
 }

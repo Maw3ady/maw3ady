@@ -575,3 +575,12 @@ three failed gates, and prepares a provider-support package plus one unapproved
 hosted proposal. Product/SQL/dependencies and business/concurrency assertions are
 unchanged. Persistent migration21 and its receipt-role grant are verified absent
 by read-only provider checks; temporary verification was never deployment there.
+
+The separate diagnostic-only adapter now runs independent reconstruction/type/
+privilege/read checks before one selected booking mutation, then durably stops
+and retains any committed fault until ownership-verified project disposal. It
+records paused jobs as not restored and prohibits automatic recovery or a second
+attempt on that target. Offline checks cover the actual lane, interruption,
+owned child commands and cleanup boundaries. No hosted execution or product fix
+is claimed. Provider drain is required before future fault removal/recovery/
+terminal no-write acceptance, not before independent reconstruction/diagnostics.

@@ -7,6 +7,8 @@ export const persistentProject = "jaqeqcybxbknzmnlvfhu";
 export const isolatedProject = "twfstqbwffpmdelckyvy";
 export const acceptanceOrganization = "uvgllpppsdewybxirula";
 const authorized = new WeakSet();
+const diagnosticTargets = new WeakSet();
+const quarantinedTargets = new WeakSet();
 const connections = new WeakMap();
 const digest = (value) => createHash("sha256").update(value).digest("hex");
 const operations = ["migrate", "fixtures", "application", "storage-cleanup"];
@@ -14,6 +16,109 @@ const operations = ["migrate", "fixtures", "application", "storage-cleanup"];
 // This module has no environment discovery, network access, or default target.
 // An explicit provisioner receipt and separate credentials are always required.
 export function authorizeHostedTarget(manifest, credentials, now = Date.now()) {
+  return authorizeExactTarget(
+    manifest,
+    credentials,
+    {
+      projectRef: isolatedProject,
+      projectName: "maw3ady-booking-acceptance-20261112",
+    },
+    now,
+  );
+}
+
+// A separate, explicit creation/approval binding; never an environment override
+// for the legacy acceptance target. This capability is diagnostic-only.
+export function authorizeDiagnosticTarget(
+  manifest,
+  credentials,
+  approval,
+  now = Date.now(),
+) {
+  return diagnosticTarget(manifest, credentials, approval, now, false);
+}
+
+export function authorizeDiagnosticDisposal(
+  manifest,
+  credentials,
+  approval,
+  now = Date.now(),
+) {
+  return diagnosticTarget(manifest, credentials, approval, now, true);
+}
+
+function diagnosticTarget(manifest, credentials, approval, now, disposal) {
+  assert.equal(approval?.purpose, "maw3ady-managed-http-diagnostic");
+  assert.equal(
+    approval.approved,
+    true,
+    "New project and spending approval required",
+  );
+  assert.equal(approval.projectName, "maw3ady-http-diagnostic-20261113");
+  assert.equal(approval.organizationId, acceptanceOrganization);
+  assert.equal(approval.region, "eu-west-1");
+  assert.equal(approval.selectedMutation, "booking-command");
+  assert.equal(approval.maximumCostUsd, 1);
+  assert.equal(approval.quotedMonthlyComputeUsd, 10);
+  assert.equal(approval.disposeAfterAttempt, true);
+  assert.match(approval.candidateFingerprint ?? "", /^[a-f0-9]{64}$/);
+  assert.equal(manifest.nonce, approval.nonce);
+  assert.notEqual(
+    manifest.projectRef,
+    isolatedProject,
+    "Deleted target cannot be reused",
+  );
+  const approved = Date.parse(approval.approvedAt),
+    created = Date.parse(manifest.createdAt),
+    expires = Date.parse(manifest.expiresAt),
+    createBy = Date.parse(approval.createBy);
+  assert(Number.isFinite(approved) && approved <= created && created <= now);
+  assert(
+    Number.isFinite(createBy) &&
+      created <= createBy &&
+      createBy <= Date.parse("2026-11-15T18:00:00Z"),
+  );
+  assert.equal(
+    expires,
+    created + 4 * 60 * 60 * 1000,
+    "Fixed four-hour creation-bound deadline required",
+  );
+  assert(
+    disposal || now < created + 3 * 60 * 60 * 1000,
+    "Diagnostic work cutoff reached",
+  );
+  const target = authorizeExactTarget(
+    manifest,
+    credentials,
+    {
+      projectRef: manifest.projectRef,
+      projectName: approval.projectName,
+      workExpires: created + 3 * 60 * 60 * 1000,
+      disposal,
+    },
+    now,
+  );
+  diagnosticTargets.add(target);
+  if (disposal) quarantinedTargets.add(target);
+  return target;
+}
+
+export function assertDiagnosticTarget(target) {
+  assert(
+    authorized.has(target) && diagnosticTargets.has(target),
+    "Diagnostic-only capability required",
+  );
+  assert.notEqual(target.manifest.projectRef, persistentProject);
+  assert.notEqual(target.manifest.projectRef, isolatedProject);
+  return target;
+}
+
+export function quarantineDiagnosticTarget(target) {
+  assertDiagnosticTarget(target);
+  quarantinedTargets.add(target);
+}
+
+function authorizeExactTarget(manifest, credentials, identity, now) {
   assert(manifest?.version === 1, "Hosted acceptance manifest required");
   assert.equal(manifest.purpose, "maw3ady-hosted-booking-acceptance");
   assert.equal(
@@ -29,11 +134,11 @@ export function authorizeHostedTarget(manifest, credentials, now = Date.now()) {
   );
   assert.equal(
     manifest.projectRef,
-    isolatedProject,
+    identity.projectRef,
     "Only the exact approved isolated project is allowed",
   );
   assert.equal(manifest.organizationId, acceptanceOrganization);
-  assert.equal(manifest.projectName, "maw3ady-booking-acceptance-20261112");
+  assert.equal(manifest.projectName, identity.projectName);
   assert.equal(manifest.region, "eu-west-1");
   assert.equal(manifest.kind, "fresh-project");
   assert.match(manifest.nonce ?? "", /^[a-f0-9]{48}$/);
@@ -42,7 +147,9 @@ export function authorizeHostedTarget(manifest, credentials, now = Date.now()) {
     expires = Date.parse(manifest.expiresAt);
   assert(Number.isFinite(created) && Number.isFinite(expires));
   assert(
-    created <= now && now < expires && expires - created <= 86400000,
+    created <= now &&
+      (identity.disposal || now < expires) &&
+      expires - created <= 86400000,
     "Acceptance approval expired or invalid",
   );
   const apiUrl = `https://${manifest.projectRef}.supabase.co`;
@@ -116,7 +223,7 @@ export function authorizeHostedTarget(manifest, credentials, now = Date.now()) {
     credentials: Object.freeze({ ...credentials }),
     apiUrl,
     appUrl: "http://127.0.0.1:3000",
-    expires,
+    expires: identity.workExpires ?? expires,
   });
   authorized.add(target);
   return target;
@@ -128,6 +235,10 @@ export function assertHostedTarget(
   now = Date.now(),
 ) {
   assert(authorized.has(target), "Guarded isolated target capability required");
+  assert(
+    !quarantinedTargets.has(target),
+    "Diagnostic target quarantined: disposal only",
+  );
   assert.notEqual(target.manifest.projectRef, persistentProject);
   assert(operations.includes(operation), "Unknown acceptance operation");
   assert(now < target.expires, "Acceptance approval expired");
@@ -168,6 +279,9 @@ export function databaseOptions(target) {
         : {}),
     },
     connectionTimeoutMillis: 15000,
+    // Diagnostic orchestration bound only. This is not a PostgreSQL statement
+    // deadline or rollback certificate; timed-out work goes to disposal.
+    ...(diagnosticTargets.has(target) ? { query_timeout: 180000 } : {}),
     application_name:
       "maw3ady-acceptance-" + target.manifest.nonce.slice(0, 12),
   };
@@ -176,9 +290,27 @@ export function databaseOptions(target) {
 export function guardedConnect(target, makeClient) {
   assertHostedTarget(target);
   const failures = [];
+  const owned = new Set();
   const connect = async () => {
     assertHostedTarget(target);
     const client = makeClient(databaseOptions(target));
+    if (diagnosticTargets.has(target)) {
+      assert.equal(
+        typeof client.end,
+        "function",
+        "Owned SQL completion required",
+      );
+      const end = client.end.bind(client);
+      let ending;
+      owned.add(client);
+      client.end = () =>
+        (ending ??= Promise.resolve()
+          .then(end)
+          .then((result) => {
+            owned.delete(client);
+            return result;
+          }));
+    }
     // pg emits idle-socket failures outside query promises. Retain a sanitized
     // failure instead of crashing the process and bypassing owned cleanup.
     client.on?.("error", (error) => {
@@ -203,6 +335,15 @@ export function guardedConnect(target, makeClient) {
   connect.failures = () => failures.map((failure) => ({ ...failure }));
   connect.assertHealthy = () =>
     assert.equal(failures.length, 0, "Hosted SQL connection failure retained");
+  connect.closeOwned = async () => {
+    const results = await Promise.allSettled(
+      [...owned].map((client) => client.end()),
+    );
+    assert(
+      results.every((r) => r.status === "fulfilled") && owned.size === 0,
+      "Owned SQL connections did not close",
+    );
+  };
   connections.set(connect, target);
   return connect;
 }

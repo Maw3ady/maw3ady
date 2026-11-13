@@ -968,3 +968,11 @@ or public launch occurred. The already-authorized private `origin/main` commit/
 push is verified separately after this documentation freeze, with exact candidate
 and staged blobs, full reachable-history/candidate secret and artifact checks,
 and final remote HEAD verification; the report does not preclaim publication.
+
+The subsequent [diagnostic-only proposal](MANAGED_HTTP_DEADLINES.md) preserves
+this entire lane ledger and all three failures. It separates fresh21/types/
+privileges/read observations from uncertain-mutation recovery, and proposes one
+selected booking mutation last with no fault removal/recovery on that target.
+Provider drain remains necessary for terminal no-write acceptance, not for the
+independent diagnostics. This adapter has only offline evidence; no new project,
+hosted pass, persistent migration or delivery/staging acceptance is claimed.

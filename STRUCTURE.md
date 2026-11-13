@@ -550,3 +550,14 @@ is explicitly not a completion receipt. No repair or new trace framework exists.
 - `.supabase/managed-http-deadlines-20261113-01/`: ignored checkpoint-source
   diagnostic reproduction, read-only persistent verification, local quality and
   review/publication receipts; prior closeout evidence remains immutable.
+- `scripts/test-hosted-diagnostic.mjs` and `hosted-diagnostic-control.mjs`: separate
+  independent-first/one-terminal-mutation entry point, durable target/child-command
+  receipts, quarantine, sanitized retention and exact-project disposal/reconciliation.
+- `tests/booking/managed-diagnostic.mjs` and `deadline-assertions.mjs`: actual
+  read/booking diagnostic lane and original shared response/timing predicates;
+  no fault removal, exact-key recovery or terminal no-write claim on this path.
+- `tests/hosted-booking/diagnostic.test.ts` and `diagnostic.selftest.mjs`: offline
+  actual-lane, uncertain-outcome, ownership, interruption and disposal regressions.
+- `.supabase/managed-http-diagnostic-20261113-01/`: ignored local checks,
+  independent review, exact candidate and source-publication receipts for this
+  diagnostic-only continuation; no paid target was provisioned.

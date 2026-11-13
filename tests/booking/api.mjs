@@ -4,6 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { setupGenuine } from "./genuine-fixtures.mjs";
 import { ok } from "../services/api.mjs";
+import { assertDeadlineResponse } from "./deadline-assertions.mjs";
 
 export async function run(options, shared) {
   const g = shared ?? (await setupGenuine(options));
@@ -883,11 +884,7 @@ export async function run(options, shared) {
       await waitForBlock(pid);
       const response = await waiting,
         elapsed = Date.now() - began;
-      expected(response, 503, "temporarily_unavailable");
-      assert(
-        elapsed >= 4200 && elapsed < 8500,
-        `Read timer elapsed ${elapsed}ms`,
-      );
+      assertDeadlineResponse(response, elapsed, "read");
       checks.push(
         `actual PostgREST read statement_timeout cancels an observed relation-lock wait (${elapsed}ms)`,
       );
@@ -929,11 +926,7 @@ export async function run(options, shared) {
           c.date,
         ),
         elapsed = Date.now() - began;
-      expected(response, 503, "temporarily_unavailable");
-      assert(
-        elapsed >= 9000 && elapsed < 14000,
-        `Mutation timer elapsed ${elapsed}ms`,
-      );
+      assertDeadlineResponse(response, elapsed, "mutation");
       assert.deepEqual(await state(), unchanged);
       checks.push(
         `actual PostgREST mutation statement_timeout (${elapsed}ms) rolls back appointment/allocations/snapshot/receipt/history/audit/notification atomically`,

@@ -33,10 +33,15 @@ This checklist is ordered by dependency. Check an item only when implementation 
 - [x] Reproduce missing transport diagnostics offline and retain bounded
   phase/timing/code observations without changing deadlines or retry semantics.
 - [x] Verify persistent migration21/receipt grant is absent using read-only queries.
+- [x] Prepare/offline-test a separate diagnostic-only stop path, including actual
+  booking fault retention, one-use target claim, owned child reconciliation and
+  disposal-only recovery. This is not fresh hosted acceptance or spending approval.
 - [ ] Resolve all three original managed HTTP failures, prove terminal no-write
   and correlated backend drain, and complete fresh21-migration/type/privilege
   verification on a separately authorized disposable target. The
   [concrete proposal](docs/development/MANAGED_HTTP_DEADLINES.md) is not approval.
+  Independent fresh21/types/privileges/read diagnostics can precede provider
+  drain support. Fault removal, recovery and terminal no-write claims cannot.
 
 - [ ] Scope and acceptance criteria are explicit.
 - [ ] Source conflicts were checked against the readiness addendum.

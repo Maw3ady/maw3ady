@@ -1134,3 +1134,41 @@ Exact-checkpoint offline reproduction demonstrates three diagnostic-loss cases. 
 Focused checks pass 8 files/67 tests. Full suite passes 62 files/363 tests with the prior two-worker scheduling; lint, typecheck, formatting and production build pass. Preserve focused01's six unrelated Realtime test-construction failures and two default-worker full runs' existing 5,000ms UI-focus timeout (362 passes each). No watchdog/business assertion/race concurrency changed. The default-worker sensitivity remains unresolved.
 
 The provider-support package and one approval-only hosted proposal are in docs/development/MANAGED_HTTP_DEADLINES.md; exact 392-input/migration hashes are in MANAGED_HTTP_CANDIDATE.json. No support message or hosted run was sent/executed. Fresh 21 reconstruction/types/privileges, managed deadlines/no-write, actual email delivery and staging remain pending. Git publication status is recorded separately in the ignored closeout; this entry is not a claim that those runtime gates passed.
+
+
+## 2026-11-13 ? Diagnostic-only managed HTTP continuation
+
+- Continued from full local/remote `1b25610e5165141b5d7d0938607320556992522f`;
+  preserved all2,096 original and84 subsequent retained evidence hashes. No new
+  hosted project, persistent mutation, provider message, Docker/WSL work or
+  deployment occurred. The earlier temporary project remains deleted.
+- Prepared a separate executable adapter: independent fresh21/types/receipt
+  privileges/readiness/read diagnostics first, one selected booking mutation
+  last. Every dispatch terminates the attempt; retain any committed fault and
+  paused jobs until exact-project disposal. No automatic fault removal/recovery,
+  terminal no-write claim or second target attempt. Hours65 remains unselected.
+- Added explicit approval/creation/candidate binding, durable one-use target
+  claims, child-process intent/PID/settlement reconciliation, unstarted disposal,
+  sanitized retention and ownership-verified one-use DELETE with read-only
+  reconciliation. No paid execution is authorized by this implementation.
+- Offline18 scenario checks and focused4-file/31-test checks pass. Full63-file/
+  364-test suite passes with established maxWorkers=2; lint/typecheck/format/build
+  pass. Independent read-only review closed interruption/cleanup gaps. Preserved
+  a retention-helper KeyError failure and corrected its old manifest key; no old
+  receipt was rewritten. Earlier default-worker/test-setup failures remain intact.
+- Revised `MANAGED_HTTP_DEADLINES.md`: provider drain is required before fault
+  removal, uncertain recovery and terminal no-write acceptance, not independent
+  reconstruction or bounded diagnostics. Provider-support package is ready for
+  user review but unsent. Frozen candidate:398 inputs,11 changed executable inputs,
+  all21 unchanged migrations, fingerprint
+  `a6495a1afe500ebb73cc7dc47fd9185b9be40b495ad6eeecc7c544ae7c1cf8d6`.
+- Proposed one new Micro diagnostic target: current provider quote$10/month,
+  conservative four-hour compute estimate$0.0672, proposed$1 total cap, creation
+  approval usable by2026-11-15T18:00Z, work cutoffT+3h/hard deletion deadlineT+4h.
+  Retain before deletion; no authorization extension or uncertain create/delete
+  replay. Approval remains pending. The exact manifest, scope and cleanup are in
+  the proposal; private checkpoint/push receipts are retained separately.
+- All three original hosted gates remain failed/open. No product/SQL cause or fix
+  is established. Fresh21 verification, terminal no-write/full recovery, real
+  email delivery and staging remain unexecuted/pending. Persistent migration21
+  was absent at the preceding read-only check and has not been applied here.

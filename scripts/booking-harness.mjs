@@ -30,7 +30,12 @@ const bookingJobs = new Map([
 ]);
 // Only the three jobs installed by this milestone on the already owned target
 // pause for deterministic deadline fixtures. Preserve every other job exactly.
-export async function withPausedBookingJobs(connect, action, record) {
+export async function withPausedBookingJobs(
+  connect,
+  action,
+  record,
+  { retainPausedUntilDisposal = false } = {},
+) {
   let db = await connect();
   const read = async () =>
     (
@@ -85,7 +90,15 @@ export async function withPausedBookingJobs(connect, action, record) {
     return await action();
   } finally {
     try {
-      if (paused) {
+      if (paused && retainPausedUntilDisposal) {
+        // Diagnostic-only targets are disposed, never reused. Resuming workers
+        // after an uncertain mutation could introduce dependent effects.
+        await record({
+          original,
+          restored: false,
+          disposition: "paused_until_disposal",
+        });
+      } else if (paused) {
         let current,
           cleanupConnectionReplaced = false;
         try {

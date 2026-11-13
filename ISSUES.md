@@ -65,6 +65,21 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   `jaqeqcybxbknzmnlvfhu` still has20 migrations and lacks migration21 and its
   receipt-role EXECUTE grant. No persistent mutation or replacement provisioning
   was performed. A client abort is not rollback/drain proof.
+- **Diagnostic-only continuation:** A separately guarded, offline-tested adapter
+  performs independent reconstruction/type/privilege/read checks before one
+  selected booking mutation. Every selected dispatch terminates the attempt;
+  the committed fault and paused jobs remain until exact-project disposal.
+  Durable target/child-command receipts prevent workload re-entry and unsafe
+  interruption cleanup. There is no product fix, paid approval or new hosted
+  result. Provider-correlated drain remains necessary before fault removal,
+  exact-key recovery and terminal no-write acceptance; it is not a prerequisite
+  for independent reconstruction or bounded read diagnostics. Hours65 is not
+  promised on this proposed target.
+- **Diagnostic adapter local gates:**18 explicit offline scenarios,4 focused files/
+  31 tests and63 files/364 tests with the established two-worker setting pass,
+  as do lint/typecheck/format/build. Independent review closed child-process
+  ownership and unstarted-disposal gaps. Historical failures below remain
+  preserved; no hosted failure has been resolved by these local checks.
 - **Local verification qualification:** Full363-test/62-file regression passes
   with the checkpoint's existing `--maxWorkers=2` setting; lint, typecheck,
   formatting and build pass. Two default-worker runs each retain the existing

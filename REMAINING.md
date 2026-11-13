@@ -215,6 +215,12 @@ distinguishes source-bound passed components, failed gates and pending delivery.
    separate. Review the [provider package and bounded hosted proposal](docs/development/MANAGED_HTTP_DEADLINES.md)
    before authorizing any new target. Offline diagnostics do not resolve these
    managed failures or prove terminal no-write/backend drain.
+   The reviewed diagnostic-only adapter permits independent reconstruction/types/
+   privileges/read diagnostics first and one selected booking mutation last;
+   its result always ends the attempt. Hours65 and full acceptance are outside
+   that proposed run. A separate new-project approval is still required. Provider
+   drain must precede fault removal/recovery/terminal no-write claims, not the
+   independent checks. The support package is ready but has not been sent.
 2. Obtain separately authorized fresh 21-file reconstruction and staging migration
    rehearsal. The original 20-file reconstruction plus additive grant/role checks
    are passed evidence, not a fresh complete reset. No Docker reset or replacement

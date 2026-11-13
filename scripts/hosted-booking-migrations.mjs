@@ -11,6 +11,7 @@ import {
 } from "./hosted-booking-target.mjs";
 import { bookingMigrations } from "./booking-harness.mjs";
 import { compareHostedTypes } from "./hosted-booking-types.mjs";
+import { executeOwnedCommand } from "./hosted-diagnostic-control.mjs";
 
 const exec = promisify(execFile),
   require = createRequire(import.meta.url);
@@ -28,11 +29,22 @@ export async function migrateHostedBooking({
   root,
   directory,
   record,
+  metadataOnly = false,
+  processRecord,
 }) {
   assertHostedTarget(target, "migrate");
   assertHostedConnect(target, connect);
+  const ownedExec = (file, args, options) =>
+    processRecord
+      ? executeOwnedCommand(file, args, options, processRecord)
+      : exec(file, args, options);
   assert.equal(
-    (await exec(cli, ["--version"], { windowsHide: true })).stdout.trim(),
+    (
+      await ownedExec(cli, ["--version"], {
+        windowsHide: true,
+        timeout: 180000,
+      })
+    ).stdout.trim(),
     "2.110.0",
   );
   const workdir = path.join(directory, "migration-workdir");
@@ -97,7 +109,7 @@ export async function migrateHostedBooking({
       };
     await record(receipt);
     try {
-      const result = await exec(cli, [...args, "--workdir", workdir], {
+      const result = await ownedExec(cli, [...args, "--workdir", workdir], {
         env,
         windowsHide: true,
         timeout: 180000,
@@ -105,7 +117,13 @@ export async function migrateHostedBooking({
       });
       await fs.writeFile(
         path.join(directory, `cli-${id}.txt`),
-        redact(result.stdout + result.stderr),
+        metadataOnly
+          ? JSON.stringify({
+              label,
+              exit: 0,
+              outputSha256: hash(result.stdout + result.stderr),
+            })
+          : redact(result.stdout + result.stderr),
         { flag: "wx" },
       );
       await record({
@@ -118,7 +136,15 @@ export async function migrateHostedBooking({
     } catch (error) {
       await fs.writeFile(
         path.join(directory, `cli-${id}.txt`),
-        redact(String(error.stdout ?? "") + String(error.stderr ?? "")),
+        metadataOnly
+          ? JSON.stringify({
+              label,
+              exit: Number.isInteger(error.code) ? error.code : null,
+              outputSha256: hash(
+                String(error.stdout ?? "") + String(error.stderr ?? ""),
+              ),
+            })
+          : redact(String(error.stdout ?? "") + String(error.stderr ?? "")),
         { flag: "wx" },
       );
       await record({
@@ -148,11 +174,12 @@ export async function migrateHostedBooking({
     await record({ phase: "fresh-baseline", baseline });
     for (const file of bookingMigrations) {
       const source = (
-        await exec("git", ["show", `HEAD:supabase/migrations/${file}`], {
+        await ownedExec("git", ["show", `HEAD:supabase/migrations/${file}`], {
           cwd: root,
           encoding: "buffer",
           windowsHide: true,
           maxBuffer: 5_000_000,
+          timeout: 180000,
         })
       ).stdout;
       const worktree = await fs.readFile(
@@ -176,7 +203,9 @@ export async function migrateHostedBooking({
           failure = {
             code: error.code,
             position: error.position,
-            message: redact(error.message),
+            message: metadataOnly
+              ? "Migration rollback probe error"
+              : redact(error.message),
           };
         } finally {
           await db.query("rollback");

@@ -19,6 +19,20 @@ export function authorizeHostedTarget(
   credentials: unknown,
   now?: number,
 ): HostedTarget;
+export function authorizeDiagnosticTarget(
+  manifest: unknown,
+  credentials: unknown,
+  approval: unknown,
+  now?: number,
+): HostedTarget;
+export function authorizeDiagnosticDisposal(
+  manifest: unknown,
+  credentials: unknown,
+  approval: unknown,
+  now?: number,
+): HostedTarget;
+export function assertDiagnosticTarget(target: unknown): HostedTarget;
+export function quarantineDiagnosticTarget(target: unknown): void;
 export function assertHostedTarget(
   target: unknown,
   operation?: string,
@@ -47,6 +61,7 @@ export interface HostedConnect {
   (): Promise<FixtureClient>;
   failures(): { code: string | null; message: string }[];
   assertHealthy(): void;
+  closeOwned(): Promise<void>;
 }
 export function databaseOptions(target: unknown): DatabaseOptions;
 export function guardedConnect(

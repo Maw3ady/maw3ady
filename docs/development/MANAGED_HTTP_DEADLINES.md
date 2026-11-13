@@ -1,9 +1,10 @@
 # Managed HTTP deadline investigation and verification proposal
 
-Status: offline diagnostics improved; **all three hosted failures remain open**.
-No product, SQL, dependency, watchdog, error-contract, authorization, retry or
-concurrency rule changes. This is a review package, not provisioning approval or
-a claim that the integrated booking milestone passes.
+Status: diagnostic-only adapter prepared; **all three hosted failures remain open**.
+No product/SQL fix is established. Original database/client deadlines, error
+contracts, authorization, exact retries, atomicity and concurrency assertions
+remain unchanged. This proposal does not authorize provisioning or claim that
+the integrated booking milestone passes.
 
 ## Starting state and preservation
 
@@ -20,7 +21,15 @@ The previous temporary project `twfstqbwffpmdelckyvy` was deleted. Its former
 approval cannot authorize a replacement. No project was created or modified in
 this investigation, and Docker/WSL maintenance was not resumed.
 
-Read-only provider verification of protected `jaqeqcybxbknzmnlvfhu` found exactly
+The diagnostic-only follow-up starts from freshly verified full local/remote
+`1b25610e5165141b5d7d0938607320556992522f`, with a clean index/worktree and no owned
+acceptance process or application listener. All 2,096 original retained files
+and the previous follow-up's 84 retained files still match their hashes. New
+evidence belongs to `.supabase/managed-http-diagnostic-20261113-01/`; neither
+historical evidence directory is rewritten.
+
+Read-only provider verification on 2026-11-13 in the preceding checkpoint of
+protected `jaqeqcybxbknzmnlvfhu` found exactly
 20 migration records, latest `20261102172647`. Migration `20261113014500` is
 **absent**. Effective EXECUTE on
 `maw3ady_private.service_text(text,integer,integer)` is false for
@@ -131,152 +140,274 @@ with default worker scheduling each retain one existing 5,000ms availability
 focus timeout and 362 passes; that scheduling sensitivity is unresolved, not
 silently relabelled. No assertion, watchdog or business-race concurrency changed.
 
-Independent read-only review corrected stale diagnostic stage/request attribution
-and identified the missing provider-drain adapter prerequisite in the proposal.
-Both corrections are reflected here. No product/SQL root-cause correction was
-established. The candidate manifest pins 392 non-Markdown inputs, including all
-21 migrations and unchanged hosted Auth configuration; canonical Git blob IDs
-are separate from raw Windows worktree hashes. Future byte changes require a new
-manifest, never silent normalization.
+The previous independent review identified a valid provider-drain concern before
+fault removal, exact-key recovery or terminal no-write acceptance. Its blanket
+stop before independent reconstruction/diagnostics is superseded by this narrower
+path. No provider-drain capability is required to reconstruct an independent
+fresh database, compare generated types, verify receipt-role privileges or collect
+bounded read observations. Provider answers remain necessary before designing a
+safe recovery/terminal-acceptance run on an uncertain mutation target.
 
-## Provider-support package — review only, not sent
+## Executable diagnostic-only path
 
-Provide the three-case table, exact request paths, upstream-version qualification,
-single-fetch probe window/request ID, selected sanitized code/status/timing
-observations, and candidate fingerprint. Exclude credentials, cookies, JWTs,
-request bodies, HTML, personal data, full SQL text and database dumps.
+`scripts/test-hosted-diagnostic.mjs` is a separate entry point. It never imports
+or invokes the full booking/hours API lanes, their automatic fault removal,
+exact-key recovery, cancellation or later browser/receipt/scheduler acceptance.
+The legacy full-acceptance runner still accepts only its deleted exact target;
+this proposal does not make that runner usable on a replacement.
 
-Ask the provider to establish independently:
+The diagnostic guard requires a new explicit approval and a creation receipt,
+matching project/organization/region/nonce, credential fingerprints, verified TLS,
+fixed expiry and exact candidate fingerprint. It denies both the protected and
+deleted references. There is no environment-variable target override. A durable
+exclusive registry under `.supabase/managed-diagnostic-targets/<ref>.jsonl` consumes
+the target before workload starts. Another process, nonce or output directory
+cannot start a second attempt, including after a truncated receipt. Disposal is
+the only supported re-entry.
 
-1. Which gateway/PostgREST component executed the read RPC repeatedly for the
-   one probe request; whether503/Retry-After causes POST redispatch; the exact
-   policy, maximum attempts and relevant supported configuration.
-2. Whether PT503 invokes connection/cache recovery in the managed14.18 build and
-   why the original error did not reach this client before PGRST002.
-3. Which request/role/function statement limits are active for each RPC and
-   how client disconnects propagate to active queries and queued attempts.
-4. How to obtain request-correlated attempt and completion metadata without
-   payload/credential logging, including a bounded way to establish backend drain.
+The selected mutation is **booking_command**, using the original request/actor
+scoped, committed receipt-insert trigger with `pg_sleep(12)`. This fault survives
+client/runner shutdown. Retaining it avoids removing the injected condition while
+later managed attempts might exist; the delay itself is not a guarantee of no
+writes if effective database deadlines fail. Every dispatch is terminal, even if
+its response satisfies the original predicate. Before dispatch the adapter
+flushes an intent receipt. After settlement it quarantines the target before any
+further database/HTTP work. It never drops the trigger, retries the mutation,
+compares terminal state or recovers the key. Only local evidence, connection
+closure and exact-project disposal follow.
 
-Do not request a relaxed error contract, larger timer or automatic mutation
-retry. No supported product/SQL fix is established; review this package before
-authorizing the hosted proposal below. Sending it requires explicit permission.
+An observer reads only backend PID, state, wait fields and query age, at most four
+samples/second, 140 samples, 20 rows/sample. Its own SQL has a one-second statement
+limit and 1.5-second client bound. The selected request retains its original
+30-second fetch signal. Diagnostic SQL has a separate 180-second client
+orchestration bound; that is not a database timeout or rollback certificate. No
+SQL/query text, HTTP body, credential, cookie, token or arbitrary exception
+message is logged. Correlated helper metadata retains status/code, request ID,
+UTC start, phase and elapsed time. Idle snapshots, a settled promise, client
+abort, closing a connection and elapsed time are **never backend-drain proof**.
 
-## One proposed hosted verification run — approval required
+The three known booking jobs are paused with their exact baseline retained before
+the genuine fixture/read lane. They remain paused until disposal on this path;
+completion records explicitly say **not restored**. Unrelated jobs are not
+changed. Historical normal-run restoration requirements/results remain intact.
+The default scheduler helper still restores the exact baseline; only this
+explicit disposable diagnostic branch retains the pause. A crash can leave an
+unknown pause state; do not claim restoration from process absence.
 
-**Authorization requested, not granted:** one new disposable **Micro** project in
-the existing organization `uvgllpppsdewybxirula`, region `eu-west-1`, named
-`maw3ady-http-deadlines-20261113`. Never recreate the deleted reference or target
-`jaqeqcybxbknzmnlvfhu`. No plan upgrade, paid add-on, domain, deployment or SMTP
-configuration. The current guard intentionally only accepts the deleted project;
-it must not be used to contact a new one through an override.
+The real lane and control are exercised offline with inert transports/database
+doubles. Tests cover unchanged response/timing boundaries; expected PT503 and
+unexpected responses; timeout/abort/malformed results; an eventual modeled commit
+after abort; evidence-write failure; actual trigger commit with no DROP/recovery;
+positive-read failure before mutation; quarantined SQL/HTTP denial; failed-connect
+closure; scheduler restoration versus retained pause; one-use re-entry denial;
+changed retention/identity/live-owner rejection; child spawn/PID/settlement and
+interrupted-command reconciliation; unstarted disposal without workload; and uncertain DELETE with
+read-only reconciliation rather than a repeated DELETE. These tests do not prove
+provider cancellation, PostgreSQL rollback or any hosted gate.
 
-Candidate inputs are the commit containing this proposal and
-[MANAGED_HTTP_CANDIDATE.json](MANAGED_HTTP_CANDIDATE.json): acceptance-input
-fingerprint, exact changed-input hashes, all 21 ordered migration hashes, generated
-types and lockfile hash. Unchanged files resolve from full checkpoint 907 above.
-Use Node 20.20.2, the installed lockfile, Supabase CLI 2.110.0, genuine fictional
-preconfirmed password/TOTP sessions, UTC storage/Asia-Beirut business time, and
-loopback application only. Record actual PostgreSQL/PostgREST/Auth versions and
-effective request limits; version drift is evidence, never silently substituted.
+Current follow-up validation:18 explicit offline adapter scenarios;4 focused files/
+31 tests;63 files/364 tests with the established `--maxWorkers=2`; lint, typecheck,
+baseline plus changed-input formatting and production build pass. Independent
+read-only review closed child-process ownership, unstarted cleanup and completion
+receipt findings. The frozen manifest pins398 non-Markdown inputs,11 changed
+executable inputs and21 unchanged migrations; fingerprint
+`a6495a1afe500ebb73cc7dc47fd9185b9be40b495ad6eeecc7c544ae7c1cf8d6`.
+The initial retention-helper `KeyError: files` (old manifest uses `evidenceSha256`)
+is retained; the corrected verification rehashed both historical sets unchanged.
+The preceding checkpoint's failed/default-worker runs remain historical failures.
+No live diagnostic, reconstruction, delivery or staging result is added here.
 
-**Stop before approval/provisioning:** this is a bounded proposal, not an
-execution-ready candidate. First establish provider-supported request correlation
-and completion/drain semantics. Then prepare, offline-test and independently
-review a narrow observation/drain/stop adapter wired into the actual failed lanes,
-and freeze a revised candidate. The current booking harness removes the delay
-trigger and attempts exact-key recovery after a failed deadline; it cannot
-enforce the stronger drain prerequisite below. No such adapter is prepared or
-approved here. If the provider cannot establish the required semantics, retain
-this support package and do not provision or repeat acceptance. These missing
-inputs cannot be silently filled during a paid run.
+## Provider-support package ? ready for user review, not sent
 
-The additional target-binding follow-up is an explicit reviewed change to
-the guard's exact isolated reference/name and matching offline fixtures, using
-the single creation receipt and new four-hour expiry. Keep the persistent deny,
-organization/region/TLS/credential fingerprints and operation restrictions intact.
-Re-run target checks and retain the exact binding diff/new full input manifest
-before any database/application traffic. This future binding is **not prepared
-or approved now**, and the current candidate is not represented as runnable
-against an unspecified project. Any other code correction requires a new review
-and revised candidate, not an acceptance rerun hidden within this proposal.
+Attach the three-case table and request paths above, the separately attributed
+single-fetch probe window/request ID, selected sanitized status/code/timing
+observations and the candidate manifest. Preserve the distinction between app08
+logs, the separate public-profile probe, booking39 and hours65. No common cause
+is established. Exclude credentials, cookies, JWTs, request bodies, HTML,
+personal data, full SQL text and database dumps.
 
-One pass, in order:
+Questions for Supabase support:
 
-1. Verify approval, exact Git/manifest hashes, private repository controls,
-   current organization pricing, target identity and cleanup clock. Create once;
-   retain the intent/receipt before proceeding. Do not retry an uncertain create.
-2. Reconstruct **all 21 migrations from empty application state**, in order.
-   Record versions/checksums and clean reconstruction result; no seed/reset or
-   persistent-project write. Generate hosted types and compare application SQL
-   types, separately identifying only the established PostgREST metadata field
-   difference. Execute positive/negative receipt-role, anon/authenticated and
-   RLS/privilege checks; verify migration 21's effective grant, not just its row.
-3. Run readiness, fixture-reuse, catalog and full booking SQL regressions,
-   including all 60 original independent-connection races, timezone/DST/overlap,
-   blocked actors, resources, state/history/audit/receipts and SQL deadlines.
-4. Before either lane starts, arm the reviewed adapter. For each injection, snapshot the original complete relevant state first.
-   Observe backend identity/query-start/wait-state metadata at at most four
-   samples/second, at most 60 seconds/case, and provider metadata at most once/case
-   for its UTC window. Correlate gateway attempts if the provider supports it.
-   Do not print SQL text, claims or bodies. Capture effective deadlines before
-   dispatch, helper dispatches, response status/code/request ID/phase and timing.
-   Stop independent work after an uncertain mutation. Client abort is no drain
-   proof. Establish termination of all correlated attempts before removing the
-   injection/releasing guards and checking every required state/history/audit/
-   receipt row. If queued/later attempts cannot be excluded within the observation
-   bound, record drain/no-write as **unproved**, retain evidence and clean up;
-   do not attempt recovery or further acceptance on that target. If drain is
-   established, verify the original no-write predicate, then explicitly recover
-   the exact key/payload and verify one atomic effect/history/audit/receipt.
-5. With the controls above active inside each injection, execute the **complete booking-api and hours-api lanes once**, with all original
-   business/concurrency/response/timing assertions. Retain each of the three
-   failure cases independently; no broad rerun if one fails. Preserve the original
-   read 4,200–8,500ms, mutation 9,000–14,000ms and required 503/temporarily_unavailable
-   checks, plus the configured client 30s/15s watchdogs.
-6. Only if those gates pass, execute affected genuine-fixture regressions:
-   prerequisites/auth non-email cases; services/staff/staff-schedules/preview API;
-   booking browser, action forwarding, receipts, calendar and scheduler; plus the
-   owner-hours, services, staff, staff-schedules, onboarding and review browser
-   lanes using the shared fixture helper. Email-dependent cases stay pending.
-   Keep every original barrier and compare prior fixture rows after each lane.
-7. Restore the exact scheduler baseline and stop only owned runtimes. Save
-   sanitized source-bound results, first failures, completion receipts, no-write/
-   drain qualifications and SHA256 inventory **before deletion**, then delete
-   exactly the newly approved reference once. Reconcile uncertain deletion with
-   read-only inventory; verify absence and protected-project presence/health.
+1. For request `01a1d266-44cd-7066-87e2-c57bfa0fc6b4` during
+   `2026-11-13T00:54:39.685Z`?`00:54:56.995Z`, what gateway/PostgREST/database
+   attempt chain explains one native POST dispatch and repeated RPC query starts?
+   Which component, if any, redispatches POST after PT503/HTTP503, Retry-After,
+   upstream disconnect or cache recovery? Specify conditions, maximum attempts,
+   queue/backoff bounds and whether all attempts share a request identifier.
+2. Does the actual managed build initiate cache/connection recovery for PT503?
+   Can a successful recovery or failed schema query replace the original response
+   with PGRST002? Identify exact managed versions/configuration and distinguish
+   recovery queries from re-execution of the original RPC. Upstream14.18 behavior
+   is a hypothesis source, not proof of the deployed path.
+3. For each of `bookable_availability`, `booking_command` and
+   `replace_owner_shop_hours`, how are authenticator/anon/authenticated and
+   function-local statement/lock limits applied or hoisted? What are the effective
+   deadlines at each individual managed attempt's execution start? Do retries get
+   a fresh timer, and can schema-cache queries inherit or collide with those
+   limits? Catalog `proconfig`/role settings alone are not effective-request proof.
+4. What bounded, payload-free metadata can correlate client request, gateway
+   attempts and backend transactions to their terminal commit/rollback/cancel
+   outcomes? How does a client disconnect propagate to active and queued work?
+   Which authoritative event establishes that no queued/later redispatch can
+   occur before fault removal and exact-key recovery? Absence from a sampled
+   `pg_stat_activity` view is insufficient. If no such supported guarantee exists,
+   say so; the diagnostic target will be disposed without recovery/no-write claims.
 
-Budget estimate: Micro is currently
-[$0.01344/hour](https://supabase.com/docs/guides/platform/manage-your-usage/compute);
-rounding to five billed hours gives **$0.0672 compute**. Proposed total incremental
-spending ceiling: **$1**, subject to a fresh preflight estimate including any
-metered usage/tax; no assumption that credits remain available. Limit temporary
-data to 1 GiB, Storage to 100 MiB, egress to 1 GiB and retained diagnostics to 20 MiB.
-Compute is not protected by the provider spend cap. Abort provisioning if the
-current estimate exceeds the ceiling; do not change the plan or size.
+No request is made to relax errors/timers, enable automatic mutation retries or
+change product behavior. This package is ready for the user to send. The agent
+has not sent it and will not do so without explicit instruction.
 
-Proposed approval must be used by **2026-11-15T18:00:00Z**. For creation time `T`,
-write an immutable deadline **T + 4 hours**, never later than
-**2026-11-15T22:00:00Z**. Stop starting tests at T + 3 hours; retain sanitized results
-by T + 3h20m, initiate cleanup/deletion by T + 3h30m and verify by T + 3h45m. The final
-15minutes are reserved for read-only reconciliation/escalation, not more tests.
-No extension or replacement is authorized by elapsed time or incomplete tests.
-Preserve sanitized local results after deletion; private credentials remain
-outside Git. Interruption requires a checkpoint with active process identities,
-last exact stage, retained results, hard deadline and cleanup obligation.
+## One proposed diagnostic run ? new approval required
+
+One new disposable **Micro** project in organization `uvgllpppsdewybxirula`, region
+`eu-west-1`, named `maw3ady-http-diagnostic-20261113`. It must be a newly returned
+reference, never `twfstqbwffpmdelckyvy` or `jaqeqcybxbknzmnlvfhu`. No plan upgrade,
+add-on, SMTP/domain/Vercel/public deployment or persistent-project write. Creation
+is outside the adapter and requires the user's separate approval. Retain creation
+intent/result once; never retry an uncertain create.
+
+Exact inputs are the reviewed commit containing this proposal and
+[MANAGED_HTTP_CANDIDATE.json](MANAGED_HTTP_CANDIDATE.json). The manifest lists changed
+executable inputs, all21 ordered migrations, generated types and dependency
+hashes; remaining inputs resolve from full checkpoint1b25610 above. Its aggregate
+fingerprint uses exact raw Windows bytes; canonical Git blobs are listed separately.
+Freeze/review a new manifest if any byte changes. Use Node20.20.2, installed
+lockfile, CLI2.110.0, genuine fictional preconfirmed password/TOTP accounts,
+UTC storage/Asia-Beirut business time. No Next app/browser is started for this
+small diagnostic. Configure only the new target with the existing reviewed
+`supabase/hosted-config.toml` Auth inputs, including120-second fixture tokens;
+no email-delivery acceptance is implied. Retain actual PostgreSQL/PostgREST/Auth
+versions when available, without inventing a managed binary version from SDK
+metadata. The adapter requires PostgreSQL17 and fresh ACTIVE_HEALTHY attestation.
+
+The following explicit JSON inputs are kept outside Git, in a separate ignored
+authorization directory. No credential file goes inside the evidence directory.
+
+| Input | Required binding |
+| --- | --- |
+| Approval | `purpose=maw3ady-managed-http-diagnostic`, `approved=true` only after user approval, exact name/org/region above, `selectedMutation=booking-command`, `maximumCostUsd=1`, `quotedMonthlyComputeUsd=10`, `disposeAfterAttempt=true`, manifest fingerprint,48-hex nonce, approvedAt and createBy. |
+| Creation manifest | Existing version1 manifest shape: purpose `maw3ady-hosted-booking-acceptance`, approved fresh-project identity, matching nonce/name/org/region, exact returned ref/createdAt, expiresAt=T+4h, operations `[migrate,fixtures,application,storage-cleanup]`, key/CA SHA256 and exact session database host/user. The dedicated entry point uses only its diagnostic subset. |
+| Project credentials | Exact `apiUrl`, modern publishable/secret keys, session `databaseUrl` and official `databaseCa`. TLS verification remains enabled; transaction pooling is forbidden. |
+| Management credential | `accessToken`, in memory only for pinned CLI type generation and ownership-verified disposal. No inherited credential discovery. |
+| Fresh attestation | Management readback `id`, `name`, `organization_id`, `region`, `created_at`, `status=ACTIVE_HEALTHY`, `databaseVersion=17.x`, `checkedAt` within5 minutes. Compare the readback to the immutable creation receipt before invocation. |
+| Evidence directory | A new absolute path under this checkout's ignored `.supabase/`; no symlink, preexisting output or reused target. |
+
+Executable command (paths stand for those exact retained inputs):
+
+```powershell
+& $node20 --experimental-websocket scripts/test-hosted-diagnostic.mjs run $approval $creation $projectCredentials $managementCredential $attestation $newEvidenceDirectory
+```
+
+No code edit or guard override is needed after creation. Approval binds the frozen
+candidate, and the runner rejects changed inputs. One pass, in this order:
+
+1. Verify explicit approval, exact candidate/local/remote source, current pricing,
+   creation receipt and cleanup clock. Creation/initial configuration/readback
+   must complete before workload. No provider-drain prerequisite applies here.
+2. Reconstruct all **21 migrations from empty application state**, retaining
+   original ordered bytes/versions and rollback probes. Generate types and compare
+   them with only the already documented provider metadata difference. Run the
+   existing positive/negative receipt-role/anon/authenticated privilege probe,
+   including migration21's effective grant. Stop on an independent-check failure;
+   retain results and dispose without entering the diagnostic lane.
+3. Run the bounded hosted readiness check; pause the exact jobs and prepare genuine
+   fixtures. Read configured role/function deadlines (explicitly not proof of
+   effective per-request limits). Execute one original availability read-deadline
+   diagnostic: lock barrier within4 seconds, HTTP503/temporarily_unavailable,
+   null details/hint,4,200 <= elapsed <8,500ms. Record failure faithfully, release
+   only this read's owned lock and await its one HTTP promise. This read-only lock
+   release does not authorize removing a mutation fault or claiming backend drain.
+4. Perform one ordinary positive availability preflight with a genuine refreshed
+   customer session. This is a new read, not replay/recovery of the failed read or
+   drain proof. If it fails, stop before mutation and dispose. Otherwise capture
+   hashes/counts of the original ten-relation pre-state and commit the original
+   request-scoped fault. Dispatch **one booking mutation last**, with its unchanged
+   30-second signal and original9,000 <= elapsed <14,000ms/HTTP503/error predicate.
+5. Retain response predicate and bounded observations independently of acceptance.
+   Regardless of its result, quarantine immediately; no trigger removal, terminal
+   state comparison, exact-key recovery, cancellation, second mutation or dependent
+   acceptance. Close owned SQL handles, retain sanitized source-bound evidence and
+   hashes, then dispose of the exact target. A response pass is not a gate pass.
+
+**This target cannot investigate all three failures.** Hours65 is deliberately
+unselected and never dispatched. The complete booking lane's terminal no-write,
+exact-key recovery, remaining business cases and its final acceptance remain
+unrun; the full hours lane,60-race SQL suite, browser/forwarding/receipt/calendar
+regressions and scheduler restoration/execution acceptance also remain unrun in
+this diagnostic proposal. They retain their original requirements for a later
+separately approved acceptance run. An early independent/readiness/preflight
+failure may prevent even the selected booking mutation. No broad rerun is promised.
+
+### Price, deadline and disposal
+
+A fresh provider `get_cost` read on2026-11-13 quotes **$10/month** for a project.
+The current Micro rate is
+[$0.01344/hour](https://supabase.com/docs/guides/platform/manage-your-usage/compute),
+rounded up for partial hours; budgeting five billed hours for the four-hour
+lifetime is **$0.0672 compute**. Proposed total incremental cap: **$1**, subject to
+rechecking metered usage/tax before creation, without assuming available credits.
+If the then-current total estimate exceeds$1 or requires a larger plan/size, do
+not create. The provider spend cap does not cap compute. Limit fixtures to1GiB,
+Storage100MiB, egress1GiB and retained diagnostics20MiB; this path uploads no receipts.
+These usage limits are planning bounds, not an API-enforced billing guarantee.
+
+Approval is usable for creation only by **2026-11-15T18:00:00Z**. At creation `T`,
+write the immutable hard deadline **T+4h**, never later than2026-11-15T22:00:00Z.
+The guard refuses new workload atT+3h; retention is due byT+3h20m, deletion starts
+byT+3h30m, absence verification byT+3h45m. Cleanup starts immediately when the
+attempt ends or fails, not when the deadline approaches. Reserve the final15m
+for read-only reconciliation/escalation. No extension or replacement is implicit.
+
+Before DELETE the adapter checks target/nonce/output against its durable claim,
+creation manifest, retained hashes and owned-connection completion. It rereads
+Management inventory, matches ref/name/org/region/createdAt and verifies the
+protected project is present. It flushes a one-use DELETE intent before sending
+exactly one DELETE for that ref. It then verifies absence and protected-project
+presence. An uncertain DELETE or still-present target permits only GET
+reconciliation, never a replay. Cleanup failure is pending cleanup, not success;
+escalate immediately with the exact reference/deadline and retained intent.
+A provider outage can prevent timely deletion; the cap is not a promise of an
+external billing stop without verified disposal.
+
+After interruption, first reconcile the owner PID and actual commands; do not
+kill unrelated processes or relaunch work. The migrator durably records child
+spawn intent, PID and settlement for every CLI/git child. Once the recorded
+owner is absent, use the same command/inputs with mode `dispose`. It requires each
+child to have a settlement receipt or an absent PID before sealing available
+evidence and performing disposal/reconciliation. A live/reused PID, partial
+command record or spawn intent without a PID/settlement blocks cleanup and needs
+explicit process reconciliation. Parent absence alone cannot certify child exit;
+even all owned commands stopped cannot establish backend drain.
+
+A source/attestation rejection **before the target claim** can use mode
+`dispose-unstarted` with the same approval/creation inputs. This consumes the same
+exclusive target latch, records source capture as unavailable when necessary,
+and permits only disposal. It cannot replace an existing/partial claim or race
+an active claimed runner. A crash between claim and evidence writes, missing
+required evidence or tampering fails closed: preserve every partial file and
+manually reconcile ownership/commands for cleanup; never forge a completion
+receipt. These explicit failure paths may need operator reconciliation before
+the paid deadline, so inspect failures immediately. Keep sanitized results after
+deletion and secrets out of Git. Normal run completion uses exit2 to distinguish
+partial diagnostics from all-pass acceptance; adapter/cleanup errors use exit1.
+`runnerFailed`, read/mutation response assertions and retained socket failures
+are reported separately. Disposal-only success is not an acceptance result.
 
 ## Applicability and remaining acceptance
 
-Product app/lib/components, migrations, generated types and dependencies are
-unchanged. Prior SQL06, browser58, forwarding59, receipts69, scheduler64 and
-calendar70 results remain historical evidence for those exact product inputs.
-They do not prove the new fixture diagnostics ran on a provider, fresh 21-file
-reconstruction, managed cancellation, later provider versions or the three failed
-gates. The shared admin/genuine helpers changed, so their hosted invocation paths
-require the fresh cases above rather than being called newly verified.
+Product app/lib/components, migrations, types, dependencies and the configured
+hosted Auth inputs are unchanged from checkpoint1b25610. Historical SQL06,
+browser58, forwarding59, receipts69, scheduler64 and calendar70 evidence remains
+applicable to those exact product inputs, with all original qualifications.
+It does not verify this new orchestration, a fresh21 reconstruction, provider
+versions/cancellation or the three failed gates. Sharing the original deadline
+predicate keeps identical boundaries; no old failed receipt becomes a pass.
+New offline tests validate the changed guard/scheduler/cleanup and actual-lane
+ordering. Fresh hosted invocation of this adapter is still unexecuted.
 
-Actual email delivery, fresh 21 reconstruction/types/privileges, all three managed
-deadline outcomes, hours terminal no-write, staging and the integrated milestone
-remain incomplete. The persistent receipt grant remains unapplied. No new hosted
-run or support message was executed. The prior 15 passed/10 partial/2 failed/1
-unrun lane ledger is retained as historical evidence, not a new all-pass result.
+Actual email delivery, staging, all three managed failures, terminal no-write
+and full exact-key recovery acceptance remain pending/failed as recorded. The
+persistent migration21 grant was absent at the preceding read-only observation;
+this follow-up does not deploy it or claim a new persistent check. The original
+15passed/10partial/2failed/1unrun lane ledger remains historical. No provider
+message, new project, spend extension or public deployment has occurred.

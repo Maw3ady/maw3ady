@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "purpose": "review-only-managed-http-verification-candidate",
+  "baseCommit": "90782157cfb18a67b8114cf7994b9c5cbdced3cf",
+  "node": "20.20.2",
+  "fingerprintAlgorithm": "Enumerate git ls-files --cached --others --exclude-standard -z; deduplicate and sort paths; exclude *.md and docs/development/MANAGED_HTTP_CANDIDATE.json itself. SHA256 the concatenation of path + NUL + raw-file SHA256 + LF. Exact Windows worktree bytes; ignored evidence is excluded.",
+  "acceptanceInputCount": 392,
+  "acceptanceFingerprint": "fbceb55fc77370b2953b82ee4b16dc1d45c3c784be5df19c600bc825af10f37b",
+  "changedExecutableInputs": [
+    {
+      "path": "tests/admin/acceptance.mjs",
+      "sha256": "d79ff3e633683f6e670b36caa79e6764bd43b539b1b82131c0372c6cae449a2a",
+      "gitBlob": "e02a8ae2f8e49d6948ea82280ffc17e01b50ac23"
+    },
+    {
+      "path": "tests/admin/selftest.mjs",
+      "sha256": "da4980476e06b8f5cba4e0cbb1e532ffcd368b6ccf2ae2f322959a685e18bbc0",
+      "gitBlob": "45fe94b34adcb463e109d6e0f7a8c8c592333527"
+    },
+    {
+      "path": "tests/booking/api.mjs",
+      "sha256": "24f3a650b45b399c350134b138d566802200dd66d7c4c651617b68264e58a214",
+      "gitBlob": "7b1b0b015c9829cb197150afae80458f41814322"
+    },
+    {
+      "path": "tests/booking/genuine-fixtures.mjs",
+      "sha256": "ae03139cb5e7600a8d40eb8a514927e917da60c6c0d8de4e0113113046f4d49b",
+      "gitBlob": "92c0836c8c6ea31c39d60f662baf6ff94d31eafc"
+    },
+    {
+      "path": "tests/booking/ui-components.test.ts",
+      "sha256": "d620ed29e8e337cdb49b90165eaedfae650583e394df9ee841f1aeea4c3a6f31",
+      "gitBlob": "f9d0dbc0a327c407822b55e6515dd0329919743b"
+    },
+    {
+      "path": "tests/booking/ui-transport.test.ts",
+      "sha256": "04e68168fc7d2af3833a1842fc566b8c59a8d94d38b5d1d72470e18e008d089d",
+      "gitBlob": "b927a417f261702e07fd55a6de79bc0033ce79ee"
+    },
+    {
+      "path": "tests/http/managed-deadlines.test.ts",
+      "sha256": "9f088e19ed8794cfb9599a4446ece454c08fb03ded6422085dbe9d71427d6b70",
+      "gitBlob": "0e311413666d2e45e071a425143a64ac9c24548d"
+    },
+    {
+      "path": "tests/http/observed-json.d.mts",
+      "sha256": "d6a42f9f5c2a72f6c435939f4a5d9ab9603201aef1d8ba154d4f9e695a4a0b11",
+      "gitBlob": "3d88e68c96fbf5951caf604a57007e0c8fef8874"
+    },
+    {
+      "path": "tests/http/observed-json.mjs",
+      "sha256": "782cadda89c43a33f549b2308e5d778102a473e2510f91b949c28a3df0bf112a",
+      "gitBlob": "1bc193e77cbd521c15b3d0a1e5658447b124e609"
+    }
+  ],
+  "unchangedInputs": "All remaining selected non-Markdown paths/content resolve from baseCommit. Apply the exact nine changedExecutableInputs and exclude this metadata file. Raw full manifest is retained locally; Git blob OIDs separately identify canonical content. Re-hash the stated selection before any run and stop on a mismatch.",
+  "migrations": [
+    {
+      "path": "supabase/migrations/20261009000001_identity_foundation.sql",
+      "sha256": "1495728cd28195f39a47eae7e1201ea4e3f78e506eab6940e03960a701544120",
+      "gitBlob": "47e5233f83da7dd71137f95a565f5c00fc2ae52b"
+    },
+    {
+      "path": "supabase/migrations/20261010000001_onboarding_reference_data.sql",
+      "sha256": "2959cda870e77fe8a1ae1a670ac947e7754456d6626213a709dfa91c8f69eace",
+      "gitBlob": "916bfb3851d1895e33abdc5aa287c700f20ec9a7"
+    },
+    {
+      "path": "supabase/migrations/20261010000002_pending_shop_aggregate.sql",
+      "sha256": "1cefe26322699045a24cfe64ea3c9c84273645fcddd666f9ec29089cf8c59f52",
+      "gitBlob": "f58a9323d3fa3e0bbee32bb7f09f23d0c4560bdb"
+    },
+    {
+      "path": "supabase/migrations/20261010000003_onboarding_commands.sql",
+      "sha256": "2283cc9bf50fed638ccc96a92a787f49a5531fab85b868b2cc910f7da51fb036",
+      "gitBlob": "2015dcd412cc8a38d7aef2fdbe7daff787c2e868"
+    },
+    {
+      "path": "supabase/migrations/20261013164639_admin_totp_access.sql",
+      "sha256": "7192d68b50584c0f2f46fe03be20b86336447dc7f7280211fe28937bbd113ab7",
+      "gitBlob": "7d0906388f20a368929f80947e3bd86433ce559e"
+    },
+    {
+      "path": "supabase/migrations/20261014104622_shop_review_storage.sql",
+      "sha256": "6457cdac9b74edfbaee9178ffd594918bedac3bc5a5cd0a0a029c0243858a565",
+      "gitBlob": "7371f61fb55472dca90999fea4865db149f9c33d"
+    },
+    {
+      "path": "supabase/migrations/20261014104624_shop_review_commands.sql",
+      "sha256": "9e2e365bb76a4cf30358cc75e881486409814663cd7726051e1c512af19e767c",
+      "gitBlob": "1a02fb2cf0270c83712c10a01a57644d2c76fcea"
+    },
+    {
+      "path": "supabase/migrations/20261014160502_owner_service_storage.sql",
+      "sha256": "e0d7bb07efbbfd95302bfacf3c221146e511d60dc6987518c73f5b4dfb55201a",
+      "gitBlob": "5a921baff8475bae9dcda89edb3a545c8cf1096c"
+    },
+    {
+      "path": "supabase/migrations/20261014160503_owner_service_commands.sql",
+      "sha256": "6252b00cc3a25536f8bfa2e6a3f53a5512b9735fbc1f871e3d298eedea796c29",
+      "gitBlob": "3baab7b2d4ecf9fcb7d083e2be9846f4e87064fb"
+    },
+    {
+      "path": "supabase/migrations/20261022135405_owner_hours_storage.sql",
+      "sha256": "13aa01b83469d5d1a3cad66c361e75c4be2bea0abf528a9017a7e237ee0ef81f",
+      "gitBlob": "3d553e2c8610d1965cf7f9c756b49515e83f168b"
+    },
+    {
+      "path": "supabase/migrations/20261022135407_owner_hours_commands.sql",
+      "sha256": "7ed38b8723411d5b199e754df5a690e78ce68b9f5b772d7344e4a386522f7e5e",
+      "gitBlob": "b098fbb8103ac6eb30a990f5a326534809295d40"
+    },
+    {
+      "path": "supabase/migrations/20261023131304_owner_staff_storage.sql",
+      "sha256": "f2e917cf0bd2da6057fd948930ff62b0c775e280ae04d3236291e6a7a9565ad6",
+      "gitBlob": "9516c7f513f5aeb669cdf66b1891bd93f74919b2"
+    },
+    {
+      "path": "supabase/migrations/20261023131321_owner_staff_commands.sql",
+      "sha256": "7acc69bfa874937610252b3ab14ab1abab7c98be7f9324ff8875963e4d69e86f",
+      "gitBlob": "c783f0a3fab224b6356c6b8de558c7b702d6fdad"
+    },
+    {
+      "path": "supabase/migrations/20261023191308_owner_staff_schedules_storage.sql",
+      "sha256": "f27d828fc65edc626d98757b8330a4db2676f88030db4bb961f3adac2f1e2ca9",
+      "gitBlob": "cb05d87ff35d11aafde3ab82b29db6ce27dcebed"
+    },
+    {
+      "path": "supabase/migrations/20261023191316_owner_staff_schedules_commands.sql",
+      "sha256": "11390c7022880e8b7804c7a701fab6488d9b5a0a2f514471abe81b1295eb8e25",
+      "gitBlob": "5605fae665f1463e9b45b8ca1ff66b216538a40c"
+    },
+    {
+      "path": "supabase/migrations/20261024000442_owner_schedule_fit_preview.sql",
+      "sha256": "2c4158dcc45a14a449857b81894407f84af0cca0be08a10657111b2bf34f6246",
+      "gitBlob": "98e391aaf94c2f080b673b982fbbe8578cd56f57"
+    },
+    {
+      "path": "supabase/migrations/20261102172639_booking_identity_and_blocks.sql",
+      "sha256": "dc1d2dc36d7a58d6bdef1135eedc961841ace08aa6c35576f720b7d72ed5288e",
+      "gitBlob": "aa93cf7afec8eb930a35354c210ef32b1d7143c7"
+    },
+    {
+      "path": "supabase/migrations/20261102172642_booking_catalog_and_publication.sql",
+      "sha256": "714e9f73b970143e692bf80a2a6ed87d6f1be903c3d06fb39fe34724197d59d6",
+      "gitBlob": "f840087de9495b5d7bf316b64fe7021c79ccadc9"
+    },
+    {
+      "path": "supabase/migrations/20261102172645_booking_transactions_and_availability.sql",
+      "sha256": "d10638f85a9db640fdf199cab18561004a99dfc49b088afea9fd75f113fd892c",
+      "gitBlob": "fbfaa1567c75fe4a3357edfc0ad6a7b70b70f668"
+    },
+    {
+      "path": "supabase/migrations/20261102172647_booking_receipts_and_notifications.sql",
+      "sha256": "fae5c6226061747702a8de4d7cf7d35e38def151359ed33ff17669ee50e76157",
+      "gitBlob": "7b2d66866af318396d829092a4ad8852f5bea6e8"
+    },
+    {
+      "path": "supabase/migrations/20261113014500_booking_receipt_constraint_permission.sql",
+      "sha256": "bad6c0e84f6f858e602b711d9280c8568e24435344f8c74dbfc25c42f775a7da",
+      "gitBlob": "2615f4423dcead89df3c4560f743d80a17ea3bc6"
+    }
+  ],
+  "types": {
+    "path": "types/database.types.ts",
+    "sha256": "da449094e10688153981a4296974acdb9e4abe77907e66c565e0908522cdfe27",
+    "gitBlob": "6b95677c484d38a22ece39955da46962dee741b6"
+  },
+  "dependencies": [
+    {
+      "path": "package.json",
+      "sha256": "4b8294b61599e84daacd7754c1f12b776f5f8c53c1defb1f0a7b9184c755c18c",
+      "gitBlob": "33e221dc5bbe3aec44f6c23924ad49a250caf95f"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "dd5106d00daded854519526f60b9d7b67465a370e8e2da8434b7d6b03db9f984",
+      "gitBlob": "16490b94cd526b41414c93aa64fe604384d51be4"
+    }
+  ],
+  "productSqlDependenciesUnchanged": true,
+  "hostedExecutionAuthorized": false,
+  "pendingBeforeHostedUse": [
+    "explicit new project/spend/window approval",
+    "reviewed exact target binding with fresh source manifest",
+    "provider-correlated drain capability and reviewed fail-closed observation adapter",
+    "fresh21 reconstruction/types/privileges and original deadline cases"
+  ]
+}

@@ -28,6 +28,16 @@ This checklist is ordered by dependency. Check an item only when implementation 
 
 ## Global completion rule for every feature
 
+- [x] Verify full9078215 local/remote hashes, preserve2,096 prior evidence files,
+  and independently review the three managed failure paths.
+- [x] Reproduce missing transport diagnostics offline and retain bounded
+  phase/timing/code observations without changing deadlines or retry semantics.
+- [x] Verify persistent migration21/receipt grant is absent using read-only queries.
+- [ ] Resolve all three original managed HTTP failures, prove terminal no-write
+  and correlated backend drain, and complete fresh21-migration/type/privilege
+  verification on a separately authorized disposable target. The
+  [concrete proposal](docs/development/MANAGED_HTTP_DEADLINES.md) is not approval.
+
 - [ ] Scope and acceptance criteria are explicit.
 - [ ] Source conflicts were checked against the readiness addendum.
 - [ ] Server-side validation exists for untrusted input.

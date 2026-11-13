@@ -835,12 +835,29 @@ export async function run(options, shared) {
     }
 
     const deadlineFailures = [];
+    let deadlineBegan;
+    let deadlineEventStart = f.events.length;
+    let deadlineRpc = "bookable_availability";
     const retainDeadlineFailure = async (error) => {
       deadlineFailures.push({ stage, error });
       await fs.appendFile(
         path.join(options.artifactDir, "booking-api-deadline-failures.jsonl"),
         JSON.stringify({
           stage,
+          elapsedMs:
+            deadlineBegan === undefined ? null : Date.now() - deadlineBegan,
+          // Dispatch-only timing is separate from the original gate timer,
+          // which also includes fixture refresh/calendar proof work.
+          lastRequest:
+            deadlineBegan === undefined
+              ? null
+              : (f.events
+                  .slice(deadlineEventStart)
+                  .findLast(
+                    (event) =>
+                      event.path === `/rest/v1/rpc/${deadlineRpc}` &&
+                      Date.parse(event.startedAt) >= deadlineBegan,
+                  ) ?? null),
           name: error.name,
           code: error.code,
           message: f.secrets
@@ -859,8 +876,10 @@ export async function run(options, shared) {
       await gate.query("begin");
       await gate.query("lock table public.services in access exclusive mode");
       const pid = (await gate.query("select pg_backend_pid() pid")).rows[0].pid;
-      const began = Date.now(),
-        waiting = call(null, "bookable_availability", query, c.date);
+      const began = Date.now();
+      deadlineBegan = began;
+      deadlineEventStart = f.events.length;
+      const waiting = call(null, "bookable_availability", query, c.date);
       await waitForBlock(pid);
       const response = await waiting,
         elapsed = Date.now() - began;
@@ -882,6 +901,9 @@ export async function run(options, shared) {
     }
 
     stage = "PostgREST actual mutation deadline and atomic rollback";
+    deadlineBegan = undefined;
+    deadlineEventStart = f.events.length;
+    deadlineRpc = "booking_command";
     const fresh = ok(
       await call(customer, "bookable_availability", query, c.date),
       "fresh timeout offering",
@@ -897,8 +919,10 @@ export async function run(options, shared) {
       await f.db.query(
         `create trigger booking_acceptance_delay after insert on maw3ady_private.booking_command_receipts for each row when (new.request_id='${timeoutInput.request_id}'::uuid and new.actor_user_id='${customer.id}'::uuid) execute function maw3ady_private.booking_acceptance_delay()`,
       );
-      const began = Date.now(),
-        response = await call(
+      const began = Date.now();
+      deadlineBegan = began;
+      deadlineEventStart = f.events.length;
+      const response = await call(
           customer,
           "booking_command",
           timeoutInput,

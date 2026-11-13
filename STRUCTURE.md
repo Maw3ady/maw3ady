@@ -539,3 +539,14 @@ is explicitly not a completion receipt. No repair or new trace framework exists.
 - `.supabase/hosted-booking-20261112-01/`: ignored temporary credentials, original
   attempt evidence, additive recovery/probe records and cleanup/publication
   receipts. Private files and runtime copies are intentionally excluded from Git.
+- `tests/http/observed-json.mjs` and declarations: one-dispatch acceptance-only
+  phase/timing/status/cause diagnostics with unchanged caller signals and no
+  payload/message logging; shared by admin and genuine booking fixtures.
+- `tests/http/managed-deadlines.test.ts`: offline loopback response/abort and
+  installed PostgREST POST behavior; not provider or PostgreSQL rollback proof.
+- `docs/development/MANAGED_HTTP_DEADLINES.md` and `MANAGED_HTTP_CANDIDATE.json`:
+  separate failure analysis, provider-support review package, exact candidate
+  inputs, evidence applicability and one approval-only hosted verification plan.
+- `.supabase/managed-http-deadlines-20261113-01/`: ignored checkpoint-source
+  diagnostic reproduction, read-only persistent verification, local quality and
+  review/publication receipts; prior closeout evidence remains immutable.

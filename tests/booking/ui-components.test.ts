@@ -243,6 +243,18 @@ it.each([
   { name: "null", outcome: null },
   { name: "empty", outcome: {} },
   { name: "unknown error", outcome: { status: "error", code: "unknown" } },
+  {
+    name: "uncertain PT503",
+    outcome: {
+      status: "error",
+      code: "temporarily_unavailable",
+      uncertain: true,
+    },
+  },
+  {
+    name: "client abort",
+    outcome: { status: "error", code: "unknown", uncertain: true },
+  },
   { name: "missing receipt", outcome: { status: "success" } },
 ])(
   "retains exact retry for a $name resolved action outcome",
@@ -270,6 +282,7 @@ it.each([
     fireEvent.click(screen.getByText("Send malformed"));
     await screen.findByText(copy.retryHelp);
     expect(success).not.toHaveBeenCalled();
+    expect(action).toHaveBeenCalledTimes(1);
     const original = action.mock.calls[0][0].get("payload");
     fireEvent.click(screen.getByRole("button", { name: copy.retry }));
     await waitFor(() => expect(action).toHaveBeenCalledTimes(2));

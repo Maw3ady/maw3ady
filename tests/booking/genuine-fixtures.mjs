@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { setup as availabilitySetup } from "../availability/fixtures.mjs";
 import { week } from "../availability/vectors.mjs";
 import { ok } from "../services/api.mjs";
+import { observedJson } from "../http/observed-json.mjs";
 
 export function fixtureActorRefresher(f, evidence = []) {
   const inflight = new WeakMap();
@@ -241,7 +242,7 @@ export async function setupGenuine(
       { refreshSession = true } = {},
     ) => {
       if (actor && refreshSession) await refreshActor(actor);
-      const response = await fetch(`${options.apiUrl}/rest/v1/rpc/${name}`, {
+      const init = {
         method: "POST",
         headers: {
           apikey: options.anonKey,
@@ -258,15 +259,19 @@ export async function setupGenuine(
         body: JSON.stringify(input === undefined ? {} : { input }),
         redirect: "error",
         signal: AbortSignal.timeout(30000),
-      });
-      const data = await response.json();
-      f.events.push({
-        method: "POST",
-        path: `/rest/v1/rpc/${name}`,
-        status: response.status,
-        code: typeof data?.code === "string" ? data.code : null,
-      });
-      return { status: response.status, data };
+      };
+      return observedJson(
+        () => fetch(`${options.apiUrl}/rest/v1/rpc/${name}`, init),
+        {
+          signal: init.signal,
+          observe: (observation) =>
+            f.events.push({
+              method: "POST",
+              path: `/rest/v1/rpc/${name}`,
+              ...observation,
+            }),
+        },
+      );
     };
     Object.assign(g, {
       customer,

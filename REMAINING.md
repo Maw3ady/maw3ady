@@ -209,8 +209,12 @@ distinguishes source-bound passed components, failed gates and pending delivery.
 
 1. Resolve the demonstrated managed booking read/mutation and hours lock-timeout
    failures without changing response, deadline, atomicity or concurrency rules.
-   Preserve API39's 503/PGRST002 and 35-second TimeoutError23 plus hours65's
-   15-second request-watchdog failure; their completed components remain separate.
+   Preserve API39's503/PGRST002 and TimeoutError23 under its configured30-second
+   watchdog (elapsed unrecorded), plus hours65's generic transport/body failure
+   under its15-second watchdog (cause discarded). Their passed components remain
+   separate. Review the [provider package and bounded hosted proposal](docs/development/MANAGED_HTTP_DEADLINES.md)
+   before authorizing any new target. Offline diagnostics do not resolve these
+   managed failures or prove terminal no-write/backend drain.
 2. Obtain separately authorized fresh 21-file reconstruction and staging migration
    rehearsal. The original 20-file reconstruction plus additive grant/role checks
    are passed evidence, not a fresh complete reset. No Docker reset or replacement
@@ -218,6 +222,10 @@ distinguishes source-bound passed components, failed gates and pending delivery.
 3. Configure an authorized email provider and verify signup, confirmation,
    recovery and delivery in separately authorized work. Preconfirmed fixtures
    and genuine password/TOTP sessions do not satisfy email acceptance.
+4. Separately authorize application of migration21 to the protected persistent
+   project when appropriate. Read-only provider verification on2026-11-13 finds
+   only20 migrations and no effective receipt-role validator grant. It was tested
+   only on the deleted temporary target; this task does not apply it persistently.
 
 Persistent project `jaqeqcybxbknzmnlvfhu` is protected. No replacement project,
 approval extension or Docker/WSL maintenance is authorized. The temporary target

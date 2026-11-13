@@ -552,10 +552,12 @@ retain their qualifications.
 Four unattended scheduler groups pass; all three jobs succeed at least twice.
 
 Fresh booking API39 retains 503/`PGRST002` at the read-deadline assertion and a
-35-second mutation watchdog failure. Six components, full atomic rollback and
-same-key recovery pass. Hours API65 reaches 17 passed groups and 15 successful
-barriers, then its original lock-timeout case fails the 15-second HTTP watchdog.
-No acceptance follows that abort, and its terminal no-write predicate is not
+mutation `TimeoutError23` under its configured30-second direct-fetch watchdog;
+actual elapsed time was not retained. Six components, observed complete state
+comparison and same-key recovery pass. Hours API65 reaches17 passed groups and15
+successful barriers, then its original lock-timeout case retains a generic
+request failure under its15-second watchdog. The discarded cause/phase does not
+prove timeout expiry. No acceptance follows that failure, and its terminal no-write predicate is not
 claimed passed. Neither lane is relabelled as a pass. Email-dependent signup,
 confirmation and recovery remain pending. No staging/production deployment or
 real customer delivery is claimed.
@@ -566,3 +568,10 @@ DONE entries and their ignored evidence. This task does not resume Docker/WSL
 maintenance or change those historical outcomes. Sanitized evidence is retained,
 owned command absence is verified and the exact temporary project is deleted.
 This is a qualified development checkpoint, not full milestone or release acceptance.
+
+The [managed deadline follow-up](docs/development/MANAGED_HTTP_DEADLINES.md)
+reproduces and corrects diagnostic loss using offline transports, preserves the
+three failed gates, and prepares a provider-support package plus one unapproved
+hosted proposal. Product/SQL/dependencies and business/concurrency assertions are
+unchanged. Persistent migration21 and its receipt-role grant are verified absent
+by read-only provider checks; temporary verification was never deployment there.

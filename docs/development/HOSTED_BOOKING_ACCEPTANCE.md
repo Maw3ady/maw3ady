@@ -503,8 +503,9 @@ never establishes signup or email delivery.
 plus six observed pre-authorization barriers (ban, session, trial expiry,
 membership, shop status and subscription). It then fails the independent
 `lock_timeout` barrier with the sanitized `Admin acceptance: local HTTP request
-failed`. The 15-second request watchdog expires while the original lock remains
-held; provider logs contain `temporarily_unavailable` at `03:50:51.876Z` and
+failed` under a configured15-second watchdog while the original lock remains
+held. The generic exception discards the original cause/phase, so watchdog
+expiry is not independently established. Provider logs contain `temporarily_unavailable` at `03:50:51.876Z` and
 `03:50:56.943Z`. This is consistent with the unresolved managed HTTP deadline
 behavior, not proof of the intermediary responsible for repetition. The lane
 remains failed, its dependent tail is unrun, and its app shutdown and exact
@@ -690,7 +691,9 @@ new owned shops; the retained before/after SHA-256 values match. Its independent
 tail receipt deliberately still marks the final timeout case pending. That last
 case then fails at **before_authorization / lock_timeout**, sanitized error
 `Admin acceptance: local HTTP request failed`, under the unchanged 15-second
-watchdog. No HTTP status/code is obtained and no post-abort acceptance is run.
+watchdog. No HTTP status/code is retained and no later acceptance is run. The
+original exception, response phase and elapsed time were discarded; this does
+not independently establish watchdog expiry.
 The lane remains failed; the timeout case's complete no-write assertion is not
 claimed passed. Its thirteen files, exit 1, clean app stop and exact scheduler
 restoration remain preserved. Actual email cases are still pending.
@@ -709,12 +712,24 @@ seven expected incomplete-stream EOF events include the original 30-second case.
 `run-app39` retains **both** failed managed deadline gates. The read returns
 503 / `PGRST002`, with the schema-cache retry message instead of the required
 `PT503 / temporarily_unavailable`. The mutation then raises `TimeoutError`,
-sanitized code `23`, at its unchanged 35-second HTTP watchdog. Six component
-groups pass, including complete state comparison after rollback and safe exact-key
+sanitized code `23`, under its unchanged **30-second** direct-fetch watchdog;
+elapsed time was not retained. The separate35-second loopback helper is not on
+this path. Six component groups pass, including complete observed state comparison and exact-key
 recovery without a phantom receipt or allocation. Neither deadline assertion
 passes; the whole lane remains failed. Its thirteen artifacts, exit 1, exact job
 restoration and clean app stop are retained. No supported scoped managed-transport
 correction is established, and no business timeout or response predicate changes.
+
+The [managed deadline follow-up](MANAGED_HTTP_DEADLINES.md) corrects the earlier
+35-second description and unproved hours-timeout attribution while preserving
+the original closeout/DONE history. It separates request paths and provider
+observations, proves a diagnostic-loss defect offline, and prepares a provider
+support package and one unapproved hosted proposal. Abort does not establish
+database rollback or exclude a delayed intermediary request; the passed booking
+state comparisons remain point-in-time evidence. Actual email delivery, staging,
+fresh21 reconstruction and all three managed failures remain pending/failed.
+Read-only checks verify migration21 and its effective receipt grant remain absent
+on protected persistent `jaqeqcybxbknzmnlvfhu`; no persistent write was performed.
 
 All rows remain required; partial rows do not close the integrated milestone.
 Historical local evidence is retained but is not relabelled as fresh hosted proof.

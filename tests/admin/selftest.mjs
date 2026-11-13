@@ -120,6 +120,56 @@ try {
   iat = 100;
   lifetime = 121;
   await assert.rejects(f.login(user));
+
+  // Reproduce the diagnostic loss in the real fixture wrapper, without any
+  // provider/DB call. The public failure stays generic; its receipt is specific.
+  let dispatches = 0;
+  for (const [phase, dispatch] of [
+    [
+      "headers",
+      async () => {
+        throw new DOMException("PRIVATE timeout", "TimeoutError");
+      },
+    ],
+    [
+      "body",
+      async () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.error(new TypeError("PRIVATE body"));
+            },
+          }),
+          { status: 503 },
+        ),
+    ],
+    [
+      "parse",
+      async () => new Response("PRIVATE invalid JSON", { status: 503 }),
+    ],
+  ]) {
+    globalThis.fetch = async () => {
+      dispatches++;
+      return dispatch();
+    };
+    await assert.rejects(
+      f.request("/rest/v1/rpc/replace_owner_shop_hours", {
+        body: { request_id: "fictional" },
+      }),
+      { message: "Admin acceptance: local HTTP request failed" },
+    );
+    const event = f.events.at(-1);
+    assert.equal(event.phase, phase);
+    assert.equal(event.dispatchCalls, 1);
+    assert.equal(event.status, phase === "headers" ? null : 503);
+    assert.equal(JSON.stringify(event).includes("PRIVATE"), false);
+  }
+  assert.equal(dispatches, 3);
+  globalThis.fetch = async () => new Response(null, { status: 204 });
+  assert.deepEqual(await f.request("/rest/v1/rpc/replace_owner_shop_hours"), {
+    status: 204,
+    data: null,
+  });
 } finally {
   globalThis.fetch = originalFetch;
   await f.db.end();

@@ -35,22 +35,42 @@ Use stable IDs. Close an issue only when its resolution criteria are met and evi
   dispatch source is unestablished; no supported scoped managed-transport correction
   is yet demonstrated. Original error and elapsed-time assertions remain unchanged.
   Fresh `run-app39` repeats 503 / `PGRST002` and also executes the mutation gate,
-  which hits its unchanged 35-second HTTP watchdog (`TimeoutError`, code `23`).
-  Six component groups pass, including full rollback-state comparison and exact-key
+  which retains `TimeoutError`, code `23`, under a configured **30-second**
+  direct-fetch watchdog (elapsed time was not retained). The separate35-second
+  application helper was not on this path. Six component groups pass, including
+  the observed full rollback-state comparison and exact-key
   recovery; both deadline gates remain failed. Exact scheduler restoration and
   owned app shutdown are retained in the
   [acceptance report](docs/development/HOSTED_BOOKING_ACCEPTANCE.md).
 - **Affected hours deadline:** After correcting fixture-token expiry, `run-app51`
   passes nine groups and six observed authority barriers, then fails the original
-  HTTP lock-timeout case at the 15-second request watchdog. Provider logs show
+  HTTP lock-timeout case with a generic request failure under a configured
+  15-second watchdog; the original exception was discarded. Provider logs show
   repeated `temporarily_unavailable` responses approximately five seconds apart.
   That attempt's tail was unrun. The reviewed successor `run-app65` runs all
   independent cases before the unchanged timeout case: 17 groups and 15 barriers
   pass, including genuine expiry and complete history checks, with every prior
   hours/history/receipt/audit row preserved. The final timeout case still fails
-  with no response at the original watchdog; no acceptance follows the abort.
+  with no parsed response under the original watchdog; no acceptance follows it.
+  Headers/body/parse phase, original cause and elapsed time were not retained.
   Scheduler restoration and app shutdown pass. The complete hours lane remains
   failed, and this timeout's full no-write predicate is not claimed passed.
+- **2026-11-13 diagnostic follow-up:** Exact checkpoint-source offline reproduction
+  demonstrates the loss of three distinct transport/body/parse failures. Bounded
+  metadata-only diagnostics now preserve phase/timing/status and allowlisted
+  cause/signal fields without changing timers, errors or retries. All three
+  managed failures remain open. See the separate facts, applicability,
+  [provider-support package and approval-only proposal](docs/development/MANAGED_HTTP_DEADLINES.md).
+  Read-only live verification establishes that protected persistent project
+  `jaqeqcybxbknzmnlvfhu` still has20 migrations and lacks migration21 and its
+  receipt-role EXECUTE grant. No persistent mutation or replacement provisioning
+  was performed. A client abort is not rollback/drain proof.
+- **Local verification qualification:** Full363-test/62-file regression passes
+  with the checkpoint's existing `--maxWorkers=2` setting; lint, typecheck,
+  formatting and build pass. Two default-worker runs each retain the existing
+  availability-focus test's5,000ms timeout (362 passed). Its scheduling
+  sensitivity is unresolved. No timeout, test assertion or database race
+  concurrency was changed to pass it; the focused diagnostics also pass.
 - **Receipt permission correction:** `run-app33` exposed `42501` for the private
   `service_text` validator during receipt finalization. The additive one-function
   grant to the NOLOGIN receipt role passes a rollback-only positive/negative

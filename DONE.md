@@ -1121,3 +1121,16 @@ See [OWNER_HOURS_AND_CLOSURES.md](docs/development/OWNER_HOURS_AND_CLOSURES.md) 
   timeout case. Email delivery, fresh 21-file reconstruction and staging remain
   pending under ISS-025. Historical ERP/clock failures are preserved and unrepaired.
   See the [full B1–B10/C01–C22 and lane ledger](docs/development/HOSTED_BOOKING_ACCEPTANCE.md).
+
+
+## 2026-11-13 ? Managed HTTP deadline diagnostics and review checkpoint
+
+Verified local/remote main at full 90782157cfb18a67b8114cf7994b9c5cbdced3cf and rehashed all 2,096 retained prior files before edits. No owned acceptance command remained. The deleted temporary project was not recreated; protected persistent metadata reads show only 20 migrations and no migration 21/receipt-validator grant. No persistent write, new spending, Docker/WSL maintenance, email sending or public deployment occurred.
+
+Correction to the previous append-only closeout: booking39's direct native POST uses a configured 30-second watchdog, not the separate 35-second application helper. TimeoutError23 has no retained elapsed field. Hours65's generic error discards cause/phase; a 15-second configuration does not prove expiry. All three managed failures remain open, with the original state comparisons and exact-key recovery kept as qualified passed components; hours terminal no-write remains unproved.
+
+Exact-checkpoint offline reproduction demonstrates three diagnostic-loss cases. Acceptance-only observations now retain bounded phase/timing/status and allowlisted exception/signal fields, preserve original parsing/errors/timers, and add no automatic retries. Twelve offline response/abort/SDK cases plus product transport/UI exact-key cases pass. A modeled commit after abort demonstrates client uncertainty, not PostgreSQL rollback. Read-only review corrected stale stage attribution and added an explicit STOP before any new hosted run until provider-correlated drain semantics, an actual-lane adapter and a revised reviewed candidate exist.
+
+Focused checks pass 8 files/67 tests. Full suite passes 62 files/363 tests with the prior two-worker scheduling; lint, typecheck, formatting and production build pass. Preserve focused01's six unrelated Realtime test-construction failures and two default-worker full runs' existing 5,000ms UI-focus timeout (362 passes each). No watchdog/business assertion/race concurrency changed. The default-worker sensitivity remains unresolved.
+
+The provider-support package and one approval-only hosted proposal are in docs/development/MANAGED_HTTP_DEADLINES.md; exact 392-input/migration hashes are in MANAGED_HTTP_CANDIDATE.json. No support message or hosted run was sent/executed. Fresh 21 reconstruction/types/privileges, managed deadlines/no-write, actual email delivery and staging remain pending. Git publication status is recorded separately in the ignored closeout; this entry is not a claim that those runtime gates passed.

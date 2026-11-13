@@ -2,6 +2,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { sampleApplication } from "../onboarding/acceptance.mjs";
 import { totp, nextTotp } from "./totp.mjs";
 import { assessHostedToken } from "../../scripts/hosted-booking-readiness.mjs";
+import { observedJson } from "../http/observed-json.mjs";
 import {
   assertHostedOptions,
   hostedRequest,
@@ -59,7 +60,6 @@ export async function adminFixture({
       path.startsWith("/") && !path.startsWith("//"),
       "relative request required",
     );
-    let response;
     try {
       ensure(
         !(hostedTarget && mailbox),
@@ -76,25 +76,26 @@ export async function adminFixture({
         redirect: "error",
         signal: AbortSignal.timeout(15000),
       };
-      response = hostedTarget
-        ? await hostedRequest(hostedTarget, path, init)
-        : await fetch(`${mailbox ? mail : api}${path}`, init);
-      const text = await response.text();
-      const data = text ? JSON.parse(text) : null;
-      const errorCode = data?.error_code ?? data?.code;
-      if (!mailbox)
-        events.push({
-          method,
-          path: path
-            .split("?")[0]
-            .replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, ":id"),
-          status: response.status,
-          code:
-            typeof errorCode === "string" && /^[a-z0-9_]+$/i.test(errorCode)
-              ? errorCode
-              : null,
-        });
-      return { status: response.status, data };
+      return await observedJson(
+        () =>
+          hostedTarget
+            ? hostedRequest(hostedTarget, path, init)
+            : fetch(`${mailbox ? mail : api}${path}`, init),
+        {
+          signal: init.signal,
+          emptyBodyAsNull: true,
+          observe: (observation) => {
+            if (!mailbox)
+              events.push({
+                method,
+                path: path
+                  .split("?")[0]
+                  .replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, ":id"),
+                ...observation,
+              });
+          },
+        },
+      );
     } catch {
       throw new Error("Admin acceptance: local HTTP request failed");
     }
